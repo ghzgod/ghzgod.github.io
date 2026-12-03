@@ -148,15 +148,6 @@
     font-size: 0.95rem; color: var(--paper-dim);
     margin-top: 0.45rem; max-width: 38rem;
   }
-  .row .note {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--gold-deep); margin-top: 0.6rem;
-  }
-  .row .note::before {
-    content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%;
-    background: var(--gold); box-shadow: 0 0 8px var(--gold-deep);
-  }
   .row .meta {
     text-align: right; font-size: 0.75rem; letter-spacing: 0.16em;
     text-transform: uppercase; color: var(--paper-faint);
@@ -269,6 +260,14 @@
     </ul>
   </section>
 
+  <section class="section" id="games" aria-labelledby="games-h" hidden>
+    <div class="section-head veil">
+      <h2 id="games-h">Games</h2>
+      <span class="hint">Select to play</span>
+    </div>
+    <ul class="index" id="games-list"></ul>
+  </section>
+
   <section class="section" id="source" aria-labelledby="source-h" hidden>
     <div class="section-head veil">
       <h2 id="source-h">In the workshop</h2>
@@ -290,7 +289,16 @@
   const USER = 'ghzgod';
   const SITE_REPO = USER + '.github.io';
   const TTL = 30 * 60 * 1000; // 30 min cache – stays far below the 60 req/h anon limit
-  const KEY = 'ghz-repos-v1';
+  const KEY = 'ghz-repos-v2';
+  // Sites hosted off GitHub (source kept private), pinned above the Pages projects.
+  const FEATURED = [
+    { name: 'CyberWatch', site: 'https://cyberwatch24.com/', host: 'cyberwatch24.com',
+      description: 'Live dashboard of cyber attacks, ransomware claims, internet outages and new vulnerabilities, updated every minute.' },
+    { name: 'FlyWriteWin', site: 'https://flywritewin.com/', host: 'flywritewin.com',
+      description: 'Write Air Force EPB and OPB statements, 1206 award packages and decoration citations. Checks length and acronyms, then fills the PDF form.' },
+  ];
+  const HIDDEN = new Set(['braingent']);
+  const GAMES = new Set(['emberdeep']);
 
   /* ---------- data ---------- */
   async function getRepos() {
@@ -334,17 +342,15 @@
   function liveRow(repo, i) {
     const li = el('li', 'veil');
     const a = el('a', 'row');
-    a.href = 'https://' + USER + '.github.io/' + repo.name + '/';
+    a.href = repo.site || 'https://' + USER + '.github.io/' + repo.name + '/';
     const num = el('span', 'num', String(i + 1).padStart(2, '0'));
     const body = el('span');
-    body.appendChild(el('span', 'name', titleCase(repo.name)));
+    body.appendChild(el('span', 'name', repo.site ? repo.name : titleCase(repo.name)));
     if (repo.description) body.appendChild(el('span', 'desc', repo.description));
-    // Every live project is a static GitHub Pages app, so all work happens
-    // client-side. Say so, on its own row under the description.
-    body.appendChild(el('span', 'note', 'Runs entirely in your browser · no backend'));
     const meta = el('span', 'meta');
+    if (repo.host) meta.appendChild(el('span', 'lang', repo.host));
     if (repo.language) meta.appendChild(el('span', 'lang', repo.language));
-    meta.appendChild(el('span', null, since(repo.pushed_at)));
+    if (repo.pushed_at) meta.appendChild(el('span', null, since(repo.pushed_at)));
     const go = el('span', 'go', '→');
     go.setAttribute('aria-hidden', 'true');
     a.append(num, body, meta, go);
@@ -374,11 +380,13 @@
   async function build() {
     const liveList = document.getElementById('live-list');
     try {
-      const repos = (await getRepos()).filter((r) => !r.fork && !r.archived);
-      const live = repos.filter((r) => r.has_pages && r.name !== SITE_REPO)
-                        .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
+      const byPushed = (a, b) => new Date(b.pushed_at) - new Date(a.pushed_at);
+      const repos = (await getRepos()).filter((r) => !r.fork && !r.archived && !HIDDEN.has(r.name));
+      const pages = repos.filter((r) => r.has_pages && r.name !== SITE_REPO).sort(byPushed);
+      const games = pages.filter((r) => GAMES.has(r.name));
+      const live = FEATURED.concat(pages.filter((r) => !GAMES.has(r.name)));
       const source = repos.filter((r) => !r.has_pages)
-                          .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
+                          .sort(byPushed);
 
       liveList.textContent = '';
       if (live.length) {
@@ -386,6 +394,12 @@
         document.getElementById('live-count').textContent = 'No. 01 / ' + String(live.length).padStart(2, '0');
       } else {
         liveList.appendChild(el('li', 'apology', 'Nothing deployed right now. The workshop below is where things are happening.'));
+      }
+
+      if (games.length) {
+        document.getElementById('games').hidden = false;
+        const list = document.getElementById('games-list');
+        games.forEach((r, i) => { const row = liveRow(r, i); list.appendChild(row); watch(row); });
       }
 
       if (source.length) {
@@ -397,6 +411,7 @@
       }
     } catch (err) {
       liveList.textContent = '';
+      FEATURED.forEach((r, i) => { const row = liveRow(r, i); liveList.appendChild(row); watch(row); });
       const li = el('li', 'apology');
       li.append('The live index could not be reached. Everything is still at ');
       const a = el('a', null, 'github.com/' + USER);
