@@ -13,6 +13,8 @@
 (function () {
   var d = document.documentElement;
   d.dataset.theme = localStorage.getItem('ghz3-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  // first visit in this tab with sound allowed: the room starts dark and waits for a click
+  if (localStorage.getItem('ghz3-sound') !== 'off' && !sessionStorage.getItem('ghz3-entered')) d.classList.add('boot');
 })();
 </script>
 <style>
@@ -398,6 +400,42 @@ a.sled:hover .la { animation-duration: .35s; }
   .unit, .tray { margin-left: -.625rem; margin-right: -.625rem; }
   .cab-top { padding: .75rem 1rem; }
 }
+/* ---------- lights out: the rack waits in a dark room until the visitor powers it on.
+   Only opacity and transform move, so the reveal runs on the compositor. ---------- */
+html.boot body::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(2,4,7,.86), rgba(2,4,7,.97) 70%); transition: opacity 1.6s cubic-bezier(.45,0,.3,1); }
+html.boot .page { transform: translate3d(0, 2.5rem, 0); transition: transform 1.6s cubic-bezier(.25,.8,.25,1); }
+html.boot .mxw canvas { opacity: 0; transition: opacity .7s .35s; }
+html.boot.lift body::after { opacity: 0; }
+html.boot.lift .page { transform: none; }
+html.boot.lift .mxw canvas { opacity: 1; }
+dialog.enter { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0;
+  background: transparent; display: grid; place-items: center; cursor: pointer; transition: opacity .3s; }
+dialog.enter:not([open]) { display: none; }
+dialog.enter::backdrop { background: transparent; }
+dialog.enter.go { opacity: 0; }
+.enter .face { position: relative; width: min(21rem, 100%); padding: 2rem 1.75rem 1.5rem; border-radius: .625rem; text-align: center; cursor: auto;
+  background: var(--face); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge), 0 1.5rem 3rem rgba(0,0,0,.5);
+  display: grid; justify-items: center; gap: .5rem; }
+/* four rack screws */
+.enter .face::before { content: ""; position: absolute; inset: .5rem; pointer-events: none;
+  background: radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) left top / .5rem .5rem no-repeat, radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) right top / .5rem .5rem no-repeat,
+    radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) left bottom / .5rem .5rem no-repeat, radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) right bottom / .5rem .5rem no-repeat; }
+.enter .pbtn { position: relative; width: 4.5rem; height: 4.5rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: .75rem; cursor: pointer;
+  background: var(--face2); color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--edge), 0 0 0 .3125rem var(--ear); }
+.enter .pbtn svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.enter .pbtn::after { content: ""; position: absolute; inset: -.3125rem; border-radius: 50%; box-shadow: 0 0 0 2px var(--acc); animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+.enter .pbtn:hover::after, .enter .pbtn:focus-visible::after { animation: none; opacity: 1; }
+.enter .pbtn:focus-visible { outline: none; }
+.enter h2 { font-size: 1.25rem; font-weight: 750; line-height: 1.2; }
+.enter p { font-size: .9375rem; color: var(--ink2); line-height: 1.4; }
+.enter .quiet { margin-top: .75rem; font-size: .875rem; font-weight: 600; color: var(--ink2); text-decoration: underline; text-underline-offset: .1875rem; cursor: pointer; padding: .25rem .5rem; border-radius: .25rem; }
+.enter .quiet:hover { color: var(--ink); }
+.enter .quiet:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  html.boot .page { transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }
 }
@@ -589,6 +627,18 @@ a.sled:hover .la { animation-duration: .35s; }
           g.gain.setValueAtTime(0.0065, a + dur - 0.014); g.gain.linearRampToValueAtTime(0, a + dur);
           o.connect(g); g.connect(out); o.start(a); o.stop(a + dur + 0.02);
         });
+      },
+      // Power on: a soft relay thunk, then a low whir as the fans spin up under the room tone.
+      boot() {
+        unlock(); if (!on || !ctx) return;
+        if (ctx.state !== 'running') { ctx.resume().then(() => this.boot(), () => {}); return; }
+        const t = ctx.currentTime + 0.02;
+        tone(95, t, 0.28, 0.05, 'sine', 0.55);
+        tone(190, t, 0.08, 0.008, 'triangle');
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(55, t + 0.1); o.frequency.exponentialRampToValueAtTime(175, t + 2.2);
+        g.gain.setValueAtTime(0.0001, t + 0.1); g.gain.exponentialRampToValueAtTime(0.012, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+        o.connect(g); g.connect(out); o.start(t + 0.1); o.stop(t + 2.7);
       },
       // Open and close: two soft sine notes a fifth apart, rising to open and falling to close.
       rail(open) {
@@ -1088,8 +1138,8 @@ a.sled:hover .la { animation-duration: .35s; }
   function cablesFor(ms) { const end = performance.now() + ms; (function f() { cables(); if (performance.now() < end) requestAnimationFrame(f); })(); }
 
   /* ---------- power-on: the one orchestrated moment ---------- */
-  function powerOn() {
-    const today = new Date().toDateString(), first = localStorage.getItem(K.boot) !== today;
+  function powerOn(force) {
+    const today = new Date().toDateString(), first = force || localStorage.getItem(K.boot) !== today;
     localStorage.setItem(K.boot, today);
     const list = [...units.querySelectorAll('.srv')];
     if (!first || reduced) { list.forEach((u) => { u.dataset.powered = '1'; }); paintStatus(); return; }
@@ -1127,7 +1177,34 @@ a.sled:hover .la { animation-duration: .35s; }
   const saved = localStorage.getItem(K.open);
   loadRepos();
   loadStatus(); paintStatus();
-  document.fonts.ready.then(() => { snapRack(); if (saved && byId[saved]) { setOpen(saved, false); setHot(saved); } powerOn(); cablesFor(300); });
+  const gated = root.classList.contains('boot');
+  document.fonts.ready.then(() => { snapRack(); if (saved && byId[saved]) { setOpen(saved, false); setHot(saved); } if (!gated) powerOn(); cablesFor(300); });
+  if (gated) (function enterGate() {
+    const dlg = el('dialog', 'enter'); dlg.setAttribute('aria-labelledby', 'enter-t');
+    const plate = el('div', 'face'), btn = el('button', 'pbtn'), quiet = el('button', 'quiet', 'Enter without sound');
+    btn.type = quiet.type = 'button'; btn.setAttribute('aria-label', 'Power on with sound');
+    btn.append(svg('<path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>'));
+    const h = el('h2', null, 'Power on GHZ-01'); h.id = 'enter-t';
+    plate.append(btn, h, el('p', null, 'Click, tap or press any key.'), quiet); dlg.append(plate);
+    document.body.append(dlg); dlg.showModal(); btn.focus();
+    let done = false;
+    function enter(sound) {
+      if (done) return; done = true;
+      sessionStorage.setItem('ghz3-entered', '1');
+      if (sound) snd.boot(); else { snd.set(false); syncKeys(); }
+      dlg.classList.add('go'); root.classList.add('lift');
+      powerOn(true);
+      setTimeout(() => dlg.close(), 300);
+      setTimeout(() => { root.classList.remove('boot', 'lift'); dlg.remove(); cables(); }, reduced ? 350 : 1700);
+    }
+    dlg.addEventListener('click', (e) => enter(!quiet.contains(e.target)));
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); enter(true); });
+    dlg.addEventListener('keydown', (e) => {
+      if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      if (e.target === quiet && (e.key === 'Enter' || e.key === ' ')) return;
+      e.preventDefault(); enter(true);
+    });
+  })();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
