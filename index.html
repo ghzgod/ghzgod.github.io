@@ -561,7 +561,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(fan); fan.connect(bus); src.start();
       return { bus, fan, bp, noise: d };
     }
-    const ROOM = 0.03, FAN = 0.5, TICK = 0.6, NOTES = [1318.5, 1568, 1760, 2093, 2349.3];
+    const ROOM = 0.01, FAN = 0.5, TICK = 0.6, NOTES = [1318.5, 1568, 1760, 2093, 2349.3];
     let room = null;
     const live = () => ready() && room && !document.hidden;
     const later = (f, lo, hi) => setTimeout(f, (lo + Math.random() * (hi - lo)) * 1000);
@@ -592,7 +592,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     function bloop() {
       if (live()) {
         let t = ctx.currentTime + 0.05;
-        for (let n = 1 + (Math.random() * 3 | 0); n > 0; n--) { tone(NOTES[Math.random() * NOTES.length | 0], t, 0.14, 0.0035); t += 0.09 + Math.random() * 0.07; }
+        for (let n = 1 + (Math.random() * 3 | 0); n > 0; n--) { tone(NOTES[Math.random() * NOTES.length | 0], t, 0.14, 0.0012); t += 0.09 + Math.random() * 0.07; }
       }
       later(bloop, 12, 35);
     }
@@ -624,8 +624,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
         els.forEach(([at, dur]) => {
           const o = ctx.createOscillator(), g = ctx.createGain(), a = t0 + at;
           o.frequency.value = 1480;
-          g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.0065, a + 0.008);
-          g.gain.setValueAtTime(0.0065, a + dur - 0.014); g.gain.linearRampToValueAtTime(0, a + dur);
+          g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.0022, a + 0.008);
+          g.gain.setValueAtTime(0.0022, a + dur - 0.014); g.gain.linearRampToValueAtTime(0, a + dur);
           o.connect(g); g.connect(out); o.start(a); o.stop(a + dur + 0.02);
         });
       },
@@ -633,7 +633,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       rail(open) {
         if (!ready()) return;
         const t = ctx.currentTime + 0.01, notes = open ? [587.3, 880] : [880, 587.3];
-        notes.forEach((f, i) => { const at = t + i * 0.075; tone(f, at, 0.32, 0.016); tone(f * 2, at, 0.16, 0.0025); });
+        notes.forEach((f, i) => { const at = t + i * 0.075; tone(f, at, 0.32, 0.006); tone(f * 2, at, 0.16, 0.001); });
       },
     };
   })();
