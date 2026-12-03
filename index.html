@@ -526,12 +526,44 @@ a.sled:hover .la { animation-duration: .35s; }
     let greeted = false;
     function greet() {
       if (greeted || !ctx || ctx.state !== 'running') return;
-      greeted = true; GESTURES.forEach((ev) => removeEventListener(ev, unlock, true));
+      greeted = true; GESTURES.forEach((ev) => removeEventListener(ev, unlock, true)); hum(on);
       let tries = 0; (function hello() { if (units.querySelector('.srv.lit')) chirp(); else if (++tries < 25) setTimeout(hello, 200); })();
     }
     GESTURES.forEach((ev) => addEventListener(ev, unlock, { passive: true, capture: true }));
     if (on) { unlock(); if (ctx) ctx.addEventListener('statechange', greet); }
     const ready = () => on && ctx && ctx.state === 'running';
+
+    /* Room tone: the rack heard from a metre away. Dark airflow rumble, a fan wash that swells slowly,
+       mains hum, and two fans a hair apart in speed so they beat. All synthesized; nothing to download. */
+    function roomTone(c) {
+      const sr = c.sampleRate, len = sr * 8, F = sr / 2, raw = new Float32Array(len + F), d = c.createBuffer(1, len, sr);
+      let b = 0; for (let i = 0; i < raw.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; raw[i] = b * 3.5; }
+      const ch = d.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = i < F ? raw[i] * (i / F) + raw[len + i] * (1 - i / F) : raw[i];   // seamless loop
+      const bus = c.createGain(); bus.gain.value = 0;
+      const voice = (rate, offset, filt, f, q, g) => {
+        const src = c.createBufferSource(), bq = c.createBiquadFilter(), gn = c.createGain();
+        src.buffer = d; src.loop = true; src.playbackRate.value = rate; bq.type = filt; bq.frequency.value = f; bq.Q.value = q; gn.gain.value = g;
+        src.connect(bq); bq.connect(gn); gn.connect(bus); src.start(0, offset); return gn;
+      };
+      voice(1, 0, 'lowpass', 260, 0.6, 1);                                   // airflow rumble
+      const wash = voice(1.37, 3.1, 'bandpass', 620, 0.8, 0.22);             // fan wash
+      const lfo = c.createOscillator(), depth = c.createGain(); lfo.frequency.value = 0.07; depth.gain.value = 0.08;
+      lfo.connect(depth); depth.connect(wash.gain); lfo.start();
+      [[120, 0.012], [180, 0.007], [181.3, 0.007], [240, 0.003]].forEach(([f, g]) => {   // hum and two beating fans
+        const o = c.createOscillator(), gn = c.createGain(); o.frequency.value = f; gn.gain.value = g; o.connect(gn); gn.connect(bus); o.start();
+      });
+      return bus;
+    }
+    let room = null;
+    const ROOM = 0.11;
+    function hum(play) {
+      if (!ctx || (play && ctx.state !== 'running')) return;
+      if (!room) { if (!play) return; room = roomTone(ctx); room.connect(out); }
+      const g = room.gain, now = ctx.currentTime, v = play && !document.hidden ? ROOM : 0;
+      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(v, now + (v ? 3 : 0.6));
+    }
+    document.addEventListener('visibilitychange', () => hum(on));
     function tone(f, at, dur, vol, type, glide) {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(f, at); if (glide) o.frequency.exponentialRampToValueAtTime(f * glide, at + dur);
@@ -540,7 +572,12 @@ a.sled:hover .la { animation-duration: .35s; }
     }
     return {
       get on() { return on; },
-      set(v) { on = v; localStorage.setItem(K.sound, v ? 'on' : 'off'); if (v) { unlock(); if (!greeted) ctx.addEventListener('statechange', greet); setTimeout(() => chirp(), 80); } },
+      set(v) {
+        on = v; localStorage.setItem(K.sound, v ? 'on' : 'off');
+        if (!v) { hum(false); return; }
+        unlock(); if (!ctx) return;
+        if (greeted) { hum(true); setTimeout(() => chirp(), 80); } else if (ctx.state === 'running') greet(); else ctx.addEventListener('statechange', greet);
+      },
       // Faint piezo chirps: one per Morse element, soft edges so nothing clicks.
       morse(els) {
         if (!ready()) return;
