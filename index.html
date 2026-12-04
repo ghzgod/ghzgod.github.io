@@ -215,8 +215,8 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   clip-path: polygon(0 0, 100% 0, 100% 74%, 66% 74%, 66% 100%, 34% 100%, 34% 74%, 0 74%); }
 .jack i { position: absolute; top: .125rem; width: calc(var(--w) * .2); height: max(3px, calc(var(--h) * .13)); border-radius: 1px; background: #1b2026; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.6); transition: background 0s, box-shadow 0s; }
 .jack i:first-of-type { left: .1875rem; } .jack i:last-of-type { right: .1875rem; }
-.srv.lit .rjp.on i:first-of-type, .prt.lit i:first-of-type { background: #46e08f; box-shadow: 0 0 .3125rem #46e08f; animation: rx var(--d, 1.3s) steps(1, end) infinite; animation-delay: var(--dl, 0s); }
-.srv.lit .rjp.on i:last-of-type, .prt.lit i:last-of-type { background: #ffb23e; box-shadow: 0 0 .3125rem #ffb23e; transition-delay: .7s; }
+.unit.lit .rjp.on i:first-of-type, .prt.lit i:first-of-type { background: #46e08f; box-shadow: 0 0 .3125rem #46e08f; animation: rx var(--d, 1.3s) steps(1, end) infinite; animation-delay: var(--dl, 0s); }
+.unit.lit .rjp.on i:last-of-type, .prt.lit i:last-of-type { background: #ffb23e; box-shadow: 0 0 .3125rem #ffb23e; transition-delay: .7s; }
 .srv.hot .rjp.on i:first-of-type, .prt.hot i:first-of-type { animation-duration: calc(var(--d, 1.3s) / 3); }
 @keyframes rx { 0%, 9% { opacity: 1; } 10%, 17% { opacity: .2; } 18%, 41% { opacity: 1; } 42%, 46% { opacity: .2; } 47%, 52% { opacity: 1; } 53%, 71% { opacity: .2; } 72%, 100% { opacity: 1; } }
 .nic small { font-size: .5625rem; font-weight: 700; color: var(--ink2); margin-bottom: .125rem; }
@@ -251,7 +251,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .srv:hover, .srv.open { background-color: var(--face2); }
 .handle { align-self: stretch; margin: .875rem 0 .875rem .1875rem; width: .625rem; border-radius: .3125rem; background: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,0) 45%, rgba(0,0,0,.25)), var(--ear);
   box-shadow: inset 0 0 0 1px var(--edge), 2px 3px 4px -1px rgba(0,0,0,.5); transition: box-shadow .2s; }
-.srv > .handle:nth-last-child(2) { margin: .875rem .1875rem .875rem 0; justify-self: end; }
+.unit > .handle:nth-last-child(2) { margin: .875rem .1875rem .875rem 0; justify-self: end; }
 .srv:hover .handle, .srv.open .handle { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--acc) 60%, var(--edge)); }
 .screen { margin: .75rem .875rem .75rem 0; border-radius: .3125rem; background: #03070d; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.45); }
 .screen img { width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: .82; transition: opacity .2s; }
@@ -301,7 +301,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .btns small { font-size: .5rem; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
 .pwr { width: 1.625rem; height: 1.625rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); position: relative; background: var(--face2); }
 .pwr::after { content: ""; position: absolute; inset: .3125rem; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--line); transition: box-shadow .4s; }
-.srv.lit .pwr::after { box-shadow: 0 0 0 1.5px var(--ok), 0 0 8px color-mix(in oklab, var(--ok) 60%, transparent); }
+.unit.lit .pwr::after { box-shadow: 0 0 0 1.5px var(--ok), 0 0 8px color-mix(in oklab, var(--ok) 60%, transparent); }
 .idk { width: 1.125rem; height: 1.125rem; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--edge); display: grid; place-items: center; }
 .idk::after { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--line); }
 .idk.tx::after { background: var(--idb); box-shadow: 0 0 8px var(--idb); }
@@ -337,7 +337,9 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .src a:hover { text-decoration: underline; }
 
 /* Unraid plugins: a storage chassis, one hot-swap sled per plugin */
-.nas { grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem; }
+.nas { grid-template-columns: 1.25rem 1rem minmax(0, 1fr) 2.75rem 1rem 1.25rem; }
+/* the chassis NIC sits beside its fans (snapRack centres it on them) */
+.nas > .nic { align-self: start; }
 .nas-body { display: grid; grid-template-rows: auto 1fr; gap: .625rem; padding: .75rem .875rem .875rem; }
 .bezel { display: flex; align-items: center; gap: .875rem; padding: 0 .25rem; }
 /* the chassis breathes through the same fans as the servers, at the same size */
@@ -400,6 +402,7 @@ a.sled:hover .la { animation-duration: .35s; }
 @container (max-width: 640px) {
   .tray-body { --tp: 1rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'shot' 'side' 'base'; grid-template-rows: none; padding: 1rem; gap: 1.25rem; }
 
+  .switch { grid-template-columns: 1.25rem auto auto auto minmax(0, 1fr) 1.25rem; }
   .ports { grid-template-columns: repeat(8, 1.5rem); }
   .prt:nth-child(n+9), .sfps { display: none; }
 }
@@ -410,6 +413,8 @@ a.sled:hover .la { animation-duration: .35s; }
   .bezel > .mesh { display: block; flex: 1; align-self: stretch; min-width: 0; margin: 0; }
   .pwr-led { display: none; }
   .nas-body { gap: .875rem; }
+  .nas { grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem 1.25rem; }
+  .nas > .handle { display: none; }
   .cage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container (max-width: 420px) {
@@ -422,12 +427,22 @@ a.sled:hover .la { animation-duration: .35s; }
   .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
   .bezel .lcd.strip b, .bezel .lcd.strip span { font-size: 1.125rem; }
   .tag .dl .w { display: none; }
+  .tag { padding: .5rem .5rem .625rem; }
+  .tag b { font-size: .875rem; hyphens: auto; }
   .sys, .con { display: none; }
-  .lcd.slcd { grid-template-columns: auto; margin: 0 .5rem 0 .75rem; }
+  .switch { grid-template-columns: 1.25rem minmax(0, 1fr) auto 1.25rem; }
+  .lcd.slcd { grid-template-columns: auto; margin: 0 .375rem 0 .5rem; padding-left: .5rem; padding-right: .5rem; }
+  .slcd span { font-size: .9375rem; }
   .slcd span:nth-child(even) { display: none; }
-  .ports { grid-template-columns: repeat(5, 1.5rem); }
-  .prt:nth-child(n+6) { display: none; }
+  .ports { grid-template-columns: repeat(6, 1.5rem); padding: 0 .25rem; }
+  .jack.prt { --w: 1.5rem; --h: 1.3125rem; }
+  .prt:nth-child(n+7) { display: none; }
   .mxw { min-height: 9.5rem; }
+}
+/* too narrow for a readout: the switch is ears and ports */
+@container (max-width: 270px) {
+  .switch { grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem; }
+  .lcd.slcd { display: none; }
 }
 
 @media (max-width: 1180px) {
@@ -651,6 +666,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const q = ports.children[k], j = u.querySelector('.rjp.on');
       if (q) { q.classList.toggle('lit', on); q.style.setProperty('--d', j.style.getPropertyValue('--d')); q.style.setProperty('--dl', j.style.getPropertyValue('--dl')); }
     });
+    const nq = ports.children[units.querySelectorAll('.srv').length], nj = nas.querySelector('.rjp.on');
+    if (nq) { nq.classList.add('lit'); nq.style.setProperty('--d', nj.style.getPropertyValue('--d')); nq.style.setProperty('--dl', nj.style.getPropertyValue('--dl')); }
     const lnk = ports.querySelectorAll('.lit').length; sl[1].textContent = 'LNK ' + String(lnk).padStart(2, '0') + '/16';
     for (const [grp, list] of [['live', SITES]]) {
       const c = units.querySelector('[data-grp="' + grp + '"]'); if (c) c.textContent = list.filter((p) => status[p.id] === 'up').length + ' of ' + list.length;
@@ -741,24 +758,27 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   function brush() { const d = el('div', 'unit brush'); d.dataset.n = 1; d.setAttribute('aria-hidden', 'true'); d.append(ear(), el('span', 'bristle'), ear()); return d; }
 
+  // ID and power buttons over two RJ45 jacks; jack 1 carries the patch cable from the switch
+  function nicPanel() {
+    const btns = el('span', 'btns'); btns.append(el('span', 'idk'), el('small', null, 'ID'), el('span', 'pwr'), el('small', null, 'PWR'));
+    const j1 = el('span', 'jack rjp on'); j1.append(el('i'), el('i'));
+    j1.style.setProperty('--d', (1.1 + Math.random() * 0.9).toFixed(2) + 's'); j1.style.setProperty('--dl', (-Math.random() * 2).toFixed(2) + 's');
+    const j2 = el('span', 'jack rjp'); j2.append(el('i'), el('i'));
+    const nic = deco('nic'); nic.append(btns, j1, el('small', null, '1'), j2, el('small', null, '2')); return nic;
+  }
   function server(p) {
     const u = el('div', 'unit srv'); u.dataset.pid = p.id; u.dataset.n = 4;
     const sc = el('span', 'screen'), feed = el('span', 'feed'); const ti = img(p.th, p.n + ' screenshot'); ti.width = 640; ti.height = 400;
     feed.style.setProperty('--sweep', -(SITES.indexOf(p) * 1.7) + 's'); feed.append(ti); sc.append(feed);
     const lcd = el('span', 'lcd'); const st = statusEl(p.id); st.classList.add('sr');
     lcd.append(el('span', 'nm', p.n), el('span', 'ds', p.d), st);
-    const btns = el('span', 'btns'); btns.append(el('span', 'idk'), el('small', null, 'ID'), el('span', 'pwr'), el('small', null, 'PWR'));
     const fans = deco('fans'); fans.append(fan(), fan(), fan(), fan(), el('span', 'mesh'));
     const hit = el('button', 'okey hit'); hit.type = 'button'; hit.title = 'Show details'; hit.setAttribute('aria-label', 'Show ' + p.n + ' details'); hit.setAttribute('aria-expanded', 'false'); hit.setAttribute('aria-controls', 'tray-' + p.id);
     hit.append(dotSvg(DOT.info));
     const visit = el('a', 'okey visit'); visit.href = p.u; visit.setAttribute('aria-label', p.go); visit.title = p.go;
     visit.append(dotSvg(DOT.open));
     const keys = el('span', 'okeys lkeys'); keys.append(hit, visit); lcd.append(keys);
-    const j1 = el('span', 'jack rjp on'); j1.append(el('i'), el('i'));
-    j1.style.setProperty('--d', (1.1 + Math.random() * 0.9).toFixed(2) + 's'); j1.style.setProperty('--dl', (-Math.random() * 2).toFixed(2) + 's');
-    const j2 = el('span', 'jack rjp'); j2.append(el('i'), el('i'));
-    const nic = deco('nic'); nic.append(btns, j1, el('small', null, '1'), j2, el('small', null, '2'));
-    u.append(ear(), deco('handle'), sc, lcd, fans, nic, deco('handle'), ear());
+    u.append(ear(), deco('handle'), sc, lcd, fans, nicPanel(), deco('handle'), ear());
 
     const tray = el('div', 'tray'); tray.id = 'tray-' + p.id; tray.dataset.pid = p.id; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', p.n + ' details');
     const tin = el('div', 'tray-in'); const body = el('div', 'tray-body');
@@ -820,7 +840,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   });
   const blank = el('div', 'sled blank'); blank.append(el('span', 'latch'), el('span', 'vent'), el('span', 'tag', 'Open bay'));
   cage.append(blank);
-  nb.append(bez, cage); nas.append(ear(), nb, ear());
+  nb.append(bez, cage); nas.classList.add('lit'); nas.append(ear(), deco('handle'), nb, nicPanel(), deco('handle'), ear());
   setTimeout(() => spin(nas, true), 900);
   units.append(brush(), nas, brush());
 
@@ -1075,7 +1095,10 @@ html.boot.lift .mxw canvas { opacity: 1; }
         bz.style.marginLeft = (sl.left - st.left) + 'px'; bz.style.marginRight = (st.right - sl.right) + 'px';
         bf.style.marginLeft = (R(s0.querySelector('.fan')).left - R(bf.querySelector('.fan')).left) + 'px';
         vent.style.marginRight = (R(vent).right - R(s0.querySelector('.fans .mesh')).right) + 'px';
-      } }
+      }
+      const nn = nas.querySelector(':scope > .nic'), fr = R(bf.querySelector('.fan')); nn.style.marginTop = '';
+      // centred on the fans, but never above the chassis face's top padding
+      nn.style.marginTop = Math.max(parseFloat(getComputedStyle(nb).paddingTop), fr.top + fr.height / 2 - R(nn).top - R(nn).height / 2) + 'px'; }
     units.querySelectorAll('.tray').forEach(sizeTray);
     posts(); cables();
   }
@@ -1090,7 +1113,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const B = bayEl.getBoundingClientRect(); if (!B.width) return;
     cab.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`); cab.textContent = '';
     const M = mgrEl.getBoundingClientRect(), br = topBrush.getBoundingClientRect();
-    const srvs = [...units.querySelectorAll('.srv')], n = srvs.length;
+    const srvs = [...units.querySelectorAll('.srv, .nas')], n = srvs.length;
     const lane = Math.min(5, (M.width - 8) / n), gap = Math.min(4, (br.height - 12) / n), r = 7;
     srvs.forEach((u, k) => {
       const P = ports.children[k].getBoundingClientRect(), N = u.querySelector('.rjp').getBoundingClientRect();
@@ -1099,7 +1122,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const lx = M.left - B.left + 4 + lane * (k + .5);             // lane in the vertical manager
       const ny = N.top + N.height / 2 - B.top, nx = N.left + N.width / 2 - B.left;
       const d = `M${px},${py} V${hy} H${lx - r} Q${lx},${hy} ${lx},${hy + r} V${ny - r} Q${lx},${ny} ${lx - r},${ny} H${nx + N.width / 2 + 6}`;
-      const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid; if (u.dataset.pid === hotId) g.classList.add('hot');
+      const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas'; if (u.dataset.pid === hotId) g.classList.add('hot');
       for (const c of ['o', 'c', 's']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
       const pw = N.width - 6, ph = N.height * .62, bx = nx + pw / 2;
@@ -1149,7 +1172,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   // rise with time constant up/3, hold, then settle with time constant 3 s
   fanBus.onFan = (k, up, hold) => {
-    const lit = [...units.querySelectorAll('.srv.lit')]; if (!lit.length || reduced) return;
+    const lit = [...units.querySelectorAll('.unit.lit')]; if (!lit.length || reduced) return;
     const rots = [...lit[Math.floor(Math.random() * lit.length)].querySelectorAll('.fan .rot')];
     const t0 = performance.now(); let rel = null;
     const id = setInterval(() => {
@@ -1173,7 +1196,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     return els;
   }
   function chirp() {
-    const lit = [...units.querySelectorAll('.srv.lit')];
+    const lit = [...units.querySelectorAll('.unit.lit')];
     const srv = lit[Math.floor(Math.random() * lit.length)]; if (!srv) return;
     const led = srv.querySelector('.idk');
     const els = morseEls(WORDS[Math.floor(Math.random() * WORDS.length)], 0.055 + Math.random() * 0.02);
