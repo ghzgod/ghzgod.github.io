@@ -238,7 +238,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .jack i:first-of-type { left: .1875rem; } .jack i:last-of-type { right: .1875rem; }
 .unit.lit .rjp.on i:first-of-type, .prt.lit i:first-of-type { background: #46e08f; box-shadow: 0 0 .3125rem #46e08f; animation: rx var(--d, 1.3s) steps(1, end) infinite; animation-delay: var(--dl, 0s); }
 .unit.lit .rjp.on i:last-of-type, .prt.lit i:last-of-type { background: #ffb23e; box-shadow: 0 0 .3125rem #ffb23e; transition-delay: .7s; }
-.srv.hot .rjp.on i:first-of-type, .prt.hot i:first-of-type { animation-duration: calc(var(--d, 1.3s) / 3); }
+.srv.hot .rjp.on i:first-of-type, .nas.hot .rjp.on i:first-of-type, .prt.hot i:first-of-type { animation-duration: calc(var(--d, 1.3s) / 3); }
 @keyframes rx { 0%, 9% { opacity: 1; } 10%, 17% { opacity: .2; } 18%, 41% { opacity: 1; } 42%, 46% { opacity: .2; } 47%, 52% { opacity: 1; } 53%, 71% { opacity: .2; } 72%, 100% { opacity: 1; } }
 .nic small { font-size: .5625rem; font-weight: 700; color: var(--ink2); margin-bottom: .125rem; }
 .sfps { margin-top: .375rem; }
@@ -892,7 +892,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const ulogo = svg('<path d="M11.406 8.528h1.17v6.926h-1.17zM1.17 15.454H0V8.528h1.17zm4.534.828h1.17v2.645h-1.17zm-2.86-2.969h1.169v4.282h-1.17zm5.703 0h1.17v4.282h-1.17zM22.83 8.528H24v6.926h-1.17zm-4.534-.81h-1.17V5.073h1.17zm2.86 2.95h-1.169V6.406h1.17zm-5.72 0h-1.17V6.406h1.17z"/>');
   ulogo.setAttribute('class', 'ulogo');
   // Unraid plugins: a storage chassis with one hot-swap sled per plugin and a blank cover in the spare bay
-  const nas = el('div', 'unit nas'); nas.dataset.n = 6;
+  const nas = el('div', 'unit nas'); nas.dataset.n = 6; nas.dataset.pid = 'nas';
   const nb = el('div', 'nas-body'), bez = el('div', 'bezel'), ttl = el('h3', 'lcd strip');
   const dlt = SRC.reduce((a, p) => a + (p.dl || 0), 0); const bzm = el('span', null, (dlt >= 1000 ? (Math.ceil(dlt / 100) / 10) + 'k' : dlt) + ' downloads'); bzm.title = 'Downloads through Unraid Community Applications';
   ttl.append(ulogo, el('b', null, 'My Unraid Plugins'), bzm);
@@ -1252,7 +1252,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const d = `M${px},${tail(pb).top + cw * .55} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
       const span = (e) => `${d} C${lx},${y0 + sh + e} ${nx},${yT + (sh + e) * .45} ${nx},${yT} V${yE}`, e0 = (sway[k] || { y: 0 }).y;
       runs.push({ y: hy, x0: qx + r1, x1: lx - rk });
-      const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
+      const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid;
       const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40], ['#c9a04a', 30]][k % 7]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
       for (const q of [pb, nb]) {
@@ -1313,13 +1313,13 @@ html.boot.lift .mxw canvas { opacity: 1; }
     if (id === hotId) return; hotId = id;
     cab.querySelectorAll('g').forEach((g) => g.classList.toggle('hot', g.dataset.pid === id));
     const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.clip'); if (hg && ov) cab.insertBefore(hg, ov);
-    const k = [...units.querySelectorAll('.srv')].findIndex((u) => u.dataset.pid === id);
+    const k = [...units.querySelectorAll('.srv, .nas')].findIndex((u) => u.dataset.pid === id);
     [...ports.children].forEach((q, i) => q.classList.toggle('hot', i === k));
-    units.querySelectorAll('.srv').forEach((u) => u.classList.toggle('hot', u.dataset.pid === id));
+    units.querySelectorAll('.srv, .nas').forEach((u) => u.classList.toggle('hot', u.dataset.pid === id));
   }
-  units.addEventListener('pointerover', (e) => { const u = e.target.closest('.srv'); setHot(u ? u.dataset.pid : (localStorage.getItem(K.open) || null)); });
+  units.addEventListener('pointerover', (e) => { const u = e.target.closest('.srv, .nas'); setHot(u ? u.dataset.pid : (localStorage.getItem(K.open) || null)); });
   units.addEventListener('pointerleave', () => setHot(localStorage.getItem(K.open) || null));
-  units.addEventListener('focusin', (e) => { const u = e.target.closest('.srv'); if (u) setHot(u.dataset.pid); });
+  units.addEventListener('focusin', (e) => { const u = e.target.closest('.srv, .nas'); if (u) setHot(u.dataset.pid); });
   /* cable physics: each free span is a damped spring on its slack. Scrolling moves the rack; the slack lags the move
      (more sag while the page speeds up, a kick upward when it stops) and swings back to rest */
   let swayRaf = 0, lastSY = scrollY, lastV = 0, lastT = 0;
