@@ -343,7 +343,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* the chassis breathes through the same fans as the servers, at the same size */
 .bfans { display: flex; gap: .375rem; flex: none; }
 .bfans .fan { width: var(--fw, 5.875rem); }
-.bfans .fan:nth-child(n+3) { display: none; }
+.bfans .fan:nth-child(n+3), .bezel > .mesh { display: none; }
 .bezel .lcd.strip { align-self: stretch; align-items: center; margin: 0; flex: 1 1 auto; min-width: 0; }
 .tag .dl { display: inline-flex; align-items: center; gap: .3125rem; font-size: .8125rem; font-weight: 600; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tag .dl svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -404,6 +404,12 @@ a.sled:hover .la { animation-duration: .35s; }
   .prt:nth-child(n+9), .sfps { display: none; }
 }
 @container (max-width: 760px) {
+  .bezel { flex-wrap: wrap; row-gap: .875rem; column-gap: .375rem; }
+  .bezel .lcd.strip { flex-basis: 100%; }
+  .bfans .fan:nth-child(n+3) { display: block; }
+  .bezel > .mesh { display: block; flex: 1; align-self: stretch; min-width: 0; margin: 0; }
+  .pwr-led { display: none; }
+  .nas-body { gap: .875rem; }
   .cage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container (max-width: 420px) {
@@ -414,11 +420,6 @@ a.sled:hover .la { animation-duration: .35s; }
   .strip span { font-size: 1rem; }
   .pl .mesh { display: none; }
   .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
-  .bezel { flex-wrap: wrap; row-gap: .875rem; column-gap: .375rem; }
-  .bezel .lcd.strip { flex-basis: 100%; }
-  .bfans .fan:nth-child(n+3) { display: block; }
-  .pwr-led { margin-left: auto; }
-  .nas-body { gap: .875rem; }
   .bezel .lcd.strip b, .bezel .lcd.strip span { font-size: 1.125rem; }
   .tag .dl .w { display: none; }
   .sys, .con { display: none; }
@@ -807,7 +808,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   ttl.append(ulogo, el('b', null, 'My Unraid plugins'), bzm);
   const pled = el('i', 'pwr-led'); pled.title = 'Powered on';
   const bfans = deco('bfans'); bfans.append(fan(), fan(), fan(), fan());
-  bez.append(ttl, bfans, pled);
+  bez.append(ttl, bfans, deco('mesh'), pled);
   const cage = el('div', 'cage');
   SRC.forEach((p, i) => {
     const a = el('a', 'sled'); a.href = REPO + p.name; a.dataset.name = p.name; a.style.setProperty('--d', (1.1 + i * 0.37) + 's');
@@ -1063,7 +1064,18 @@ html.boot.lift .mxw canvas { opacity: 1; }
     // the Unraid chassis fans match a server's fans, then the chassis re-snaps to its new height
     const s0 = units.querySelector('.srv');
     if (s0) { nas.style.setProperty('--fw', units.clientWidth > 760 ? s0.style.getPropertyValue('--fw') : s0.querySelector('.fans').style.getPropertyValue('--pw'));
-      nas.style.height = ''; const k = Math.ceil((nas.getBoundingClientRect().height + 2) / ub - 0.01); nas.style.height = (Math.max(k, +nas.dataset.n) * ub - 2) + 'px'; }
+      nas.style.height = ''; const k = Math.ceil((nas.getBoundingClientRect().height + 2) / ub - 0.01); nas.style.height = (Math.max(k, +nas.dataset.n) * ub - 2) + 'px';
+      // and sit in the same column as the server fans above them
+      const bf = nas.querySelector('.bfans'), bz = nas.querySelector('.bezel'), vent = bz.querySelector(':scope > .mesh'); bf.style.marginLeft = bf.style.marginRight = bz.style.marginLeft = bz.style.marginRight = vent.style.marginRight = '';
+      const R = (e) => e.getBoundingClientRect();
+      if (units.clientWidth > 760) { bf.style.marginRight = (R(bf.querySelector('.fan')).left - R(s0.querySelector('.fan')).left) + 'px'; }
+      else {
+        // stacked: the display, the fan row and the vent take the same edges as the server's display, fans and vent
+        const sl = R(s0.querySelector('.lcd')), st = R(bz.querySelector('.strip'));
+        bz.style.marginLeft = (sl.left - st.left) + 'px'; bz.style.marginRight = (st.right - sl.right) + 'px';
+        bf.style.marginLeft = (R(s0.querySelector('.fan')).left - R(bf.querySelector('.fan')).left) + 'px';
+        vent.style.marginRight = (R(vent).right - R(s0.querySelector('.fans .mesh')).right) + 'px';
+      } }
     units.querySelectorAll('.tray').forEach(sizeTray);
     posts(); cables();
   }
