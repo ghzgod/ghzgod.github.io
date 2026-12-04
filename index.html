@@ -886,8 +886,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const starFig = (n) => fig(n, PX.star, n + (n === 1 ? ' star' : ' stars') + ' on GitHub');
     const figs = (p) => row(p.dl && dlFig(p.dl), starFig(p.s));
     const show = () => {
-      const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), stars = SRC.reduce((a, q) => a + q.s, 0);
-      pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), p ? figs(p) : row(fig(SRC.length, PX.plug, SRC.length + ' plugins'), dlFig(dl), starFig(stars)));
+      const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), stars = SRC.reduce((a, q) => a + q.s, 0), plugins = SRC.filter((q) => q.app).length; // the CA templates repo is not a plugin
+      pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), p ? figs(p) : row(fig(plugins, PX.plug, plugins + ' plugins'), dlFig(dl), starFig(stars)));
       pane.classList.remove('swap'); void pane.offsetWidth; pane.classList.add('swap');
     };
     const pick = (e) => { const a = e.target.closest('a.sled'), i = a ? [...cage.children].indexOf(a) : null; if (i !== st.i) { st.i = i; show(); } };
