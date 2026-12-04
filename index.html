@@ -183,9 +183,10 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .sys i:nth-child(2) { animation: sysb 2.4s steps(1, end) infinite; }
 @keyframes sysb { 50% { opacity: .25; } }
 .sys small, .con small { font-size: .5rem; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
-.con { display: grid; justify-items: center; gap: .125rem; margin-right: .25rem; }
-.cj { --w: 1.375rem; --h: 1.125rem; }
-.cj::after { content: ""; position: absolute; inset: -2px; border-radius: 3px; box-shadow: 0 0 0 1.5px #5d93c9; }
+.con { display: grid; justify-items: center; gap: .0625rem; margin-right: .25rem; }
+.con small { line-height: 1; }
+.jack.cj { --w: 1.25rem; --h: 1.0625rem; }
+.jack.cj::after { content: ""; position: absolute; inset: -2px; border-radius: 3px; box-shadow: 0 0 0 1.5px #5d93c9; }
 .ports { display: grid; grid-template-columns: repeat(16, 1.5rem); gap: .1875rem; justify-content: end; padding: 0 .625rem; }
 .prt { --w: 1.5rem; --h: 1.3125rem; }
 /* port numbers printed under each jack, ports grouped in blocks of eight */
@@ -218,11 +219,11 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 
 /* section plate */
 .plate { grid-template-columns: 1.25rem 1fr 1.25rem; align-items: center; }
-.plate b { padding: 0 1.125rem; font-weight: 700; font-stretch: 114%; font-size: .9375rem; color: var(--fg2); display: flex; align-items: center; gap: .625rem; white-space: nowrap; }
-.plate b::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.plate b span { color: var(--ink2); font-weight: 600; font-stretch: 100%; font-variant-numeric: tabular-nums; order: 2; }
+.plate > b { padding: 0 1.125rem; font-weight: 700; font-stretch: 114%; font-size: .9375rem; color: var(--fg2); display: flex; align-items: center; gap: .625rem; white-space: nowrap; }
+.plate > b::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.plate > b span { color: var(--ink2); font-weight: 600; font-stretch: 100%; font-variant-numeric: tabular-nums; order: 2; }
 .pl { display: flex; align-items: center; gap: .875rem; padding: 0 1rem; min-width: 0; align-self: stretch; }
-.lcd.strip { display: flex; align-items: baseline; gap: 1rem; padding: .3125rem .75rem .25rem; margin: .375rem 0; flex: none; }
+.lcd.strip { display: flex; align-items: baseline; gap: 1rem; padding: .3125rem .625rem .25rem; margin: .375rem 0; flex: none; }
 .strip b { font-family: Doto, ui-monospace, monospace; font-weight: 800; font-size: 1.125rem; line-height: 1; letter-spacing: .02em; color: #9cc8f6; text-shadow: 0 0 .375rem rgba(82,142,220,.6); white-space: nowrap; }
 .strip span { font-family: VT323, ui-monospace, monospace; font-size: 1.125rem; line-height: 1; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); font-variant-numeric: tabular-nums; }
 .pl .mesh { flex: 1; align-self: stretch; margin: .625rem 0; }
@@ -245,17 +246,17 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   box-shadow: inset 0 0 0 1px var(--edge), 2px 3px 4px -1px rgba(0,0,0,.5); transition: box-shadow .2s; }
 .srv > .handle:nth-last-child(2) { margin: .875rem .1875rem .875rem 0; justify-self: end; }
 .srv:hover .handle, .srv.open .handle { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--acc) 60%, var(--edge)); }
-.screen { margin: .75rem .875rem .75rem 0; border-radius: .3125rem; background: var(--glass); padding: .25rem; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); overflow: hidden; }
-.screen img { width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: 3px; opacity: .82; transition: opacity .2s; }
+.screen { margin: .75rem .875rem .75rem 0; border-radius: .3125rem; background: #03070d; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.45); }
+.screen img { width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: .82; transition: opacity .2s; }
 .srv:hover .screen img, .srv.open .screen img { opacity: 1; }
 /* each screen is a KVM feed: scanlines, glass and vignette over the capture, and a refresh sweep while the site answers */
-.feed { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 3px; background: #03070d; }
+.feed { position: relative; display: block; height: 100%; overflow: hidden; border-radius: inherit; background: #03070d; }
 .feed img { display: block; }
 .feed::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,0) 34%),
     radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(2,8,18,.55)),
     repeating-linear-gradient(0deg, rgba(2,8,18,.3) 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+  box-shadow: inset 0 .375rem .75rem -.25rem rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.85), inset 0 0 0 2px rgba(255,255,255,.035); }
 .feed::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 35%; z-index: 1; pointer-events: none; opacity: 0;
   background: linear-gradient(180deg, rgba(140,188,242,0), rgba(140,188,242,.09) 75%, rgba(207,230,255,.26) 98%, rgba(207,230,255,0)); transform: translateY(-100%); }
 .srv.lit .feed::before { animation: sweep 8s linear infinite; animation-delay: var(--sweep, 0s); }
@@ -269,12 +270,12 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .lcd .ds { font-family: VT323, ui-monospace, monospace; font-size: 1.1875rem; line-height: 1.05; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); max-width: 70ch; }
 
 /* the server's own screen: name and blurb on the left, its glass keys top right like the hero panel's */
-.srv .lcd { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-content: start; column-gap: 1rem; }
-.srv .lcd .nm, .srv .lcd .ds { grid-column: 1; }
-.lkeys { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: flex; flex-direction: column; gap: .375rem; width: 7.25rem; position: relative; z-index: 2; }
-/* fan wall: a column of fans down the right side, as tall as the server */
-.fans { display: flex; flex-direction: column; gap: .375rem; padding: .75rem 0 .75rem .875rem; min-height: 0; }
-.fans .fan { flex: 1 1 0; min-height: 0; width: var(--fw, 3.5rem); aspect-ratio: auto; }
+.srv .lcd { align-content: start; }
+.srv .lcd .nm { min-height: 2.5rem; padding-right: 5.75rem; display: flex; align-items: center; }
+.lkeys { top: .625rem; right: .625rem; }
+/* fan bank: two over two on the right, together as tall as the screen beside them */
+.fans { display: grid; grid-template-columns: repeat(2, var(--fw, 4rem)); grid-template-rows: repeat(2, var(--fw, 4rem)); gap: .375rem; padding: .75rem 0 .75rem .875rem; align-content: center; }
+.fans .fan { width: auto; height: auto; min-height: 0; }
 .fans .mesh { display: none; }
 .fan { flex: none; width: 3rem; aspect-ratio: 1; position: relative; border-radius: .375rem;
   background: radial-gradient(circle at 13% 13%, var(--meshhole) 1.5px, transparent 2px), radial-gradient(circle at 87% 13%, var(--meshhole) 1.5px, transparent 2px),
@@ -286,7 +287,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .fan .rot circle { fill: #1f252c; }
 .fan .grd { fill: none; stroke: var(--guard); stroke-width: 1.1; }
 .fan .grd .cap { fill: #1c2127; stroke: rgba(255,255,255,.08); stroke-width: .6; }
-/* rotors are driven from script (see spin): the sound engine speeds them up and back down */
+/* rotors are driven from script (see spin): now and then they speed up and settle back down */
 .fan .rot { will-change: transform; }
 
 .btns { display: grid; justify-items: center; row-gap: .1875rem; margin-bottom: .5rem; pointer-events: none; }
@@ -299,16 +300,8 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .idk.tx::after { background: var(--idb); box-shadow: 0 0 8px var(--idb); }
 @keyframes lk { 50% { background: color-mix(in oklab, var(--acc) 25%, var(--face)); } }
 /* glass keys on the server screen: open site lights up, details slides the tray out and back in */
-.visit, .hit { display: inline-flex; align-items: center; gap: .4375rem; height: 2.25rem; padding: 0 .75rem 0 .625rem; border-radius: .3125rem;
-  font-size: .8125rem; font-weight: 700; white-space: nowrap; color: #8cbcf2; background: rgba(6, 28, 58, .88);
-  box-shadow: inset 0 0 0 1px rgba(140, 188, 242, .3); transition: color .15s, background .15s, box-shadow .15s; }
-.visit svg, .hit svg { width: 1rem; height: 1rem; flex: none; filter: drop-shadow(0 0 2px rgba(140, 188, 242, .75)); }
-.visit { color: #e4f0ff; background: rgba(29, 91, 166, .55); box-shadow: inset 0 0 0 1px rgba(140, 188, 242, .6); }
-.visit svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.visit:hover, .hit:hover { color: #e4f0ff; background: rgba(29, 91, 166, .7); box-shadow: inset 0 0 0 1px #8cbcf2, 0 0 1rem rgba(82, 142, 220, .5); }
-.visit:active, .hit:active { transform: translateY(1px); }
-.visit:focus-visible, .hit:focus-visible { outline: 2px solid #cfe6ff; outline-offset: 2px; }
-.hit svg { fill: currentColor; transition: transform .35s cubic-bezier(.16,1,.3,1); }
+.okey:active { transform: translateY(1px); }
+.hit svg { transition: transform .35s cubic-bezier(.16,1,.3,1); }
 .srv.open .hit svg { transform: rotate(180deg); }
 .srv { cursor: pointer; }
 
@@ -379,20 +372,22 @@ a.sled:hover .la { animation-duration: .35s; }
   .tray-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .tshot { grid-column: 1 / -1; max-width: 40rem; }
 }
-@container (max-width: 640px) {
+@container (max-width: 760px) {
   .srv { grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem 1.25rem; grid-template-rows: auto; }
   .srv > .handle { display: none; }
   .srv > :first-child { grid-column: 1; grid-row: 1 / span 3; }
   .srv .screen { grid-column: 2; grid-row: 1; margin: .75rem .75rem .25rem; aspect-ratio: 16 / 9; align-self: start; }
   .srv > .lcd { grid-column: 2; grid-row: 2; margin: .5rem .75rem 0; grid-template-columns: minmax(0, 1fr); }
-  .lkeys { grid-column: 1; grid-row: auto; flex-direction: row; width: auto; margin-top: .25rem; }
-  .lkeys > * { flex: 1; justify-content: center; }
-  .srv > .fans { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(3, var(--pw, 3.5rem)) minmax(0, 1fr); grid-template-rows: var(--pw, 3.5rem); padding: .625rem .75rem .75rem; }
+  .srv > .fans { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(4, var(--pw, 3.5rem)) minmax(0, 1fr); grid-template-rows: var(--pw, 3.5rem); padding: .625rem .75rem .75rem; }
   .fans .fan { width: auto; height: auto; }
   .fans .mesh { display: block; margin: 0; min-width: 0; }
   .srv > .nic { grid-column: 3; grid-row: 1 / span 3; }
   .srv > :last-child { grid-column: 4; grid-row: 1 / span 3; }
   .lcd .nm { font-size: 1.3125rem; }
+  .srv .lcd .nm { min-height: 0; padding-right: 0; }
+  .lkeys { position: static; justify-self: end; margin-top: .125rem; }
+}
+@container (max-width: 640px) {
   .tray-body { --tp: 1rem; grid-template-columns: 1fr; padding: 1rem; gap: 1.25rem; }
   .ports { grid-template-columns: repeat(8, 1.5rem); }
   .prt:nth-child(n+9), .sfps { display: none; }
@@ -403,9 +398,9 @@ a.sled:hover .la { animation-duration: .35s; }
 @container (max-width: 420px) {
   .cage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bezel .mesh { display: none; }
-  .lcd.strip { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; row-gap: .25rem; padding: .3125rem .5rem .25rem; }
+  .lcd.strip { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; row-gap: .25rem; padding: .3125rem .625rem .25rem; }
   .strip b { font-size: .875rem; letter-spacing: 0; }
-  .pl { padding: 0 .5rem; }
+  .pl { padding: 0 .75rem; }
   .strip span { font-size: 1rem; }
   .pl .mesh { display: none; }
   .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
@@ -490,7 +485,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
 <script>
 (() => {
   'use strict';
-  const K = { visit: 'ghz3-visit', theme: 'ghz3-theme', sound: 'ghz3-sound', open: 'ghz3-open', repos: 'ghz3-repos', status: 'ghz3-status', boot: 'ghz3-boot' };
+  const K = { visit: 'ghz3-visit', theme: 'ghz3-theme', open: 'ghz3-open', repos: 'ghz3-repos', status: 'ghz3-status', boot: 'ghz3-boot' };
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -502,8 +497,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
       stack: { Frontend: ['React', 'TypeScript', 'Tailwind', 'Recharts', 'Vite'], Edge: ['Cloudflare Workers', 'Durable Objects', 'D1'] },
       arch: ['118 news, CERT and outage feeds', 'Poller on a Durable Object', 'D1 database', 'React dashboard'] },
     { id: 'fww', n: 'FlyWriteWin', host: 'flywritewin.com', u: 'https://flywritewin.com/', img: 'assets/shot_flywritewin_dark_editor.webp', th: 'assets/thumb_flywritewin_dark_editor.webp', repo: null, go: 'Open flywritewin.com',
-      d: 'Writes Air Force EPB and OPB statements, 1206 award packages and decoration citations, then fills the PDF form.',
-      hi: ['Imports an existing EPB or OPB and pulls the text out of the PDF', 'Checks length and acronyms as you write', 'Fills the official forms in the browser, so drafts stay on your machine'],
+      d: 'A workspace for drafting EPBs, OPBs, AF 1206 award packages and decoration citations, from import to the finished PDF.',
+      hi: ['Imports an EPB, OPB or AF 1206 PDF you already have, so nothing gets retyped', 'Reads a CDB, SURF and past reports to pull medal history and the Oak Leaf Cluster count for a citation', 'AI Copy builds a GenAI.mil prompt for each field with names, units and numbers swapped for placeholders', 'Every file is parsed in the browser; nothing is uploaded'],
       stack: { Frontend: ['React 19', 'TypeScript', 'Tailwind', 'Vite'], Browser: ['pdf.js', 'pdf-lib'], Backend: ['Python', 'FastAPI', 'reportlab', 'pyHanko'], Hosting: ['DigitalOcean', 'nginx'] },
       arch: ['React app in the browser', 'PDF import and fill, done locally', 'FastAPI service', 'Signed memo export'] },
     { id: 'vi', n: 'The Value Investor', host: 'ghzgod.github.io/value_investing', u: 'https://ghzgod.github.io/value_investing/', img: 'assets/shot_value.webp', th: 'assets/thumb_value.webp', repo: 'https://github.com/ghzgod/value_investing', go: 'Open The Value Investor',
@@ -554,113 +549,13 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const img = (src, alt, lazy) => { const i = el('img'); i.src = src; i.alt = alt || ''; if (lazy) { i.loading = 'lazy'; i.fetchPriority = 'low'; } i.decoding = 'async'; return i; };
   const svg = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d; return s; };
 
-  /* ---------- sound: synthesized, quiet, and only after the first click or key press ---------- */
-  const snd = (() => {
-    let ctx = null, out = null;
-    let on = localStorage.getItem(K.sound) !== 'off';
-    function unlock() {
-      if (!ctx) {
-        return;   // site is silent
-        ctx = new AC(); out = ctx.createGain(); out.gain.value = 1;
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
-        out.connect(lp); lp.connect(ctx.destination);
-      }
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    }
-    // Browsers hold audio until the first click, tap or key unless the visitor allows autoplay. Try at load,
-    // then on the first gesture.
-    const GESTURES = ['pointerdown', 'pointerup', 'mousedown', 'click', 'keydown', 'touchend'];
-    let greeted = false;
-    function greet() {
-      if (greeted || !ctx || ctx.state !== 'running') return;
-      greeted = true; GESTURES.forEach((ev) => removeEventListener(ev, unlock, true)); hum(on);
-    }
-    GESTURES.forEach((ev) => addEventListener(ev, unlock, { passive: true, capture: true }));
-    if (on) { unlock(); if (ctx) ctx.addEventListener('statechange', greet); }
-    const ready = () => on && ctx && ctx.state === 'running';
-
-    /* Room tone: a quiet server closet. Soft fan air with the bass taken out, a fan that now and then
-       ramps up and settles back, the tick of a drive head seeking, and the odd soft bleep. All synthesized. */
-    function roomTone(c) {
-      const sr = c.sampleRate, len = sr * 4, F = sr / 4, raw = new Float32Array(len + F), d = c.createBuffer(1, len, sr), ch = d.getChannelData(0);
-      for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
-      for (let i = 0; i < len; i++) ch[i] = i < F ? raw[i] * Math.sqrt(i / F) + raw[len + i] * Math.sqrt(1 - i / F) : raw[i];   // seamless loop
-      const bus = c.createGain(); bus.gain.value = 0;
-      const src = c.createBufferSource(), hp = c.createBiquadFilter(), bp = c.createBiquadFilter(), lp = c.createBiquadFilter(), fan = c.createGain();
-      src.buffer = d; src.loop = true;
-      hp.type = 'highpass'; hp.frequency.value = 300; bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 0.6;
-      lp.type = 'lowpass'; lp.frequency.value = 3200; fan.gain.value = FAN;
-      src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(fan); fan.connect(bus); src.start();
-      return { bus, fan, bp, noise: d };
-    }
-    const ROOM = 0.01, FAN = 0.5, TICK = 0.6, NOTES = [1318.5, 1568, 1760, 2093, 2349.3];
-    let room = null;
-    const live = () => ready() && room && !document.hidden;
-    const later = (f, lo, hi) => setTimeout(f, (lo + Math.random() * (hi - lo)) * 1000);
-    // a fan speeds up for a while, then eases back down
-    function fanCycle() {
-      const up = 4 + Math.random() * 4, hold = 5 + Math.random() * 10, k = 0.35 + Math.random() * 0.4;
-      if (!document.hidden && snd.onFan) snd.onFan(k, up, hold);
-      if (live()) {
-        const now = ctx.currentTime;
-        room.fan.gain.setTargetAtTime(FAN * (1 + k), now, up / 3); room.bp.frequency.setTargetAtTime(1000 * (1 + k * 0.6), now, up / 3);
-        room.fan.gain.setTargetAtTime(FAN, now + up + hold, 3); room.bp.frequency.setTargetAtTime(1000, now + up + hold, 3);
-      }
-      later(fanCycle, up + hold + 15, up + hold + 50);
-    }
-    later(fanCycle, 8, 20);
-    // a drive head seeking: a short run of soft ticks
-    function seek() {
-      if (live()) {
-        let t = ctx.currentTime + 0.05;
-        for (let n = 2 + (Math.random() * 6 | 0); n > 0; n--) {
-          const s = ctx.createBufferSource(), bq = ctx.createBiquadFilter(), g = ctx.createGain(), v = 0.6 + Math.random() * 0.4;
-          s.buffer = room.noise; bq.type = 'bandpass'; bq.frequency.value = 1800 + Math.random() * 1400; bq.Q.value = 2.5;
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(TICK * v, t + 0.001); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
-          s.connect(bq); bq.connect(g); g.connect(room.bus); s.start(t, Math.random() * 3, 0.03);
-          t += 0.025 + Math.random() * 0.09;
-        }
-      }
-      later(seek, 3, 13);
-    }
-    // the odd soft bleep, a few notes from one gentle scale
-    function bloop() {
-      if (live()) {
-        let t = ctx.currentTime + 0.05;
-        for (let n = 1 + (Math.random() * 3 | 0); n > 0; n--) { tone(NOTES[Math.random() * NOTES.length | 0], t, 0.14, 0.0012); t += 0.09 + Math.random() * 0.07; }
-      }
-      later(bloop, 12, 35);
-    }
-    function hum(play) {
-      if (!ctx || (play && ctx.state !== 'running')) return;
-      if (!room) { if (!play) return; room = roomTone(ctx); room.bus.connect(out); later(seek, 2, 6); later(bloop, 6, 15); }
-      const g = room.bus.gain, now = ctx.currentTime, v = play && !document.hidden ? ROOM : 0;
-      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(v, now + (v ? 4 : 0.6));
-    }
-    document.addEventListener('visibilitychange', () => hum(on));
-    function tone(f, at, dur, vol, type, glide) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type || 'sine'; o.frequency.setValueAtTime(f, at); if (glide) o.frequency.exponentialRampToValueAtTime(f * glide, at + dur);
-      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      o.connect(g); g.connect(out); o.start(at); o.stop(at + dur + 0.03);
-    }
-    return {
-      onFan: null,
-      get on() { return on; },
-      set(v) {
-        on = v; localStorage.setItem(K.sound, v ? 'on' : 'off');
-        if (!v) { hum(false); return; }
-        unlock(); if (!ctx) return;
-        if (greeted) hum(true); else if (ctx.state === 'running') greet(); else ctx.addEventListener('statechange', greet);
-      },
-      // Open and close: two soft sine notes a fifth apart, rising to open and falling to close.
-      rail(open) {
-        if (!ready()) return;
-        const t = ctx.currentTime + 0.01, notes = open ? [587.3, 880] : [880, 587.3];
-        notes.forEach((f, i) => { const at = t + i * 0.075; tone(f, at, 0.32, 0.006); tone(f * 2, at, 0.16, 0.001); });
-      },
-    };
-  })();
+  /* ---------- fans: now and then a server's fans speed up for a while, then ease back down (silent) ---------- */
+  const fanBus = { onFan: null };
+  (function fanCycle(first) {
+    const up = 4 + Math.random() * 4, hold = 5 + Math.random() * 10, k = 0.35 + Math.random() * 0.4;
+    if (!first && !document.hidden && fanBus.onFan) fanBus.onFan(k, up, hold);
+    setTimeout(fanCycle, (first ? 8 + Math.random() * 12 : up + hold + 15 + Math.random() * 35) * 1000);
+  })(true);
 
   /* ---------- identity ---------- */
   const spec = document.getElementById('spec');
@@ -741,7 +636,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       if (q) { q.classList.toggle('lit', on); q.style.setProperty('--d', j.style.getPropertyValue('--d')); q.style.setProperty('--dl', j.style.getPropertyValue('--dl')); }
     });
     const lnk = ports.querySelectorAll('.lit').length; sl[1].textContent = 'LNK ' + String(lnk).padStart(2, '0') + '/16';
-    for (const [grp, list] of [['live', LIVE], ['games', GAMES]]) {
+    for (const [grp, list] of [['live', SITES]]) {
       const c = units.querySelector('[data-grp="' + grp + '"]'); if (c) c.textContent = list.filter((p) => status[p.id] === 'up').length + ' of ' + list.length;
     }
   }
@@ -791,7 +686,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   const deco = (cls) => { const s = el('span', cls); s.setAttribute('aria-hidden', 'true'); return s; };
 
-  // head unit: name, live status, sound and theme keys
+  // head unit: name, live status, theme key
   const head = el('div', 'unit head'); head.dataset.n = 4;
   const oled = el('div', 'oled');
   const ost = el('div', 'sr'); ost.setAttribute('aria-live', 'polite'); const oSites = el('b', null, ''); oSites.id = 'o-sites';
@@ -799,27 +694,24 @@ html.boot.lift .mxw canvas { opacity: 1; }
   ost.append(oSites, oLast);
   const mxw = el('div', 'mxw'); const mx = el('canvas'); mx.setAttribute('aria-hidden', 'true'); mxw.append(mx);
   oled.append(ost, mxw);
-  // Two dot-matrix icon keys in the screen's top-right corner
+  // a dot-matrix theme key in the screen's top-right corner
   const DOT = {
-    spk:  ['00000100000', '00001100100', '00011100010', '11111101001', '11111100101', '11111100101', '11111100101', '11111101001', '00011100010', '00001100100', '00000100000'],
-    mute: ['00000100000', '00001100000', '00011100000', '11111100000', '11111101001', '11111100110', '11111100110', '11111101001', '00011100000', '00001100000', '00000100000'],
     sun:  ['00000100000', '01000000010', '00001110000', '00011111000', '00111111100', '10111111101', '00111111100', '00011111000', '00001110000', '01000000010', '00000100000'],
+    eject: ['00000000000', '00000100000', '00001110000', '00011111000', '00111111100', '01111111110', '00000000000', '01111111110', '01111111110', '00000000000', '00000000000'],
+    power: ['00000100000', '00100100100', '01000100010', '10000100001', '10000100001', '10000000001', '10000000001', '01000000010', '00100000100', '00011111000', '00000000000'],
+    play:  ['00000000000', '00110000000', '00111000000', '00111100000', '00111110000', '00111111000', '00111110000', '00111100000', '00111000000', '00110000000', '00000000000'],
     moon: ['00001111000', '00111100000', '01111000000', '01110000000', '11110000000', '11110000000', '11110000000', '01111000001', '01111100010', '00111111100', '00001111000'],
   };
   const dotSvg = (rows) => { const v = svg(rows.map((r, y) => [...r].map((c, x) => '<circle cx="' + (x + .5) + '" cy="' + (y + .5) + '" r=".4"' + (c === '1' ? '' : ' class="off"') + '/>').join('')).join('')); v.setAttribute('viewBox', '0 0 11 11'); return v; };
   const okeys = el('div', 'okeys');
-  const sKey = el('button', 'okey'); sKey.type = 'button';
   const tKey = el('button', 'okey'); tKey.type = 'button';
-  okeys.append(sKey, tKey); oled.append(okeys);
+  okeys.append(tKey); oled.append(okeys);
   head.append(ear(), oled, ear());
   function syncKeys() {
     const dark = root.dataset.theme === 'dark';
-    sKey.replaceChildren(dotSvg(snd.on ? DOT.spk : DOT.mute)); sKey.setAttribute('aria-pressed', snd.on);
-    sKey.title = snd.on ? 'Sound on. Click to mute' : 'Sound off. Click to turn on'; sKey.setAttribute('aria-label', 'Sound');
     tKey.replaceChildren(dotSvg(dark ? DOT.sun : DOT.moon));
     tKey.title = 'Switch to ' + (dark ? 'light' : 'dark') + ' theme'; tKey.setAttribute('aria-label', tKey.title);
   }
-  sKey.addEventListener('click', () => { snd.set(!snd.on); syncKeys(); });
   tKey.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem(K.theme, root.dataset.theme); syncKeys(); cables(); });
   syncKeys();
 
@@ -833,9 +725,6 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   function brush() { const d = el('div', 'unit brush'); d.dataset.n = 1; d.setAttribute('aria-hidden', 'true'); d.append(ear(), el('span', 'bristle'), ear()); return d; }
 
-  const EJECT = '<path d="M12 4.5l7 8H5z"/><rect x="5" y="15.5" width="14" height="3" rx=".75"/>';
-  const POWER = '<path d="M12 3.5v7.5"/><path d="M6.7 7a7.5 7.5 0 1 0 10.6 0"/>';
-  const PLAY = '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>';
   function server(p) {
     const u = el('div', 'unit srv'); u.dataset.pid = p.id; u.dataset.n = 4;
     const sc = el('span', 'screen'), feed = el('span', 'feed'); const ti = img(p.th, p.n + ' screenshot'); ti.width = 640; ti.height = 400;
@@ -843,12 +732,12 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const lcd = el('span', 'lcd'); const st = statusEl(p.id); st.classList.add('sr');
     lcd.append(el('span', 'nm', p.n), el('span', 'ds', p.d), st);
     const btns = el('span', 'btns'); btns.append(el('span', 'idk'), el('small', null, 'ID'), el('span', 'pwr'), el('small', null, 'PWR'));
-    const fans = deco('fans'); fans.append(fan(), fan(), fan(), el('span', 'mesh'));
-    const hit = el('button', 'hit'); hit.type = 'button'; hit.setAttribute('aria-expanded', 'false'); hit.setAttribute('aria-controls', 'tray-' + p.id);
-    hit.append(svg(EJECT), el('span', null, 'Details'));
-    const visit = el('a', 'visit'); visit.href = p.u; visit.setAttribute('aria-label', p.go);
-    visit.append(svg(p.id === 'ed' ? PLAY : POWER), el('span', null, p.id === 'ed' ? 'Play' : 'Open site'));
-    const keys = el('span', 'lkeys'); keys.append(hit, visit); lcd.append(keys);
+    const fans = deco('fans'); fans.append(fan(), fan(), fan(), fan(), el('span', 'mesh'));
+    const hit = el('button', 'okey hit'); hit.type = 'button'; hit.title = 'Show details'; hit.setAttribute('aria-label', 'Show ' + p.n + ' details'); hit.setAttribute('aria-expanded', 'false'); hit.setAttribute('aria-controls', 'tray-' + p.id);
+    hit.append(dotSvg(DOT.eject));
+    const visit = el('a', 'okey visit'); visit.href = p.u; visit.setAttribute('aria-label', p.go); visit.title = p.go;
+    visit.append(dotSvg(p.id === 'ed' ? DOT.play : DOT.power));
+    const keys = el('span', 'okeys lkeys'); keys.append(hit, visit); lcd.append(keys);
     const j1 = el('span', 'jack rjp on'); j1.append(el('i'), el('i'));
     j1.style.setProperty('--d', (1.1 + Math.random() * 0.9).toFixed(2) + 's'); j1.style.setProperty('--dl', (-Math.random() * 2).toFixed(2) + 's');
     const j2 = el('span', 'jack rjp'); j2.append(el('i'), el('i'));
@@ -893,9 +782,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }, 1800);
   sw.append(ear(), slcd, sys, con, ports, sfps, ear());
   const topBrush = brush();
-  units.append(head, sw, topBrush, plate('Online servers', '0 of ' + LIVE.length, null, 'live'));
+  units.append(head, sw, topBrush, plate('Online servers', '0 of ' + SITES.length, null, 'live'));
   LIVE.forEach((p) => units.append(...server(p)));
-  units.append(plate('Game servers', '0 of ' + GAMES.length, null, 'games'));
   GAMES.forEach((p) => units.append(...server(p)));
   const ulogo = svg('<path d="M11.406 8.528h1.17v6.926h-1.17zM1.17 15.454H0V8.528h1.17zm4.534.828h1.17v2.645h-1.17zm-2.86-2.969h1.169v4.282h-1.17zm5.703 0h1.17v4.282h-1.17zM22.83 8.528H24v6.926h-1.17zm-4.534-.81h-1.17V5.073h1.17zm2.86 2.95h-1.169V6.406h1.17zm-5.72 0h-1.17V6.406h1.17z"/>');
   ulogo.setAttribute('class', 'ulogo');
@@ -922,7 +810,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
 
   /* ---------- open one server at a time; the choice survives a refresh ---------- */
   function setOpen(id, animate) {
-    units.querySelectorAll('.srv').forEach((u) => { const o = u.dataset.pid === id; u.classList.toggle('open', o); u.querySelector('.hit').setAttribute('aria-expanded', String(o)); u.querySelector('.hit span').textContent = o ? 'Close' : 'Details'; });
+    units.querySelectorAll('.srv').forEach((u) => { const o = u.dataset.pid === id; u.classList.toggle('open', o); u.querySelector('.hit').setAttribute('aria-expanded', String(o)); const h = u.querySelector('.hit'); h.title = o ? 'Hide details' : 'Show details'; h.setAttribute('aria-label', (o ? 'Hide ' : 'Show ') + SITES.find((p) => p.id === u.dataset.pid).n + ' details'); });
     units.querySelectorAll('.tray').forEach((t) => {
       if (!animate) t.style.transition = 'none';
       sizeTray(t); t.classList.toggle('open', t.dataset.pid === id);
@@ -936,7 +824,6 @@ html.boot.lift .mxw canvas { opacity: 1; }
   function closeOpen(refocus) {
     const id = localStorage.getItem(K.open); if (!id) return;
     const u = units.querySelector('.srv[data-pid="' + id + '"]'); const top = u.getBoundingClientRect().top;
-    snd.rail(false);
     if (top < 0) { setOpen('', false); window.scrollBy({ top, behavior: 'instant' }); } else setOpen('', !reduced);
     setHot(null); cablesFor(700);
     if (refocus) u.querySelector('.hit').focus({ preventScroll: true });
@@ -944,8 +831,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   units.addEventListener('click', (e) => {
     const u = e.target.closest('.srv'); if (!u || e.target.closest('.visit')) return;
     const id = u.dataset.pid;
-    if (u.classList.contains('open')) { closeOpen(false); return; }
-    snd.rail(true); setOpen(id, !reduced); setHot(id); cablesFor(700);
+    if (u.classList.contains('open')) { closeOpen(false); return; } setOpen(id, !reduced); setHot(id); cablesFor(700);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ask.open && localStorage.getItem(K.open)) closeOpen(true); });
 
@@ -1144,20 +1030,21 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   function snapRack() {
     const ub = uPx();
-    // stacked faces: three square fans across the bottom, at most 5rem each, the vent takes what is left
+    units.querySelectorAll('.srv').forEach((d) => d.style.removeProperty('--fw'));
+    // stacked faces: four square fans across the bottom, at most 5rem each, the vent takes what is left
     units.querySelectorAll('.srv .fans').forEach((f) => { const cs = getComputedStyle(f), g = parseFloat(cs.columnGap) || 0;
-      f.style.setProperty('--pw', Math.min(5 * parseFloat(getComputedStyle(document.documentElement).fontSize), (f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 3 * g) / 3) + 'px'); });
+      f.style.setProperty('--pw', Math.min(5 * parseFloat(getComputedStyle(document.documentElement).fontSize), (f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4 * g) / 4) + 'px'); });
     units.querySelectorAll('.unit').forEach((d) => {
       d.style.height = ''; d.style.minHeight = ((+d.dataset.n || 1) * ub - 2) + 'px';
       const k = Math.ceil((d.getBoundingClientRect().height + 2) / ub - 0.01);
       d.style.height = (k * ub - 2) + 'px';
     });
-    if (units.clientWidth > 640) {
+    if (units.clientWidth > 760) {
       const srvs = [...units.querySelectorAll('.srv')], k = Math.max(...srvs.map((d) => Math.round((parseFloat(d.style.height) + 2) / ub)));
       srvs.forEach((d) => { d.style.height = (k * ub - 2) + 'px'; });
     }
     units.querySelectorAll('.srv').forEach((d) => { const f = d.querySelector('.fans'), cs = getComputedStyle(f);
-      d.style.setProperty('--fw', ((d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2 * parseFloat(cs.rowGap)) / 3) + 'px'); });
+      d.style.setProperty('--fw', Math.min(6 * parseFloat(getComputedStyle(document.documentElement).fontSize), (d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.rowGap)) / 2) + 'px'); });
     units.querySelectorAll('.tray').forEach(sizeTray);
     posts(); cables();
   }
@@ -1229,8 +1116,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
       r.anim.onfinish = () => { if (r.anim) r.anim = r.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: su / 4, iterations: Infinity }); };
     });
   }
-  // same curve as the fan sound: rise with time constant up/3, hold, then settle with time constant 3 s
-  snd.onFan = (k, up, hold) => {
+  // rise with time constant up/3, hold, then settle with time constant 3 s
+  fanBus.onFan = (k, up, hold) => {
     const lit = [...units.querySelectorAll('.srv.lit')]; if (!lit.length || reduced) return;
     const rots = [...lit[Math.floor(Math.random() * lit.length)].querySelectorAll('.fan .rot')];
     const t0 = performance.now(); let rel = null;
