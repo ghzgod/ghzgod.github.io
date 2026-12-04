@@ -139,17 +139,16 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .cables .u { stroke: rgba(0,0,0,.26); stroke-width: calc(var(--cw, 5px) * .4); transform: translate(calc(var(--cw, 5px) * .1), calc(var(--cw, 5px) * .2)); }
 .cables .clip { fill: #1c2026; stroke: rgba(0,0,0,.6); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
 .cables .cliph { stroke: rgba(255,255,255,.14); stroke-width: .75; stroke-dasharray: 1 1.5; }
-/* the plug seen head-on: a dark boot inside the jack opening with the latch guard bulging at the bottom, the cable's end at its centre */
+/* the plug seen head-on: a snagless boot molded in the cable's own colour fills the jack mouth, its notched
+   strain relief hangs straight down and the cord leaves the tip on the same axis */
 .cables .pbody { fill: rgba(228,230,234,.9); stroke: rgba(255,255,255,.18); stroke-width: .5; }
 .cables path.ptop { stroke: #e4e6ea; stroke-width: 1; opacity: .8; }
 .cables path.pcon { stroke: #c9a24a; stroke-width: 1.5; stroke-dasharray: 1.5 1.5; }
-.cables .boot { fill: color-mix(in oklab, var(--cc), #0b0d10 64%); stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.55)); }
-.cables .knob { fill: #3a3f48; } .cables rect.knob { stroke: #4a505a; }
-.cables .brim { fill: none; stroke: rgba(255,255,255,.09); stroke-width: .75; }
-.cables path.bhl { stroke: rgba(255,255,255,.26); stroke-width: .75; }
-.cables .slv { fill: #1d2026; stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
-.cables path.rib { stroke: #555c67; stroke-width: 1.5; stroke-linecap: butt; }
-.cables path.slh { stroke: #7d8591; stroke-width: .9; }
+.cables .boot, .cables .slv { fill: var(--cc); stroke: rgba(0,0,0,.6); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
+.cables .mold { fill: url(#mold); }
+.cables path.bhl { stroke: rgba(255,255,255,.45); stroke-width: 1; }
+.cables path.notch { fill: rgba(0,0,0,.5); }
+.cables path.nhl { stroke: rgba(255,255,255,.3); stroke-width: .6; stroke-linecap: butt; }
 .cables .bsh { fill: rgba(0,0,0,.32); filter: blur(2px); }
 .cables:has(g.hot) g:not(.hot) { opacity: .4; }
 .cables g.hot { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--cablehot) 70%, transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
@@ -557,6 +556,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       <div class="post r" id="post-r" aria-hidden="true"></div>
       <div class="mgr" id="mgr" aria-hidden="true"></div>
       <svg class="cables" id="cables" aria-hidden="true"></svg>
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="mold" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs></svg>
     </div>
     <div class="cab-foot"></div>
   </main>
@@ -1226,11 +1226,12 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const bootAt = (q, mw) => {
         const ox = q.left - B.left + .1875 * rf, ow = q.width - .375 * rf, oy = q.top - B.top + q.height * .27, oh = q.bottom - B.top - .125 * rf - oy;
         const w = Math.min(q.width + 3, mw), y = oy + oh * .3, h = q.bottom - B.top + 1 - y, x = q.left - B.left + (q.width - w) / 2;
-        return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, lw: Math.max(7, ow * .32), lb: q.bottom - B.top + 2.5, ox, ow, oy, oh };
+        return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, ox, ow, oy, oh };
       };
       const pp = ports.children[1].getBoundingClientRect().left - ports.children[0].getBoundingClientRect().left;
       if (pp <= 0 || P.height < 8 || N.height < 8) return;   // mid power-on the jacks are still collapsed; draw once they land
       const pb = bootAt(P, pp - .5), nb = bootAt(N, Infinity);
+      const tail = (q) => { const top = q.y + q.h - 2, sh = cw * .42, T0 = Math.min(q.w - 3, cw * 1.9); return { top, tip: top + (q.T || cw * 1.5), sh, W0: q.w - 3, T0, T1: cw * 1.38 }; };
       const px = pb.cx, py = pb.cy;
       const hy = br.top - B.top + 6 + (n - 1 - k) * gap;           // run inside the horizontal manager
       const lx = M.left - B.left + 5 + lane * (k + .5);             // lane in the vertical manager
@@ -1238,16 +1239,18 @@ html.boot.lift .mxw canvas { opacity: 1; }
       // from the manager to the NIC the cable hangs free: it leaves its lane heading down, sags below the jack and
       // rises into the plug from underneath, so the boot sits square in the port with its strain relief pointing down.
       // sh is the slack (the hang at rest); the scroll physics adds to it and redraws only this span
-      const yd = Math.max(N.bottom - B.top + 4, ny + cw * 2.6), y0 = ny, yE = ny + cw * .7;
-      // at rest the hang stops 2px short of the port below; a swing may pass in front of it, as a real cable would
       const J2 = u.querySelectorAll('.rjp')[1]?.getBoundingClientRect();
-      const clr = (h) => { let m = 99; if (J2) for (let i = 0; i <= 48; i++) { const t = i / 48, x = ((1 - t) ** 3 + 3 * (1 - t) ** 2 * t) * lx + 3 * (1 - t) * t * t * (nx + cw * 1.3) + t ** 3 * nx + B.left, y = (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * (y0 + h) + 3 * (1 - t) * t * t * (yE + h) + t ** 3 * yE + B.top; if (x > J2.left && x < J2.right) m = Math.min(m, J2.top - y - cw / 2); } return m; };
-      let sh = (yd - (y0 + yE) / 2) / .75; while (sh > cw && clr(sh) < 2) sh *= .92;
+      // on a NIC the tail sizes itself to the room above the next port, so the cord clears it at rest
+      if (J2) nb.T = Math.max(cw * .9, Math.min(cw * 1.5, J2.top - B.top - tail(nb).top - cw * .5 - 7));
+      const yE = tail(nb).top + cw * .55, yT = tail(nb).tip + 1.2, yd = Math.max(N.bottom - B.top + 4, yT + cw * 1.6), y0 = ny;
+      // at rest the hang stops 2px short of the port below; a swing may pass in front of it, as a real cable would
+      const clr = (h) => { let m = 99; if (J2) for (let i = 0; i <= 48; i++) { const t = i / 48, x = ((1 - t) ** 3 + 3 * (1 - t) ** 2 * t) * lx + 3 * (1 - t) * t * t * nx + t ** 3 * nx + B.left, y = (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * (y0 + h) + 3 * (1 - t) * t * t * (yT + h * .45) + t ** 3 * yT + B.top; if (x > J2.left && x < J2.right) m = Math.min(m, J2.top - y - cw / 2); } return m; };
+      let sh = (yd - (y0 + yT) / 2) / .75; while (sh > cw * .5 && clr(sh) < 2) sh *= .92;
       rail.forEach(([e, q]) => { if (Math.abs(q.top + q.height / 2 - (N.top + N.height / 2)) < 9) e.classList.add('cov'); });
       // bends: a straight drop off the port and one turn into the run, concentric turns where the bundle goes down the manager (outer cables bend wider)
-      const r1 = Math.max(2, Math.min(cw, hy - py - cw)), rk = r + k * Math.min(gap, lane), qx = px;
-      const d = `M${px},${py + cw * .7} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
-      const span = (e) => `${d} C${lx},${y0 + sh + e} ${nx + cw * 1.3},${yE + sh + e} ${nx},${yE}`, e0 = (sway[k] || { y: 0 }).y;
+      const r1 = Math.max(2, Math.min(cw, hy - tail(pb).tip - cw * .3)), rk = r + k * Math.min(gap, lane), qx = px;
+      const d = `M${px},${tail(pb).top + cw * .55} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
+      const span = (e) => `${d} C${lx},${y0 + sh + e} ${nx},${yT + (sh + e) * .45} ${nx},${yT} V${yE}`, e0 = (sway[k] || { y: 0 }).y;
       runs.push({ y: hy, x0: qx + r1, x1: lx - rk });
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
       const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40], ['#c9a04a', 30]][k % 7]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
@@ -1256,20 +1259,27 @@ html.boot.lift .mxw canvas { opacity: 1; }
         mk('rect', 'pbody', { x: q.ox + .5, y: q.oy, width: q.ow - 1, height: q.oh * .74, rx: 1 });
         mk('path', 'ptop', { d: `M${q.ox + 1},${q.oy + .5}H${q.ox + q.ow - 1}` });
         mk('path', 'pcon', { d: `M${q.ox + q.ow * .26},${q.oy + 1.5}H${q.ox + q.ow * .74}` });
-        mk('rect', 'boot knob', { x: q.cx - q.lw / 2, y: q.y + q.h - 3, width: q.lw, height: q.lb - (q.y + q.h - 3), rx: q.lw / 2 });
-        mk('rect', 'boot', { x: q.x, y: q.y, width: q.w, height: q.h, rx: Math.min(3, q.h * .3) });
-        mk('rect', 'brim', { x: q.x + 1.5, y: q.y + 1.5, width: q.w - 3, height: q.h - 3, rx: 1.5 });
-        mk('path', 'bhl', { d: `M${q.x + 1},${q.y + q.h * .6}V${q.y + 2}Q${q.x + 1},${q.y + 1} ${q.x + 2},${q.y + 1}H${q.x + q.w * .7}` });
+        const bx = { x: q.x, y: q.y, width: q.w, height: q.h, rx: Math.min(3.2, q.h * .3) };
+        mk('rect', 'boot', bx); mk('rect', 'mold', bx);
+        mk('path', 'bhl', { d: `M${q.x + 3},${q.y + 1.3}H${q.x + q.w - 3}` });
       }
       const lines = ['o', 'c', 'u', 's', 'h'].map((c) => { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', span(e0)); q.setAttribute('class', c); g.append(q); return q; });
       spans[k] = { sh, set: (e) => { const v = span(e); lines.forEach((q) => q.setAttribute('d', v)); } };
-      // the boot's ribbed strain-relief tail, hanging straight down out of the centre of the boot at both ends;
-      // the coloured jacket comes out of its far end
-      for (const [x, y, q] of [[px, py, pb], [nx, ny, nb]]) {
-        const L = cw * 1.4, w0 = Math.max(cw + 4, q.w * .5), w1 = cw + 1.5, sy0 = y - 1.5, ey = y + L;
-        mk('path', 'slv', { d: `M${x - w0 / 2},${sy0}L${x - w1 / 2},${ey}Q${x},${ey + 1.5} ${x + w1 / 2},${ey}L${x + w0 / 2},${sy0}Z` });
-        for (let t = 2.5; t < L - .5; t += 3) { const hw = (w0 + (w1 - w0) * t / L) / 2 - .75; mk('path', 'rib', { d: `M${x - hw},${y + t}H${x + hw}` }); }
-        mk('path', 'slh', { d: `M${x - w0 / 2 + .9},${sy0}L${x - w1 / 2 + .7},${ey}` });
+      // the boot's strain relief at both ends: a shoulder narrows from the boot to the tail, the tail tapers to
+      // just over the cord and hangs straight down, notches are cut into both sides, the cord leaves the tip on-axis
+      for (const [x, q] of [[px, pb], [nx, nb]]) {
+        const { top, tip, sh: s1, W0, T0, T1 } = tail(q), w = (y) => y < top + s1 ? W0 + (T0 - W0) * (y - top) / s1 : T0 + (T1 - T0) * (y - top - s1) / (tip - top - s1);
+        const d = `M${x - W0 / 2},${top}L${x - T0 / 2},${top + s1}L${x - T1 / 2},${tip}Q${x},${tip + 2.2} ${x + T1 / 2},${tip}L${x + T0 / 2},${top + s1}L${x + W0 / 2},${top}Z`;
+        mk('path', 'slv', { d }); mk('path', 'mold', { d });
+        let n = '', l = '';
+        for (let y = top + s1 + 2.2; y < tip - 2; y += 2.9) {
+          const h = w(y) / 2, dp = h * .42;
+          for (const g of [-1, 1]) {
+            n += `M${x + g * h},${y - .6}L${x + g * (h - dp)},${y - .36}V${y + .36}L${x + g * h},${y + .6}Z`;
+            l += `M${x + g * (h - .3)},${y + 1.05}H${x + g * (h - dp)}`;
+          }
+        }
+        mk('path', 'notch', { d: n }); mk('path', 'nhl', { d: l });
       }
       cab.append(g);
     });
