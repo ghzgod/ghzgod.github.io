@@ -268,8 +268,8 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 @keyframes uwave { 0%, 8% { transform: scaleY(1); } 22%, 52% { transform: scaleY(-1); } 66%, 100% { transform: scaleY(1); } }
 /* the plugins screen follows the sled under the pointer: its name and figures, or the summary of all of them */
 .bezel .strip .upane { display: grid; gap: .375rem; flex: 1; min-width: 0; }
-.bezel .strip .upane > span { font-size: 1.25rem; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-.bezel .strip .upane > b { overflow: hidden; text-overflow: ellipsis; }
+.bezel .strip .upane > span { font-size: 1.25rem; white-space: pre-wrap; }
+.bezel .strip .upane > b { white-space: normal; }
 .upane.swap { animation: ublink .28s steps(2) 1; }
 @keyframes ublink { 0% { opacity: .2; } 100% { opacity: 1; } }
 .bezel .strip .uanim { flex: none; display: grid; justify-items: end; gap: .25rem; }
@@ -410,7 +410,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .nas-body { display: grid; grid-template-rows: auto 1fr; gap: .625rem; padding: .75rem .875rem .875rem; }
 .bezel { display: flex; align-items: center; gap: .875rem; padding: 0 .25rem; }
 /* the chassis breathes through the same fans as the servers, at the same size */
-.bfans { display: flex; align-items: flex-start; gap: .375rem; flex: none; }
+.bfans { display: flex; align-items: flex-start; gap: .375rem; flex: none; align-self: flex-start; }
 /* a fixed square, like a server fan's grid cell; never left to aspect-ratio, which iOS Safari drops in a flex row */
 .bfans .fan { width: var(--fw, 5.875rem); height: var(--fw, 5.875rem); }
 .bfans .fan:nth-child(n+3), .bezel > .mesh { display: none; }
@@ -510,8 +510,7 @@ a.sled:hover .la { animation-duration: .35s; }
   .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
   .bezel .lcd.strip b, .bezel .lcd.strip span { font-size: 1.125rem; }
   .bezel .strip .upane { flex-basis: calc(100% - 3rem); }
-  .bezel .strip .upane > b { white-space: normal; overflow: visible; }
-  .bezel .strip .upane > span { font-size: 1rem; white-space: pre-wrap; overflow: visible; }
+  .bezel .strip .upane > span { font-size: 1rem; }
   .bezel .strip .uanim { flex-basis: 100%; justify-items: stretch; }
   .uanim canvas { width: 100%; }
   .bezel .strip .uanim > span { font-size: .9375rem; justify-self: end; }
