@@ -304,6 +304,9 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .screen { margin: .75rem .875rem .75rem 0; border-radius: .3125rem; background: #03070d; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.45); }
 .screen img { width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: .82; transition: opacity .2s; }
 .srv:hover .screen img, .srv.open .screen img { opacity: 1; }
+/* captures wider than their glass: frame each one on what matters, the Value Investor masthead and the CyberWatch logo and nav */
+.srv[data-pid="vi"] .screen img { object-position: 40% top; }
+.srv[data-pid="cw"] .screen img { object-position: left top; }
 /* each screen is a KVM feed: scanlines, glass and vignette over the capture, and a refresh sweep while the site answers */
 .feed { position: relative; display: block; height: 100%; overflow: hidden; border-radius: inherit; background: #03070d; }
 .feed img { display: block; }
