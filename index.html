@@ -126,7 +126,7 @@ dialog.ask::backdrop { background: rgba(4,7,11,.6); }
 .cab-top b { font-weight: 800; font-stretch: 122%; font-size: .9375rem; letter-spacing: .02em; color: var(--ink2); }
 .cab-top img { width: 1.25rem; height: 1.25rem; border-radius: .25rem; }
 .cab-foot { height: 1.5rem; border-top: 1px solid var(--edge); background: repeating-linear-gradient(90deg, var(--hole) 0 .5rem, transparent .5rem .875rem) center / 60% .375rem no-repeat; opacity: .9; }
-.bay { display: grid; grid-template-columns: 2.125rem minmax(0, 1fr) 2.125rem 3.125rem; padding: .75rem 0; position: relative; }
+.bay { display: grid; grid-template-columns: 2.125rem minmax(0, 1fr) 2.125rem 3.375rem; padding: .75rem 0; position: relative; }
 .mgr { background: var(--post); box-shadow: inset 1px 0 0 var(--edge); background-image: repeating-linear-gradient(180deg, transparent 0 2.1875rem, var(--ear) 2.1875rem 2.75rem); }
 svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
 .cables path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -144,7 +144,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .cables path.ptop { stroke: #e4e6ea; stroke-width: 1; opacity: .8; }
 .cables path.pcon { stroke: #c9a24a; stroke-width: 1.5; stroke-dasharray: 1.5 1.5; }
 .cables .boot { fill: color-mix(in oklab, var(--cc), #0b0d10 64%); stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.55)); }
-.cables .knob { fill: #3a3f48; }
+.cables .knob { fill: #3a3f48; } .cables rect.knob { stroke: #4a505a; }
 .cables .brim { fill: none; stroke: rgba(255,255,255,.09); stroke-width: .75; }
 .cables path.bhl { stroke: rgba(255,255,255,.26); stroke-width: .75; }
 .cables .slv { fill: #1d2026; stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
@@ -1208,7 +1208,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const srvs = [...units.querySelectorAll('.srv, .nas')], n = srvs.length; setLnk();
     const rail = [...document.querySelectorAll('#post-r .u')].map((e) => { e.classList.remove('cov'); return [e, e.getBoundingClientRect()]; });
     const J = units.querySelector('.rjp').getBoundingClientRect(), cw = Math.max(4.5, Math.min(9.5, (J.width - 6) * .4)); cab.style.setProperty('--cw', cw + 'px');
-    const lane = Math.min(cw * .8, (M.width - 12) / n), gap = Math.min(cw * .8, (br.height - 8) / n), r = Math.max(7, cw * 1.6);
+    const lane = Math.min(cw * .9, (M.width - 10) / n), gap = Math.min(cw * .8, (br.height - 8) / n), r = Math.max(7, cw * 1.6);
     srvs.forEach((u, k) => {
       const P = ports.children[k].getBoundingClientRect(), N = u.querySelector('.rjp').getBoundingClientRect();
       // seen head-on (as in a photo of a patched rack), the plug's dark boot sits inside the jack opening with the
@@ -1218,7 +1218,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const bootAt = (q) => {
         const ox = q.left - B.left + .1875 * rf, ow = q.width - .375 * rf, oy = q.top - B.top + q.height * .27, oh = q.bottom - B.top - .125 * rf - oy;
         const w = ow * .72, h = oh * .74 * .8, x = ox + (ow - w) / 2, y = oy + oh * .74 - h;
-        return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, lw: Math.max(6, ow * .3), lb: q.bottom - B.top + 2.5, ox, ow, oy, oh };
+        return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, lw: Math.max(7, ow * .32), lb: q.bottom - B.top + 2.5, ox, ow, oy, oh };
       };
       const pb = bootAt(P), nb = bootAt(N);
       const px = pb.cx, py = pb.cy;
