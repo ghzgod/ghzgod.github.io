@@ -420,6 +420,12 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .bfans .fan { width: var(--fw, 5.875rem); height: var(--fw, 5.875rem); }
 .bfans .fan:nth-child(n+3), .bezel > .mesh { display: none; }
 .bezel .lcd.strip { align-self: stretch; align-items: center; margin: 0; flex: 1 1 auto; min-width: 0; }
+/* side by side: the display is exactly one fan tall and starts on the fans' top edge; the animation scales to fit inside */
+@container (min-width: 760.02px) {
+  .bezel .lcd.strip { align-self: flex-start; height: var(--fw, 5.875rem); padding-block: .5rem; }
+  .bezel .strip .uanim { align-self: stretch; grid-template-rows: minmax(0, 1fr) 1rem; }
+  .bezel .uanim canvas { height: 100%; min-height: 0; }
+}
 .tag .dl { display: inline-flex; align-items: center; gap: .3125rem; font-size: .8125rem; font-weight: 600; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tag .dl svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .pwr-led { width: .5rem; height: .5rem; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px color-mix(in oklab, var(--ok) 70%, transparent); }
