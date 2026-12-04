@@ -112,6 +112,12 @@ dialog.ask::backdrop { background: rgba(4,7,11,.6); }
 .ask .row a:hover { filter: brightness(1.12); }
 .chips { display: flex; flex-wrap: wrap; gap: .375rem; }
 .chips span { font-size: .8125rem; font-weight: 500; padding: .25rem .5rem; border-radius: .25rem; border: 1px solid var(--line); background: var(--chip); color: var(--fg2); white-space: nowrap; }
+/* the stack as a word cloud: size says how many projects use it */
+.cloud { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .125rem .875rem; padding: .25rem 0; }
+.cloud span { line-height: 1.25; white-space: nowrap; }
+.cloud .t1 { font-size: .875rem; font-weight: 500; color: var(--ink2); }
+.cloud .t2 { font-size: 1.125rem; font-weight: 600; color: var(--fg2); }
+.cloud .t3 { font-size: 1.5rem; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
 
 /* ---------- cabinet ---------- */
 .cab { background: var(--frame); border-radius: .75rem; box-shadow: 0 1.5rem 3rem -1.5rem rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); overflow: hidden; overflow: clip; }
@@ -301,8 +307,11 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   background: radial-gradient(circle, rgba(140,188,242,.075) .5px, transparent .75px) 0 0 / 3px 3px, linear-gradient(180deg, #060b13, #03070d);
   box-shadow: 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.45), inset 0 .375rem .75rem -.25rem rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.85), inset 0 0 0 2px rgba(255,255,255,.035); }
 /* every display brightens a touch under the pointer, like a panel waking up */
-.lcd, .oled { transition: filter .2s; }
-.lcd:hover, .oled:hover { filter: brightness(1.2); }
+.lcd, .oled, .screen, .tshot { transition: filter .2s; }
+.unit:hover :is(.lcd, .oled, .screen) { filter: brightness(1.12); }
+.lcd:hover, .oled:hover, .unit :is(.lcd, .oled):hover { filter: brightness(1.5) drop-shadow(0 0 .375rem rgba(82,142,220,.4)); }
+/* screenshots carry real colour, so they lift less than the blue glass */
+.tshot:hover, .unit .screen:hover { filter: brightness(1.22) drop-shadow(0 0 .375rem rgba(82,142,220,.35)); }
 .lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(168deg, rgba(255,255,255,.07), rgba(255,255,255,0) 38%); }
 .lcd .nm { font-family: Doto, ui-monospace, monospace; font-weight: 800; font-size: 1.5rem; line-height: 1.05; letter-spacing: .02em; color: #9cc8f6; text-shadow: 0 0 .375rem rgba(82,142,220,.6); overflow-wrap: anywhere; }
 .lcd .ds { font-family: VT323, ui-monospace, monospace; font-size: 1.1875rem; line-height: 1.05; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); max-width: 70ch; }
@@ -437,12 +446,15 @@ a.sled:hover .la { animation-duration: .35s; }
 }
 @container (max-width: 760px) {
   .srv .lcd { grid-template-rows: none; } .srv .lcd .stk { display: none; }
-  .srv { grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem 1.25rem; grid-template-rows: auto 1fr auto; }
+  .srv { grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem 1.25rem; grid-template-rows: auto auto 1fr; }
   .srv > .handle { display: none; }
   .srv > :first-child { grid-column: 1; grid-row: 1 / span 3; }
-  .srv .screen { grid-column: 2; grid-row: 1; margin: .75rem .75rem .25rem; aspect-ratio: 16 / 9; align-self: start; }
-  .srv > .lcd { grid-column: 2; grid-row: 2; margin: .5rem .75rem 0; grid-template-columns: minmax(0, 1fr); }
-  .srv > .fans { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(4, var(--pw, 3.5rem)) minmax(0, 1fr); grid-template-rows: var(--pw, 3.5rem); padding: .625rem .75rem .75rem; }
+  /* preview and panel share one 4:3 frame, so they read as a matched pair; the blurb clamps to the lines that fit */
+  .srv .screen { grid-column: 2; grid-row: 1; margin: .75rem .75rem .25rem; aspect-ratio: 4 / 3; align-self: start; }
+  .srv > .lcd { grid-column: 2; grid-row: 2; margin: .5rem .75rem 0; aspect-ratio: 4 / 3; min-height: 0; align-self: start; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .srv .lcd .ds { grid-row: 2; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--dl, 2); line-clamp: var(--dl, 2); align-self: start; }
+  .srv .lcd .lkeys { grid-row: 3; }
+  .srv > .fans { grid-column: 2; grid-row: 3; align-self: center; display: grid; grid-template-columns: repeat(4, var(--pw, 3.5rem)) minmax(0, 1fr); grid-template-rows: var(--pw, 3.5rem); padding: .625rem .75rem .75rem; }
   .fans .fan { width: auto; height: auto; }
   .fans .mesh { display: block; margin: 0; min-width: 0; }
   .srv > .nic { grid-column: 3; grid-row: 1 / span 3; }
@@ -550,7 +562,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     <p class="slogan">Just a nerd who never clocks out.</p>
     <dl class="spec" id="spec"></dl>
     <section class="upw"><h2>Notable project contributions</h2><div class="up" id="up"></div></section>
-    <section class="stw"><h2>Stack</h2><div class="chips" id="stack"></div></section>
+    <section class="stw"><h2>Stack</h2><div class="cloud" id="stack"></div></section>
   </aside>
 
   <main class="cab" aria-label="Projects">
@@ -585,35 +597,35 @@ html.boot.lift .mxw canvas { opacity: 1; }
     { id: 'cw', n: 'CyberWatch', host: 'cyberwatch24.com', u: 'https://cyberwatch24.com/', img: 'assets/shot_cyberwatch.webp', th: 'assets/thumb_cyberwatch.webp', repo: null, go: 'Open cyberwatch24.com',
       d: 'Live dashboard of cyber attacks, ransomware claims, internet outages and new vulnerabilities.',
       hi: ['Checks 118 news, government CERT and outage sources every minute', 'Scores a live threat level for the last 24 hours', 'Reads new alerts aloud with a voice that runs in the browser'],
-      stack: { Frontend: ['React', 'TypeScript', 'Tailwind', 'Recharts', 'Vite'], Edge: ['Cloudflare Workers', 'Durable Objects', 'D1'] },
-      arch: ['118 news, CERT and outage feeds', 'Poller on a Durable Object', 'D1 database', 'React dashboard'] },
+      stack: { Frontend: ['React', 'TypeScript', 'Tailwind'], Backend: ['TypeScript', 'SQL'] },
+      arch: ['118 news, CERT and outage feeds', 'Poller that runs every minute', 'Database of events', 'React dashboard'] },
     { id: 'fww', n: 'FlyWriteWin', host: 'flywritewin.com', u: 'https://flywritewin.com/', img: 'assets/shot_flywritewin_dark_editor.webp', th: 'assets/thumb_flywritewin_dark_editor.webp', repo: null, go: 'Open flywritewin.com',
       d: 'An Air Force professional writing tool suite.',
       hi: ['Imports an EPB, OPB or AF 1206 PDF you already have, so nothing gets retyped', 'Reads a CDB, SURF and past reports to pull medal history and the Oak Leaf Cluster count for a citation', 'AI Copy builds a GenAI.mil prompt for each field with names, units and numbers swapped for placeholders', 'Every file is parsed in the browser; nothing is uploaded'],
-      stack: { Frontend: ['React 19', 'TypeScript', 'Tailwind', 'Vite'], Browser: ['pdf.js', 'pdf-lib'], Backend: ['Python', 'FastAPI', 'reportlab', 'pyHanko'], Hosting: ['DigitalOcean', 'nginx'] },
+      stack: { Frontend: ['React', 'TypeScript', 'Tailwind'], Backend: ['Python', 'FastAPI'] },
       arch: ['React app in the browser', 'PDF import and fill, done locally', 'FastAPI service', 'Signed memo export'] },
     { id: 'vi', n: 'The Value Investor', host: 'ghzgod.github.io/value_investing', u: 'https://ghzgod.github.io/value_investing/', img: 'assets/shot_value.webp', th: 'assets/thumb_value.webp', repo: 'https://github.com/ghzgod/value_investing', go: 'Open The Value Investor',
       d: 'Benjamin Graham intrinsic-value screener with live market data.',
       hi: ['Scans the S&P 500 for names trading below intrinsic value', 'Backtests the Graham method', 'Runs entirely on GitHub Pages'],
-      stack: { Frontend: ['JavaScript', 'HTML', 'CSS'], Hosting: ['GitHub Pages'] },
+      stack: { Frontend: ['JavaScript', 'HTML', 'CSS'] },
       arch: ['S&P 500 dataset', 'Live quotes', 'Graham valuation', 'Screener'] },
     { id: 'st', n: 'Stonks', host: 'ghzgod.github.io/stonks', u: 'https://ghzgod.github.io/stonks/', img: 'assets/shot_stonks.webp', th: 'assets/thumb_stonks.webp', repo: 'https://github.com/ghzgod/stonks', go: 'Open Stonks',
       d: 'Stock gains and capital-gains tax what-if calculator.',
       hi: ['Short-term and long-term tax side by side', 'Projected value and after-tax proceeds per holding', 'One HTML file, no build step'],
-      stack: { Frontend: ['HTML', 'JavaScript', 'CSS'], Hosting: ['GitHub Pages'] },
+      stack: { Frontend: ['JavaScript', 'HTML', 'CSS'] },
       arch: ['Your holdings', 'Tax brackets', 'Projection'] },
     { id: 'tf', n: 'Theta Farm', host: 'ghzgod.github.io/theta-farm', u: 'https://ghzgod.github.io/theta-farm/', img: 'assets/shot_thetafarm.webp', th: 'assets/thumb_thetafarm.webp', repo: 'https://github.com/ghzgod/theta-farm', go: 'Open Theta Farm',
       d: 'Practice selling covered calls and cash-secured puts on real option chains.',
       hi: ['Delayed option chains for 35 stocks and ETFs, refreshed every 30 minutes while the market is open', 'Shows what you collect, the chance of assignment, the break-even and the payoff at expiration', 'Saves scenarios and shares any setup as a link'],
-      stack: { Frontend: ['JavaScript', 'HTML', 'CSS'], Data: ['Python', 'yfinance', 'GitHub Actions'], Hosting: ['GitHub Pages'] },
-      arch: ['Yahoo Finance option chains', 'Fetch every 30 minutes on GitHub Actions', 'One JSON file per ticker', 'Payoff simulator'] },
+      stack: { Frontend: ['JavaScript', 'HTML', 'CSS'], Data: ['Python'] },
+      arch: ['Delayed option chains', 'Scheduled fetch every 30 minutes', 'One JSON file per ticker', 'Payoff simulator'] },
   ];
   const GAMES = [
     { id: 'ed', n: 'Emberdeep', host: 'ghzgod.github.io/emberdeep', u: 'https://ghzgod.github.io/emberdeep/', img: 'assets/shot_emberdeep.webp', th: 'assets/thumb_emberdeep.webp', repo: 'https://github.com/ghzgod/emberdeep', go: 'Play Emberdeep',
       d: '3D dungeon crawler in the browser with 4-player online co-op.',
       hi: ['Up to 4 players, connected peer to peer over WebRTC', 'Bosses that learn how you play, with TensorFlow.js', 'Character voices generated in a web worker'],
-      stack: { Engine: ['three.js', 'Vite'], Network: ['WebRTC', 'Trystero'], Learning: ['TensorFlow.js', 'Kokoro'] },
-      arch: ['three.js renderer', 'WebRTC mesh, up to 4 players', 'TensorFlow.js boss model', 'Kokoro voice worker'] },
+      stack: { Engine: ['three.js'], Network: ['WebRTC'], Learning: ['TensorFlow.js'] },
+      arch: ['three.js renderer', 'WebRTC mesh, up to 4 players', 'TensorFlow.js boss model', 'Voice worker'] },
   ];
   const REPO = 'https://github.com/ghzgod/';
   const SRC = [
@@ -708,9 +720,13 @@ html.boot.lift .mxw canvas { opacity: 1; }
   ask.addEventListener('click', (e) => { if (e.target === ask) ask.close(); });
   ask.addEventListener('close', () => localStorage.removeItem(K.visit));
   if (localStorage.getItem(K.visit) != null) openAsk(+localStorage.getItem(K.visit));
-  const allStack = [...new Set(SITES.flatMap((p) => Object.values(p.stack).flat()).concat(['PHP', 'Shell', 'Rust', 'Docker']))]
-    .filter((x) => !/^(HTML|CSS)$/.test(x)).map((x) => x.replace(/ \d+(\.\d+)?$/, '')).filter((x, i, a) => a.indexOf(x) === i);
-  const st = document.getElementById('stack'); allStack.forEach((x) => st.append(el('span', null, x)));
+  // stack cloud: only the major languages and frameworks, each sized by how many projects use it, the heaviest in the middle
+  { const w = new Map(), add = (x) => { if (!/^(HTML|CSS|XML)$/.test(x)) w.set(x, (w.get(x) || 0) + 1); };
+    SITES.forEach((p) => new Set(Object.values(p.stack).flat()).forEach(add)); SRC.forEach((r) => add(r.lang)); ['Rust', 'Docker'].forEach(add);
+    const top = Math.max(...w.values()), out = [];
+    [...w].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach((e, i) => (i % 2 ? out.unshift(e) : out.push(e)));
+    const st = document.getElementById('stack');
+    out.forEach(([x, n]) => { const t = el('span', 't' + (n === top ? 3 : n > 1 ? 2 : 1), x); t.title = n + (n === 1 ? ' project' : ' projects'); st.append(t); }); }
 
   /* ---------- live status: real reachability checks ---------- */
   const status = {}; let checkedAt = null;
@@ -1177,6 +1193,12 @@ html.boot.lift .mxw canvas { opacity: 1; }
         const need = c.getBoundingClientRect().width; c.remove(); return (nm.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2) / need; }));
       if (fit < 1 && fit >= 0.8) units.style.setProperty('--nms', fit.toFixed(3));
     }
+    // stacked: each blurb keeps as many whole lines as its 4:3 panel holds under the name and above the keys
+    units.querySelectorAll('.srv > .lcd').forEach((l) => { l.style.removeProperty('--dl'); if (units.clientWidth > 760) return;
+      const cs = getComputedStyle(l), ds = l.querySelector('.ds'), dc = getComputedStyle(ds), k = l.querySelector('.lkeys');
+      const lh = dc.lineHeight.endsWith('px') ? parseFloat(dc.lineHeight) : parseFloat(dc.lineHeight) * parseFloat(dc.fontSize);
+      const room = l.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2 * parseFloat(cs.rowGap) - l.querySelector('.nm').offsetHeight - k.offsetHeight - parseFloat(getComputedStyle(k).marginTop);
+      l.style.setProperty('--dl', Math.max(1, Math.floor((room + 1) / lh))); });
     // sled titles in one row share a height, so every description starts on the same line
     const tb = [...nas.querySelectorAll('.sled .tag b')], rows = new Map(); tb.forEach((b) => { b.style.minHeight = ''; });
     tb.forEach((b) => { const t = Math.round(b.getBoundingClientRect().top); if (!rows.has(t)) rows.set(t, []); rows.get(t).push(b); });
