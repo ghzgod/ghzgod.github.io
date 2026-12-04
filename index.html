@@ -560,7 +560,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     let on = localStorage.getItem(K.sound) !== 'off';
     function unlock() {
       if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        return;   // site is silent
         ctx = new AC(); out = ctx.createGain(); out.gain.value = 1;
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
         out.connect(lp); lp.connect(ctx.destination);
