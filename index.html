@@ -13,8 +13,8 @@
 (function () {
   var d = document.documentElement;
   d.dataset.theme = localStorage.getItem('ghz3-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  // first visit in this tab with sound allowed: the room starts dark and waits for a click
-  if (localStorage.getItem('ghz3-sound') !== 'off' && !sessionStorage.getItem('ghz3-entered')) d.classList.add('boot');
+  // first load in this tab: the room starts dark and the rack rises into the light on its own
+  if (!sessionStorage.getItem('ghz3-entered')) d.classList.add('boot');
 })();
 </script>
 <style>
@@ -400,7 +400,7 @@ a.sled:hover .la { animation-duration: .35s; }
   .unit, .tray { margin-left: -.625rem; margin-right: -.625rem; }
   .cab-top { padding: .75rem 1rem; }
 }
-/* ---------- lights out: the rack waits in a dark room until the visitor powers it on.
+/* ---------- lights out: the rack starts in a dark room and rises into the light as the page loads.
    Only opacity and transform move, so the reveal runs on the compositor. ---------- */
 html.boot body::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none;
   background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(2,4,7,.86), rgba(2,4,7,.97) 70%); transition: opacity 1.6s cubic-bezier(.45,0,.3,1); }
@@ -409,30 +409,6 @@ html.boot .mxw canvas { opacity: 0; transition: opacity .7s .35s; }
 html.boot.lift body::after { opacity: 0; }
 html.boot.lift .page { transform: none; }
 html.boot.lift .mxw canvas { opacity: 1; }
-dialog.enter { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0;
-  background: transparent; display: grid; place-items: center; cursor: pointer; transition: opacity .3s; }
-dialog.enter:not([open]) { display: none; }
-dialog.enter::backdrop { background: transparent; }
-dialog.enter.go { opacity: 0; }
-.enter .face { position: relative; width: min(21rem, 100%); padding: 2rem 1.75rem 1.5rem; border-radius: .625rem; text-align: center; cursor: auto;
-  background: var(--face); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge), 0 1.5rem 3rem rgba(0,0,0,.5);
-  display: grid; justify-items: center; gap: .5rem; }
-/* four rack screws */
-.enter .face::before { content: ""; position: absolute; inset: .5rem; pointer-events: none;
-  background: radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) left top / .5rem .5rem no-repeat, radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) right top / .5rem .5rem no-repeat,
-    radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) left bottom / .5rem .5rem no-repeat, radial-gradient(circle, var(--hole) .1875rem, transparent .21875rem) right bottom / .5rem .5rem no-repeat; }
-.enter .pbtn { position: relative; width: 4.5rem; height: 4.5rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: .75rem; cursor: pointer;
-  background: var(--face2); color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--edge), 0 0 0 .3125rem var(--ear); }
-.enter .pbtn svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-.enter .pbtn::after { content: ""; position: absolute; inset: -.3125rem; border-radius: 50%; box-shadow: 0 0 0 2px var(--acc); animation: breathe 2.4s ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
-.enter .pbtn:hover::after, .enter .pbtn:focus-visible::after { animation: none; opacity: 1; }
-.enter .pbtn:focus-visible { outline: none; }
-.enter h2 { font-size: 1.25rem; font-weight: 750; line-height: 1.2; }
-.enter p { font-size: .9375rem; color: var(--ink2); line-height: 1.4; }
-.enter .quiet { margin-top: .75rem; font-size: .875rem; font-weight: 600; color: var(--ink2); text-decoration: underline; text-underline-offset: .1875rem; cursor: pointer; padding: .25rem .5rem; border-radius: .25rem; }
-.enter .quiet:hover { color: var(--ink); }
-.enter .quiet:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   html.boot .page { transform: none; }
 }
@@ -571,35 +547,60 @@ dialog.enter.go { opacity: 0; }
     if (on) { unlock(); if (ctx) ctx.addEventListener('statechange', greet); }
     const ready = () => on && ctx && ctx.state === 'running';
 
-    /* Room tone: the rack heard from a metre away. Dark airflow rumble, a fan wash that swells slowly,
-       mains hum, and two fans a hair apart in speed so they beat. All synthesized; nothing to download. */
+    /* Room tone: a quiet server closet. Soft fan air with the bass taken out, a fan that now and then
+       ramps up and settles back, the tick of a drive head seeking, and the odd soft bleep. All synthesized. */
     function roomTone(c) {
-      const sr = c.sampleRate, len = sr * 8, F = sr / 2, raw = new Float32Array(len + F), d = c.createBuffer(1, len, sr);
-      let b = 0; for (let i = 0; i < raw.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; raw[i] = b * 3.5; }
-      const ch = d.getChannelData(0);
-      for (let i = 0; i < len; i++) ch[i] = i < F ? raw[i] * (i / F) + raw[len + i] * (1 - i / F) : raw[i];   // seamless loop
+      const sr = c.sampleRate, len = sr * 4, F = sr / 4, raw = new Float32Array(len + F), d = c.createBuffer(1, len, sr), ch = d.getChannelData(0);
+      for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < len; i++) ch[i] = i < F ? raw[i] * Math.sqrt(i / F) + raw[len + i] * Math.sqrt(1 - i / F) : raw[i];   // seamless loop
       const bus = c.createGain(); bus.gain.value = 0;
-      const voice = (rate, offset, filt, f, q, g) => {
-        const src = c.createBufferSource(), bq = c.createBiquadFilter(), gn = c.createGain();
-        src.buffer = d; src.loop = true; src.playbackRate.value = rate; bq.type = filt; bq.frequency.value = f; bq.Q.value = q; gn.gain.value = g;
-        src.connect(bq); bq.connect(gn); gn.connect(bus); src.start(0, offset); return gn;
-      };
-      voice(1, 0, 'lowpass', 260, 0.6, 1);                                   // airflow rumble
-      const wash = voice(1.37, 3.1, 'bandpass', 620, 0.8, 0.22);             // fan wash
-      const lfo = c.createOscillator(), depth = c.createGain(); lfo.frequency.value = 0.07; depth.gain.value = 0.08;
-      lfo.connect(depth); depth.connect(wash.gain); lfo.start();
-      [[120, 0.012], [180, 0.007], [181.3, 0.007], [240, 0.003]].forEach(([f, g]) => {   // hum and two beating fans
-        const o = c.createOscillator(), gn = c.createGain(); o.frequency.value = f; gn.gain.value = g; o.connect(gn); gn.connect(bus); o.start();
-      });
-      return bus;
+      const src = c.createBufferSource(), hp = c.createBiquadFilter(), bp = c.createBiquadFilter(), lp = c.createBiquadFilter(), fan = c.createGain();
+      src.buffer = d; src.loop = true;
+      hp.type = 'highpass'; hp.frequency.value = 300; bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 0.6;
+      lp.type = 'lowpass'; lp.frequency.value = 3200; fan.gain.value = FAN;
+      src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(fan); fan.connect(bus); src.start();
+      return { bus, fan, bp, noise: d };
     }
+    const ROOM = 0.03, FAN = 0.5, TICK = 0.6, NOTES = [1318.5, 1568, 1760, 2093, 2349.3];
     let room = null;
-    const ROOM = 0.11;
+    const live = () => ready() && room && !document.hidden;
+    const later = (f, lo, hi) => setTimeout(f, (lo + Math.random() * (hi - lo)) * 1000);
+    // a fan speeds up for a while, then eases back down
+    function fanCycle() {
+      if (live()) {
+        const now = ctx.currentTime, up = 4 + Math.random() * 4, hold = 5 + Math.random() * 10, k = 0.35 + Math.random() * 0.4;
+        room.fan.gain.setTargetAtTime(FAN * (1 + k), now, up / 3); room.bp.frequency.setTargetAtTime(1000 * (1 + k * 0.6), now, up / 3);
+        room.fan.gain.setTargetAtTime(FAN, now + up + hold, 3); room.bp.frequency.setTargetAtTime(1000, now + up + hold, 3);
+        later(fanCycle, up + hold + 15, up + hold + 50);
+      } else later(fanCycle, 10, 20);
+    }
+    // a drive head seeking: a short run of soft ticks
+    function seek() {
+      if (live()) {
+        let t = ctx.currentTime + 0.05;
+        for (let n = 2 + (Math.random() * 6 | 0); n > 0; n--) {
+          const s = ctx.createBufferSource(), bq = ctx.createBiquadFilter(), g = ctx.createGain(), v = 0.6 + Math.random() * 0.4;
+          s.buffer = room.noise; bq.type = 'bandpass'; bq.frequency.value = 1800 + Math.random() * 1400; bq.Q.value = 2.5;
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(TICK * v, t + 0.001); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+          s.connect(bq); bq.connect(g); g.connect(room.bus); s.start(t, Math.random() * 3, 0.03);
+          t += 0.025 + Math.random() * 0.09;
+        }
+      }
+      later(seek, 3, 13);
+    }
+    // the odd soft bleep, a few notes from one gentle scale
+    function bloop() {
+      if (live()) {
+        let t = ctx.currentTime + 0.05;
+        for (let n = 1 + (Math.random() * 3 | 0); n > 0; n--) { tone(NOTES[Math.random() * NOTES.length | 0], t, 0.14, 0.0035); t += 0.09 + Math.random() * 0.07; }
+      }
+      later(bloop, 12, 35);
+    }
     function hum(play) {
       if (!ctx || (play && ctx.state !== 'running')) return;
-      if (!room) { if (!play) return; room = roomTone(ctx); room.connect(out); }
-      const g = room.gain, now = ctx.currentTime, v = play && !document.hidden ? ROOM : 0;
-      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(v, now + (v ? 3 : 0.6));
+      if (!room) { if (!play) return; room = roomTone(ctx); room.bus.connect(out); later(fanCycle, 8, 20); later(seek, 2, 6); later(bloop, 6, 15); }
+      const g = room.bus.gain, now = ctx.currentTime, v = play && !document.hidden ? ROOM : 0;
+      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(v, now + (v ? 4 : 0.6));
     }
     document.addEventListener('visibilitychange', () => hum(on));
     function tone(f, at, dur, vol, type, glide) {
@@ -627,18 +628,6 @@ dialog.enter.go { opacity: 0; }
           g.gain.setValueAtTime(0.0065, a + dur - 0.014); g.gain.linearRampToValueAtTime(0, a + dur);
           o.connect(g); g.connect(out); o.start(a); o.stop(a + dur + 0.02);
         });
-      },
-      // Power on: a soft relay thunk, then a low whir as the fans spin up under the room tone.
-      boot() {
-        unlock(); if (!on || !ctx) return;
-        if (ctx.state !== 'running') { ctx.resume().then(() => this.boot(), () => {}); return; }
-        const t = ctx.currentTime + 0.02;
-        tone(95, t, 0.28, 0.05, 'sine', 0.55);
-        tone(190, t, 0.08, 0.008, 'triangle');
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.setValueAtTime(55, t + 0.1); o.frequency.exponentialRampToValueAtTime(175, t + 2.2);
-        g.gain.setValueAtTime(0.0001, t + 0.1); g.gain.exponentialRampToValueAtTime(0.012, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
-        o.connect(g); g.connect(out); o.start(t + 0.1); o.stop(t + 2.7);
       },
       // Open and close: two soft sine notes a fifth apart, rising to open and falling to close.
       rail(open) {
@@ -1177,34 +1166,15 @@ dialog.enter.go { opacity: 0; }
   const saved = localStorage.getItem(K.open);
   loadRepos();
   loadStatus(); paintStatus();
-  const gated = root.classList.contains('boot');
-  document.fonts.ready.then(() => { snapRack(); if (saved && byId[saved]) { setOpen(saved, false); setHot(saved); } if (!gated) powerOn(); cablesFor(300); });
-  if (gated) (function enterGate() {
-    const dlg = el('dialog', 'enter'); dlg.setAttribute('aria-labelledby', 'enter-t');
-    const plate = el('div', 'face'), btn = el('button', 'pbtn'), quiet = el('button', 'quiet', 'Enter without sound');
-    btn.type = quiet.type = 'button'; btn.setAttribute('aria-label', 'Power on with sound');
-    btn.append(svg('<path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>'));
-    const h = el('h2', null, 'Power on GHZ-01'); h.id = 'enter-t';
-    plate.append(btn, h, el('p', null, 'Click, tap or press any key.'), quiet); dlg.append(plate);
-    document.body.append(dlg); dlg.showModal(); btn.focus();
-    let done = false;
-    function enter(sound) {
-      if (done) return; done = true;
-      sessionStorage.setItem('ghz3-entered', '1');
-      if (sound) snd.boot(); else { snd.set(false); syncKeys(); }
-      dlg.classList.add('go'); root.classList.add('lift');
-      powerOn(true);
-      setTimeout(() => dlg.close(), 300);
-      setTimeout(() => { root.classList.remove('boot', 'lift'); dlg.remove(); cables(); }, reduced ? 350 : 1700);
-    }
-    dlg.addEventListener('click', (e) => enter(!quiet.contains(e.target)));
-    dlg.addEventListener('cancel', (e) => { e.preventDefault(); enter(true); });
-    dlg.addEventListener('keydown', (e) => {
-      if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
-      if (e.target === quiet && (e.key === 'Enter' || e.key === ' ')) return;
-      e.preventDefault(); enter(true);
-    });
-  })();
+  const dark = root.classList.contains('boot');
+  document.fonts.ready.then(() => {
+    snapRack(); if (saved && byId[saved]) { setOpen(saved, false); setHot(saved); }
+    cablesFor(300);
+    if (!dark) { powerOn(); return; }
+    sessionStorage.setItem('ghz3-entered', '1');
+    requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('lift'); powerOn(true); }));
+    setTimeout(() => { root.classList.remove('boot', 'lift'); cables(); }, reduced ? 400 : 1800);
+  });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
