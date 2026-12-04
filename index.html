@@ -267,7 +267,11 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 @keyframes uwave { 0%, 8% { transform: scaleY(1); } 22%, 52% { transform: scaleY(-1); } 66%, 100% { transform: scaleY(1); } }
 /* the plugins screen follows the sled under the pointer: its name and figures, or the summary of all of them */
 .bezel .strip .upane { display: grid; gap: .375rem; flex: 1; min-width: 0; }
-.bezel .strip .upane > span { font-size: 1.25rem; white-space: pre-wrap; }
+.bezel .strip .upane > span { font-size: 1.375rem; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; }
+/* a figure: its number, then its icon drawn in the glass's own glow, as tall as the title's capitals so it never outweighs them */
+.bezel .strip .upane .fig { display: inline-flex; align-items: center; gap: .375rem; font-size: inherit; white-space: nowrap; }
+.upane .fig svg { width: .9em; height: .9em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.55)); }
+.upane .fig svg.solid { fill: currentColor; stroke: none; }
 .bezel .strip .upane > b { white-space: normal; }
 .upane.swap { animation: ublink .28s steps(2) 1; }
 @keyframes ublink { 0% { opacity: .2; } 100% { opacity: 1; } }
@@ -535,7 +539,8 @@ a.sled:hover .la { animation-duration: .35s; }
   .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
   .bezel .lcd.strip b, .bezel .lcd.strip span { font-size: 1.125rem; }
   .bezel .strip .upane { flex-basis: calc(100% - 3rem); }
-  .bezel .strip .upane > span { font-size: 1rem; }
+  .bezel .strip .upane > span { font-size: 1rem; column-gap: .5rem; }
+  .bezel .strip .upane .fig { gap: .25rem; }
   .bezel .strip .uanim { flex-basis: 100%; justify-items: stretch; }
   .uanim canvas { width: 100%; }
   .bezel .strip .uanim > span { font-size: .9375rem; justify-self: end; }
@@ -863,15 +868,19 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const STAR = '<path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.48 1.08 6.33L12 17.3l-5.68 2.99 1.08-6.33-4.6-4.48 6.36-.92z"/>';
   function starEl(n, label) { const sp = el('span', 'star'); sp.title = label || (n + (n === 1 ? ' star' : ' stars') + ' on GitHub'); sp.append(svg(STAR), document.createTextNode(fmtK(n))); return sp; }
   const DL = '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>';
+  const PLUG = '<path d="M9 2.5v4.5M15 2.5v4.5M6 7h12v3.5a6 6 0 0 1-12 0zM12 16.5v5"/>';
   /* ---------- the plugins screen: the summary, or the sled under the pointer, beside a dot-matrix disk platter ---------- */
   function nasScreen(cage, pane, cv, cap) {
-    // each figure keeps its number and word together (a no-break space), so a narrow screen wraps between figures, never inside one
-    const st = { i: null }, line = (...xs) => xs.filter(Boolean).map((x) => x.replace(' ', '\u00a0')).join('   ');
-    const figs = (p) => line(p.dl && p.dl.toLocaleString() + ' DOWNLOADS', p.s + (p.s === 1 ? ' STAR' : ' STARS'));
+    // each figure is a number and its icon, no words; the words stay for screen readers and the tooltip
+    const st = { i: null }, k2 = (n) => n >= 1000 ? (Math.round(n / 10) / 100).toFixed(2) + 'K' : String(n);
+    const fig = (n, icon, word) => { const f = el('span', 'fig'); f.title = word; const i = svg(icon); if (icon === STAR) i.classList.add('solid'); f.append(document.createTextNode(n), i, el('span', 'sr', ' ' + word)); return f; };
+    const row = (...fs) => { const r = el('span', 'figs'); r.append(...fs.filter(Boolean)); return r; };
+    const dlFig = (n) => fig(k2(n), DL, n.toLocaleString() + ' downloads through Unraid Community Applications');
+    const starFig = (n) => fig(n, STAR, n + (n === 1 ? ' star' : ' stars') + ' on GitHub');
+    const figs = (p) => row(p.dl && dlFig(p.dl), starFig(p.s));
     const show = () => {
       const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), stars = SRC.reduce((a, q) => a + q.s, 0);
-      pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), el('span', null, p ? figs(p) : line(SRC.length + ' PLUGINS', dl.toLocaleString() + ' DOWNLOADS', stars + ' STARS')));
-      pane.title = p ? '' : 'Downloads through Unraid Community Applications';
+      pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), p ? figs(p) : row(fig(SRC.length, PLUG, SRC.length + ' plugins'), dlFig(dl), starFig(stars)));
       pane.classList.remove('swap'); void pane.offsetWidth; pane.classList.add('swap');
     };
     const pick = (e) => { const a = e.target.closest('a.sled'), i = a ? [...cage.children].indexOf(a) : null; if (i !== st.i) { st.i = i; show(); } };
