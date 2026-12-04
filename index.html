@@ -1201,9 +1201,10 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const bayEl = document.querySelector('.bay'), cab = document.getElementById('cables'), mgrEl = document.getElementById('mgr');
   const NS = 'http://www.w3.org/2000/svg';
   let hotId = null;
+  const sway = [], spans = [];
   function cables() {
     const B = bayEl.getBoundingClientRect(); if (!B.width) return;
-    cab.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`); cab.textContent = '';
+    cab.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`); cab.textContent = ''; spans.length = 0;
     const M = mgrEl.getBoundingClientRect(), br = topBrush.getBoundingClientRect();
     const srvs = [...units.querySelectorAll('.srv, .nas')], n = srvs.length; setLnk();
     const rail = [...document.querySelectorAll('#post-r .u')].map((e) => { e.classList.remove('cov'); return [e, e.getBoundingClientRect()]; });
@@ -1211,28 +1212,36 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const lane = Math.min(cw * .9, (M.width - 10) / n), gap = Math.min(cw * .8, (br.height - 8) / n), r = Math.max(7, cw * 1.6);
     srvs.forEach((u, k) => {
       const P = ports.children[k].getBoundingClientRect(), N = u.querySelector('.rjp').getBoundingClientRect();
-      // seen head-on (as in a photo of a patched rack), the plug's dark boot sits inside the jack opening with the
-      // steel and black interior still showing round it, the latch guard bulges out at the bottom, and the cable
-      // comes straight out of the boot's centre toward the viewer before bending away over it
+      // seen head-on (as in a photo of a patched rack), the plug's clear body and gold contacts show above a rubber
+      // boot a little wider than the jack itself, the latch guard bulges out at the bottom, and the strain relief
+      // hangs straight down out of the boot's centre
       const rf = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const bootAt = (q) => {
+      // mw caps the boot at the port pitch on the switch, where neighbouring boots sit shoulder to shoulder
+      const bootAt = (q, mw) => {
         const ox = q.left - B.left + .1875 * rf, ow = q.width - .375 * rf, oy = q.top - B.top + q.height * .27, oh = q.bottom - B.top - .125 * rf - oy;
-        const w = ow * .72, h = oh * .74 * .8, x = ox + (ow - w) / 2, y = oy + oh * .74 - h;
+        const w = Math.min(q.width + 3, mw), y = oy + oh * .3, h = q.bottom - B.top + 1 - y, x = q.left - B.left + (q.width - w) / 2;
         return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, lw: Math.max(7, ow * .32), lb: q.bottom - B.top + 2.5, ox, ow, oy, oh };
       };
-      const pb = bootAt(P), nb = bootAt(N);
+      const pp = ports.children[1].getBoundingClientRect().left - ports.children[0].getBoundingClientRect().left;
+      const pb = bootAt(P, pp - .5), nb = bootAt(N, Infinity);
       const px = pb.cx, py = pb.cy;
       const hy = br.top - B.top + 6 + (n - 1 - k) * gap;           // run inside the horizontal manager
       const lx = M.left - B.left + 5 + lane * (k + .5);             // lane in the vertical manager
       const ny = nb.cy, nx = nb.cx;
-      // at the NIC the cable hangs a little below the jack and curves up into the plug from underneath, so the boot
-      // sits square in the port and its strain relief points down, the way gravity leaves a patched cable
-      const rd = Math.max(5, cw * 1.2), yd = Math.max(N.bottom - B.top + 4, ny + cw * 1.4 + rd);
+      // from the manager to the NIC the cable hangs free: it leaves its lane heading down, sags below the jack and
+      // rises into the plug from underneath, so the boot sits square in the port with its strain relief pointing down.
+      // sh is the slack (the hang at rest); the scroll physics adds to it and redraws only this span
+      const yd = Math.max(N.bottom - B.top + 4, ny + cw * 2.6), y0 = ny, yE = ny + cw * .7;
+      // at rest the hang stops 2px short of the port below; a swing may pass in front of it, as a real cable would
+      const J2 = u.querySelectorAll('.rjp')[1]?.getBoundingClientRect();
+      const clr = (h) => { let m = 99; if (J2) for (let i = 0; i <= 48; i++) { const t = i / 48, x = ((1 - t) ** 3 + 3 * (1 - t) ** 2 * t) * lx + 3 * (1 - t) * t * t * (nx + cw * 1.3) + t ** 3 * nx + B.left, y = (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * (y0 + h) + 3 * (1 - t) * t * t * (yE + h) + t ** 3 * yE + B.top; if (x > J2.left && x < J2.right) m = Math.min(m, J2.top - y - cw / 2); } return m; };
+      let sh = (yd - (y0 + yE) / 2) / .75; while (sh > cw && clr(sh) < 2) sh *= .92;
       rail.forEach(([e, q]) => { if (Math.abs(q.top + q.height / 2 - (N.top + N.height / 2)) < 9) e.classList.add('cov'); });
       // bends: a soft drop off the port, concentric turns where the bundle goes down the manager (outer cables bend wider)
-      const r1 = Math.max(2, Math.min(7, hy - py - 1)), rk = r + k * Math.min(gap, lane), rb = r + 2;
+      const r1 = Math.max(2, Math.min(7, hy - py - 1)), rk = r + k * Math.min(gap, lane);
       const s0 = P.bottom - B.top + 10, off = hy - s0 > 18 ? [-3, 2, -2, 3, -3, 2][k % 6] : 0, qx = px + off;
-      const d = `M${px},${py + cw * .7} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${yd - rb} Q${lx},${yd} ${lx - rb},${yd} H${nx + rd * 2} C${nx + rd * .55},${yd} ${nx},${yd - rd * .45} ${nx},${yd - rd} V${ny + cw * .7}`;
+      const d = `M${px},${py + cw * .7} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
+      const span = (e) => `${d} C${lx},${y0 + sh + e} ${nx + cw * 1.3},${yE + sh + e} ${nx},${yE}`, e0 = (sway[k] || { y: 0 }).y;
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
       const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40]][k % 6]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
@@ -1245,11 +1254,12 @@ html.boot.lift .mxw canvas { opacity: 1; }
         mk('rect', 'brim', { x: q.x + 1.5, y: q.y + 1.5, width: q.w - 3, height: q.h - 3, rx: 1.5 });
         mk('path', 'bhl', { d: `M${q.x + 1},${q.y + q.h * .6}V${q.y + 2}Q${q.x + 1},${q.y + 1} ${q.x + 2},${q.y + 1}H${q.x + q.w * .7}` });
       }
-      for (const c of ['o', 'c', 'u', 's', 'h']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
+      const lines = ['o', 'c', 'u', 's', 'h'].map((c) => { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', span(e0)); q.setAttribute('class', c); g.append(q); return q; });
+      spans[k] = { sh, set: (e) => { const v = span(e); lines.forEach((q) => q.setAttribute('d', v)); } };
       // the boot's ribbed strain-relief tail, hanging straight down out of the centre of the boot at both ends;
       // the coloured jacket comes out of its far end
       for (const [x, y, q] of [[px, py, pb], [nx, ny, nb]]) {
-        const L = cw * 1.4, w0 = Math.max(cw + 4, q.ow * .5), w1 = cw + 1.5, sy0 = y - 1.5, ey = y + L;
+        const L = cw * 1.4, w0 = Math.max(cw + 4, q.w * .5), w1 = cw + 1.5, sy0 = y - 1.5, ey = y + L;
         mk('path', 'slv', { d: `M${x - w0 / 2},${sy0}L${x - w1 / 2},${ey}Q${x},${ey + 1.5} ${x + w1 / 2},${ey}L${x + w0 / 2},${sy0}Z` });
         for (let t = 2.5; t < L - .5; t += 3) { const hw = (w0 + (w1 - w0) * t / L) / 2 - .75; mk('path', 'rib', { d: `M${x - hw},${y + t}H${x + hw}` }); }
         mk('path', 'slh', { d: `M${x - w0 / 2 + .9},${sy0}L${x - w1 / 2 + .7},${ey}` });
@@ -1282,6 +1292,24 @@ html.boot.lift .mxw canvas { opacity: 1; }
   units.addEventListener('pointerover', (e) => { const u = e.target.closest('.srv'); setHot(u ? u.dataset.pid : (localStorage.getItem(K.open) || null)); });
   units.addEventListener('pointerleave', () => setHot(localStorage.getItem(K.open) || null));
   units.addEventListener('focusin', (e) => { const u = e.target.closest('.srv'); if (u) setHot(u.dataset.pid); });
+  /* cable physics: each free span is a damped spring on its slack. Scrolling moves the rack; the slack lags the move
+     (more sag while the page speeds up, a kick upward when it stops) and swings back to rest */
+  let swayRaf = 0, lastSY = scrollY, lastV = 0, lastT = 0;
+  function swayTick(t) {
+    const dt = lastT ? Math.min(.033, (t - lastT) / 1000) : .016, v = (scrollY - lastSY) / dt, dv = v - lastV;
+    lastT = t; lastSY = scrollY; lastV = v;
+    let live = Math.abs(v) > 1;
+    spans.forEach((sp, k) => {
+      const s = sway[k] || (sway[k] = { y: 0, v: 0 }), w = 2 * Math.PI * (1.45 + .18 * (k % 3));
+      s.v += dv * .03;
+      s.v += (-w * w * s.y - 2 * .13 * w * s.v) * dt; s.y += s.v * dt;
+      if (Math.abs(s.y) > sp.sh * .5) { s.y = Math.sign(s.y) * sp.sh * .5; s.v *= -.3; }
+      if (Math.abs(s.y) > .05 || Math.abs(s.v) > .5) live = true;
+      sp.set(s.y);
+    });
+    swayRaf = live ? requestAnimationFrame(swayTick) : (lastT = 0, 0);
+  }
+  if (!reduced) addEventListener('scroll', () => { if (!swayRaf) { lastV = 0; swayRaf = requestAnimationFrame(swayTick); } }, { passive: true });
   function cablesFor(ms) { const end = performance.now() + ms; (function f() { cables(); if (performance.now() < end) requestAnimationFrame(f); })(); }
 
   /* ---------- power-on: the one orchestrated moment ---------- */
