@@ -226,8 +226,10 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .strip b { font-family: Doto, ui-monospace, monospace; font-weight: 800; font-size: 1.125rem; line-height: 1; letter-spacing: .02em; color: #9cc8f6; text-shadow: 0 0 .375rem rgba(82,142,220,.6); white-space: nowrap; }
 .strip span { font-family: VT323, ui-monospace, monospace; font-size: 1.125rem; line-height: 1; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); font-variant-numeric: tabular-nums; }
 .pl .mesh { flex: 1; align-self: stretch; margin: .625rem 0; }
-h3.strip { font-weight: 400; }
-.strip .ulogo { width: 1.75rem; height: 1.75rem; margin: -.25rem 0; flex: none; align-self: center; fill: #9cc8f6; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.6)); }
+.bezel .lcd.strip { font-weight: 400; padding: .875rem 1.125rem .8125rem; gap: 1.25rem; margin: .625rem 0; }
+.bezel .lcd.strip b { font-size: 1.5rem; }
+.bezel .lcd.strip span { font-size: 1.5rem; }
+.strip .ulogo { width: 2.25rem; height: 2.25rem; margin: -.375rem 0; flex: none; align-self: center; fill: #9cc8f6; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.6)); }
 .bezel .mesh { flex: 1; align-self: stretch; margin: .5rem 0; min-width: 2rem; }
 
 /* brush panel */
@@ -259,7 +261,6 @@ h3.strip { font-weight: 400; }
 .srv.lit .feed::before { animation: sweep 8s linear infinite; animation-delay: var(--sweep, 0s); }
 @keyframes sweep { 0% { transform: translateY(-100%); opacity: 1; } 24% { transform: translateY(290%); opacity: 1; } 25%, 100% { transform: translateY(290%); opacity: 0; } }
 /* front panel: one LCD glass carries the name in dot matrix and the description in terminal type */
-.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .875rem; align-items: start; min-width: 0; }
 .lcd { position: relative; display: grid; gap: .375rem; min-width: 0; padding: .625rem .875rem .6875rem; border-radius: .3125rem; overflow: hidden;
   background: radial-gradient(circle, rgba(140,188,242,.075) .5px, transparent .75px) 0 0 / 3px 3px, linear-gradient(180deg, #060b13, #03070d);
   box-shadow: 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.45), inset 0 .375rem .75rem -.25rem rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.85), inset 0 0 0 2px rgba(255,255,255,.035); }
@@ -267,9 +268,14 @@ h3.strip { font-weight: 400; }
 .lcd .nm { font-family: Doto, ui-monospace, monospace; font-weight: 800; font-size: 1.5rem; line-height: 1.05; letter-spacing: .02em; color: #9cc8f6; text-shadow: 0 0 .375rem rgba(82,142,220,.6); overflow-wrap: anywhere; }
 .lcd .ds { font-family: VT323, ui-monospace, monospace; font-size: 1.1875rem; line-height: 1.05; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); max-width: 70ch; }
 
-/* lower deck: fans behind finger guards, the intake vent, power and ID */
-.deck { display: flex; align-items: center; gap: .5rem; min-width: 0; }
-.deck .mesh { flex: 1; align-self: stretch; margin: .375rem .375rem .375rem .25rem; min-width: 1.5rem; }
+/* the server's own screen: name and blurb on the left, its glass keys top right like the hero panel's */
+.srv .lcd { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-content: start; column-gap: 1rem; }
+.srv .lcd .nm, .srv .lcd .ds { grid-column: 1; }
+.lkeys { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: flex; flex-direction: column; gap: .375rem; width: 7.25rem; position: relative; z-index: 2; }
+/* fan wall: a column of fans down the right side, as tall as the server */
+.fans { display: flex; flex-direction: column; gap: .375rem; padding: .75rem 0 .75rem .875rem; min-height: 0; }
+.fans .fan { flex: 1 1 0; min-height: 0; width: var(--fw, 3.5rem); aspect-ratio: auto; }
+.fans .mesh { display: none; }
 .fan { flex: none; width: 3rem; aspect-ratio: 1; position: relative; border-radius: .375rem;
   background: radial-gradient(circle at 13% 13%, var(--meshhole) 1.5px, transparent 2px), radial-gradient(circle at 87% 13%, var(--meshhole) 1.5px, transparent 2px),
     radial-gradient(circle at 13% 87%, var(--meshhole) 1.5px, transparent 2px), radial-gradient(circle at 87% 87%, var(--meshhole) 1.5px, transparent 2px), var(--bay);
@@ -283,7 +289,7 @@ h3.strip { font-weight: 400; }
 /* rotors are driven from script (see spin): the sound engine speeds them up and back down */
 .fan .rot { will-change: transform; }
 
-.btns { flex: none; display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .625rem; row-gap: .1875rem; pointer-events: none; }
+.btns { display: grid; justify-items: center; row-gap: .1875rem; margin-bottom: .5rem; pointer-events: none; }
 .btns small { font-size: .5rem; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
 .pwr { width: 1.625rem; height: 1.625rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); position: relative; background: var(--face2); }
 .pwr::after { content: ""; position: absolute; inset: .3125rem; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--line); transition: box-shadow .4s; }
@@ -292,24 +298,19 @@ h3.strip { font-weight: 400; }
 .idk::after { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--line); }
 .idk.tx::after { background: var(--idb); box-shadow: 0 0 8px var(--idb); }
 @keyframes lk { 50% { background: color-mix(in oklab, var(--acc) 25%, var(--face)); } }
-/* hardware keys: power opens the site, eject slides the tray out and back in */
-.visit, .hit { display: inline-flex; align-items: center; gap: .4375rem; height: 2.125rem; padding: 0 .8125rem 0 .6875rem; border-radius: .375rem;
-  font-size: .8125rem; font-weight: 700; white-space: nowrap; }
-.visit svg, .hit svg { width: 1rem; height: 1rem; flex: none; }
-.keys { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; width: 7.25rem; }
-.visit { color: #fff; background: var(--acc-fill); position: relative; z-index: 3; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 0 rgba(0,0,0,.35); transition: filter .15s, transform .08s; }
+/* glass keys on the server screen: open site lights up, details slides the tray out and back in */
+.visit, .hit { display: inline-flex; align-items: center; gap: .4375rem; height: 2.25rem; padding: 0 .75rem 0 .625rem; border-radius: .3125rem;
+  font-size: .8125rem; font-weight: 700; white-space: nowrap; color: #8cbcf2; background: rgba(6, 28, 58, .88);
+  box-shadow: inset 0 0 0 1px rgba(140, 188, 242, .3); transition: color .15s, background .15s, box-shadow .15s; }
+.visit svg, .hit svg { width: 1rem; height: 1rem; flex: none; filter: drop-shadow(0 0 2px rgba(140, 188, 242, .75)); }
+.visit { color: #e4f0ff; background: rgba(29, 91, 166, .55); box-shadow: inset 0 0 0 1px rgba(140, 188, 242, .6); }
 .visit svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.visit:hover { filter: brightness(1.12); }
-.visit:active { transform: translateY(1px); }
-/* the eject key stays static so its ::after can cover the whole server: click anywhere on it to slide the tray */
-.hit { position: static; color: var(--fg2); background: var(--face2); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 0 0 1px var(--edge), 0 1px 0 rgba(0,0,0,.3); }
-.hit:active { box-shadow: inset 0 1px 2px rgba(0,0,0,.35), inset 0 0 0 1px var(--edge); }
-.hit::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 3px; }
-.hit:focus-visible { outline: none; }
-.hit:focus-visible::after { outline: 2px solid var(--acc); outline-offset: -2px; }
+.visit:hover, .hit:hover { color: #e4f0ff; background: rgba(29, 91, 166, .7); box-shadow: inset 0 0 0 1px #8cbcf2, 0 0 1rem rgba(82, 142, 220, .5); }
+.visit:active, .hit:active { transform: translateY(1px); }
+.visit:focus-visible, .hit:focus-visible { outline: 2px solid #cfe6ff; outline-offset: 2px; }
 .hit svg { fill: currentColor; transition: transform .35s cubic-bezier(.16,1,.3,1); }
 .srv.open .hit svg { transform: rotate(180deg); }
-.srv:hover .hit { color: var(--ink); }
+.srv { cursor: pointer; }
 
 /* tray: the server slides out on its rails */
 .tray { margin: 0 -1.25rem; height: 0; overflow: hidden; overflow: clip; transition: height .55s cubic-bezier(.16,1,.3,1), margin .55s cubic-bezier(.16,1,.3,1); }
@@ -372,15 +373,9 @@ a.sled:hover .la { animation-duration: .35s; }
 
 /* ---------- responsive: container queries follow the rack's own width ---------- */
 @container (min-width: 0px) {
-  .srv { grid-template-columns: 1.25rem 1rem minmax(10rem, 14rem) minmax(0, 1fr) 2.75rem 1rem 1.25rem; grid-template-rows: auto 1fr; }
-  .srv > :first-child { grid-column: 1; grid-row: 1 / span 2; }
-  .srv > .handle:nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
-  .srv .screen { grid-column: 3; grid-row: 1 / span 2; align-self: stretch; margin: .75rem .875rem .75rem 0; }
-  .srv .top { grid-column: 4; grid-row: 1; padding: .75rem .5rem 0 0; }
-  .srv .deck { grid-column: 4; grid-row: 2; padding: .5rem .5rem .75rem 0; }
-  .srv > .nic { grid-column: 5; grid-row: 1 / span 2; }
-  .srv > .handle:nth-last-child(2) { grid-column: 6; grid-row: 1 / span 2; }
-  .srv > :last-child { grid-column: 7; grid-row: 1 / span 2; }
+  .srv { grid-template-columns: 1.25rem 1rem minmax(10rem, 14rem) minmax(0, 1fr) auto 2.75rem 1rem 1.25rem; grid-template-rows: 1fr; }
+  .srv .screen { align-self: stretch; margin: .75rem .875rem .75rem 0; }
+  .srv > .lcd { margin: .75rem 0; align-self: stretch; }
   .tray-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .tshot { grid-column: 1 / -1; max-width: 40rem; }
 }
@@ -389,14 +384,15 @@ a.sled:hover .la { animation-duration: .35s; }
   .srv > .handle { display: none; }
   .srv > :first-child { grid-column: 1; grid-row: 1 / span 3; }
   .srv .screen { grid-column: 2; grid-row: 1; margin: .75rem .75rem .25rem; aspect-ratio: 16 / 9; align-self: start; }
-  .srv .top { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); padding: .5rem .75rem 0; gap: .625rem; }
-  .srv .deck { grid-column: 2; grid-row: 3; padding: .5rem .75rem .75rem; }
+  .srv > .lcd { grid-column: 2; grid-row: 2; margin: .5rem .75rem 0; grid-template-columns: minmax(0, 1fr); }
+  .lkeys { grid-column: 1; grid-row: auto; flex-direction: row; width: auto; margin-top: .25rem; }
+  .lkeys > * { flex: 1; justify-content: center; }
+  .srv > .fans { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(3, var(--pw, 3.5rem)) minmax(0, 1fr); grid-template-rows: var(--pw, 3.5rem); padding: .625rem .75rem .75rem; }
+  .fans .fan { width: auto; height: auto; }
+  .fans .mesh { display: block; margin: 0; min-width: 0; }
   .srv > .nic { grid-column: 3; grid-row: 1 / span 3; }
   .srv > :last-child { grid-column: 4; grid-row: 1 / span 3; }
-  .srv .keys { justify-self: stretch; flex-direction: row; width: auto; }
-  .keys > * { flex: 1; justify-content: center; }
   .lcd .nm { font-size: 1.3125rem; }
-  .fan { width: 2.625rem; }
   .tray-body { --tp: 1rem; grid-template-columns: 1fr; padding: 1rem; gap: 1.25rem; }
   .ports { grid-template-columns: repeat(8, 1.5rem); }
   .prt:nth-child(n+9), .sfps { display: none; }
@@ -412,8 +408,9 @@ a.sled:hover .la { animation-duration: .35s; }
   .pl { padding: 0 .5rem; }
   .strip span { font-size: 1rem; }
   .pl .mesh { display: none; }
+  .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
+  .bezel .lcd.strip b, .bezel .lcd.strip span { font-size: 1.125rem; }
   .tag .dl .w { display: none; }
-  .fan:nth-child(3) { display: none; }
   .sys, .con { display: none; }
   .lcd.slcd { grid-template-columns: auto; margin: 0 .5rem 0 .75rem; }
   .slcd span:nth-child(even) { display: none; }
@@ -571,13 +568,12 @@ html.boot.lift .mxw canvas { opacity: 1; }
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     }
     // Browsers hold audio until the first click, tap or key unless the visitor allows autoplay. Try at load,
-    // then on the first gesture; the moment the context runs, a server keys a hello on its ID light.
+    // then on the first gesture.
     const GESTURES = ['pointerdown', 'pointerup', 'mousedown', 'click', 'keydown', 'touchend'];
     let greeted = false;
     function greet() {
       if (greeted || !ctx || ctx.state !== 'running') return;
       greeted = true; GESTURES.forEach((ev) => removeEventListener(ev, unlock, true)); hum(on);
-      let tries = 0; (function hello() { if (units.querySelector('.srv.lit')) chirp(); else if (++tries < 25) setTimeout(hello, 200); })();
     }
     GESTURES.forEach((ev) => addEventListener(ev, unlock, { passive: true, capture: true }));
     if (on) { unlock(); if (ctx) ctx.addEventListener('statechange', greet); }
@@ -655,19 +651,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
         on = v; localStorage.setItem(K.sound, v ? 'on' : 'off');
         if (!v) { hum(false); return; }
         unlock(); if (!ctx) return;
-        if (greeted) { hum(true); setTimeout(() => chirp(), 80); } else if (ctx.state === 'running') greet(); else ctx.addEventListener('statechange', greet);
-      },
-      // Faint piezo chirps: one per Morse element, soft edges so nothing clicks.
-      morse(els) {
-        if (!ready()) return;
-        const t0 = ctx.currentTime + 0.03;
-        els.forEach(([at, dur]) => {
-          const o = ctx.createOscillator(), g = ctx.createGain(), a = t0 + at;
-          o.frequency.value = 1480;
-          g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.0022, a + 0.008);
-          g.gain.setValueAtTime(0.0022, a + dur - 0.014); g.gain.linearRampToValueAtTime(0, a + dur);
-          o.connect(g); g.connect(out); o.start(a); o.stop(a + dur + 0.02);
-        });
+        if (greeted) hum(true); else if (ctx.state === 'running') greet(); else ctx.addEventListener('statechange', greet);
       },
       // Open and close: two soft sine notes a fifth apart, rising to open and falling to close.
       rail(open) {
@@ -858,19 +842,18 @@ html.boot.lift .mxw canvas { opacity: 1; }
     feed.style.setProperty('--sweep', -(SITES.indexOf(p) * 1.7) + 's'); feed.append(ti); sc.append(feed);
     const lcd = el('span', 'lcd'); const st = statusEl(p.id); st.classList.add('sr');
     lcd.append(el('span', 'nm', p.n), el('span', 'ds', p.d), st);
-    const btns = el('span', 'btns'); btns.append(el('span', 'idk'), el('span', 'pwr'), el('small', null, 'ID'), el('small', null, 'PWR'));
-    const deck = deco('deck'); deck.append(fan(), fan(), fan(), el('span', 'mesh'), btns);
+    const btns = el('span', 'btns'); btns.append(el('span', 'idk'), el('small', null, 'ID'), el('span', 'pwr'), el('small', null, 'PWR'));
+    const fans = deco('fans'); fans.append(fan(), fan(), fan(), el('span', 'mesh'));
     const hit = el('button', 'hit'); hit.type = 'button'; hit.setAttribute('aria-expanded', 'false'); hit.setAttribute('aria-controls', 'tray-' + p.id);
     hit.append(svg(EJECT), el('span', null, 'Details'));
     const visit = el('a', 'visit'); visit.href = p.u; visit.setAttribute('aria-label', p.go);
     visit.append(svg(p.id === 'ed' ? PLAY : POWER), el('span', null, p.id === 'ed' ? 'Play' : 'Open site'));
-    const keys = el('span', 'keys'); keys.append(hit, visit);
-    const top = el('span', 'top'); top.append(lcd, keys);
+    const keys = el('span', 'lkeys'); keys.append(hit, visit); lcd.append(keys);
     const j1 = el('span', 'jack rjp on'); j1.append(el('i'), el('i'));
     j1.style.setProperty('--d', (1.1 + Math.random() * 0.9).toFixed(2) + 's'); j1.style.setProperty('--dl', (-Math.random() * 2).toFixed(2) + 's');
     const j2 = el('span', 'jack rjp'); j2.append(el('i'), el('i'));
-    const nic = deco('nic'); nic.append(j1, el('small', null, '1'), j2, el('small', null, '2'));
-    u.append(ear(), deco('handle'), sc, top, deck, nic, deco('handle'), ear());
+    const nic = deco('nic'); nic.append(btns, j1, el('small', null, '1'), j2, el('small', null, '2'));
+    u.append(ear(), deco('handle'), sc, lcd, fans, nic, deco('handle'), ear());
 
     const tray = el('div', 'tray'); tray.id = 'tray-' + p.id; tray.dataset.pid = p.id; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', p.n + ' details');
     const tin = el('div', 'tray-in'); const body = el('div', 'tray-body');
@@ -919,7 +902,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   // Unraid plugins: a storage chassis with one hot-swap sled per plugin and a blank cover in the spare bay
   const nas = el('div', 'unit nas'); nas.dataset.n = 6;
   const nb = el('div', 'nas-body'), bez = el('div', 'bezel'), ttl = el('h3', 'lcd strip');
-  const bzm = el('span', null, SRC.reduce((a, p) => a + (p.dl || 0), 0).toLocaleString() + ' downloads'); bzm.title = 'Downloads through Unraid Community Applications';
+  const dlt = SRC.reduce((a, p) => a + (p.dl || 0), 0); const bzm = el('span', null, (dlt >= 1000 ? (Math.ceil(dlt / 100) / 10) + 'k' : dlt) + ' downloads'); bzm.title = 'Downloads through Unraid Community Applications';
   ttl.append(ulogo, el('b', null, 'My Unraid plugins'), bzm);
   const pled = el('i', 'pwr-led'); pled.title = 'Powered on';
   bez.append(ttl, deco('mesh'), pled);
@@ -959,9 +942,9 @@ html.boot.lift .mxw canvas { opacity: 1; }
     if (refocus) u.querySelector('.hit').focus({ preventScroll: true });
   }
   units.addEventListener('click', (e) => {
-    const h = e.target.closest('.hit'); if (!h) return;
-    const id = h.closest('.srv').dataset.pid;
-    if (h.closest('.srv').classList.contains('open')) { closeOpen(false); return; }
+    const u = e.target.closest('.srv'); if (!u || e.target.closest('.visit')) return;
+    const id = u.dataset.pid;
+    if (u.classList.contains('open')) { closeOpen(false); return; }
     snd.rail(true); setOpen(id, !reduced); setHot(id); cablesFor(700);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ask.open && localStorage.getItem(K.open)) closeOpen(true); });
@@ -1161,6 +1144,9 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   function snapRack() {
     const ub = uPx();
+    // stacked faces: three square fans across the bottom, at most 5rem each, the vent takes what is left
+    units.querySelectorAll('.srv .fans').forEach((f) => { const cs = getComputedStyle(f), g = parseFloat(cs.columnGap) || 0;
+      f.style.setProperty('--pw', Math.min(5 * parseFloat(getComputedStyle(document.documentElement).fontSize), (f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 3 * g) / 3) + 'px'); });
     units.querySelectorAll('.unit').forEach((d) => {
       d.style.height = ''; d.style.minHeight = ((+d.dataset.n || 1) * ub - 2) + 'px';
       const k = Math.ceil((d.getBoundingClientRect().height + 2) / ub - 0.01);
@@ -1170,6 +1156,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const srvs = [...units.querySelectorAll('.srv')], k = Math.max(...srvs.map((d) => Math.round((parseFloat(d.style.height) + 2) / ub)));
       srvs.forEach((d) => { d.style.height = (k * ub - 2) + 'px'; });
     }
+    units.querySelectorAll('.srv').forEach((d) => { const f = d.querySelector('.fans'), cs = getComputedStyle(f);
+      d.style.setProperty('--fw', ((d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2 * parseFloat(cs.rowGap)) / 3) + 'px'); });
     units.querySelectorAll('.tray').forEach(sizeTray);
     posts(); cables();
   }
@@ -1255,7 +1243,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     }, 120);
   };
 
-  /* ---------- telemetry chirps: a random running server keys a short Morse word on its ID light ---------- */
+  /* ---------- telemetry: a random running server blinks a short Morse word on its ID light, silently ---------- */
   const MORSE = { O: '---', K: '-.-', U: '..-', P: '.--.', A: '.-', C: '-.-.', S: '...', Y: '-.--', N: '-.' };
   const WORDS = ['OK', 'UP', 'ACK', 'SYN', 'OK', 'AYS', 'OK'];
   function morseEls(word, u) {
@@ -1271,7 +1259,6 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const srv = lit[Math.floor(Math.random() * lit.length)]; if (!srv) return;
     const led = srv.querySelector('.idk');
     const els = morseEls(WORDS[Math.floor(Math.random() * WORDS.length)], 0.055 + Math.random() * 0.02);
-    snd.morse(els);
     if (reduced) return;
     els.forEach(([at, d]) => {
       setTimeout(() => led.classList.add('tx'), 30 + at * 1000);
