@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ghzgod</title>
-<meta name="description" content="CyberWatch, FlyWriteWin, The Value Investor, Stonks and Emberdeep, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification and Docker Filter.">
+<meta name="description" content="CyberWatch, FlyWriteWin, The Value Investor, Stonks, Theta Farm and Emberdeep, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification and Docker Filter.">
 <meta property="og:title" content="ghzgod">
-<meta property="og:description" content="CyberWatch, FlyWriteWin, The Value Investor, Stonks and Emberdeep, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification and Docker Filter.">
+<meta property="og:description" content="CyberWatch, FlyWriteWin, The Value Investor, Stonks, Theta Farm and Emberdeep, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification and Docker Filter.">
 <meta property="og:url" content="https://ghzgod.github.io/">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/avatar.png">
@@ -597,6 +597,11 @@ html.boot.lift .mxw canvas { opacity: 1; }
       hi: ['Short-term and long-term tax side by side', 'Projected value and after-tax proceeds per holding', 'One HTML file, no build step'],
       stack: { Frontend: ['HTML', 'JavaScript', 'CSS'], Hosting: ['GitHub Pages'] },
       arch: ['Your holdings', 'Tax brackets', 'Projection'] },
+    { id: 'tf', n: 'Theta Farm', host: 'ghzgod.github.io/theta-farm', u: 'https://ghzgod.github.io/theta-farm/', img: 'assets/shot_thetafarm.webp', th: 'assets/thumb_thetafarm.webp', repo: 'https://github.com/ghzgod/theta-farm', go: 'Open Theta Farm',
+      d: 'Practice selling covered calls and cash-secured puts on real option chains.',
+      hi: ['Delayed option chains for 35 stocks and ETFs, refreshed every 30 minutes while the market is open', 'Shows what you collect, the chance of assignment, the break-even and the payoff at expiration', 'Saves scenarios and shares any setup as a link'],
+      stack: { Frontend: ['JavaScript', 'HTML', 'CSS'], Data: ['Python', 'yfinance', 'GitHub Actions'], Hosting: ['GitHub Pages'] },
+      arch: ['Yahoo Finance option chains', 'Fetch every 30 minutes on GitHub Actions', 'One JSON file per ticker', 'Payoff simulator'] },
   ];
   const GAMES = [
     { id: 'ed', n: 'Emberdeep', host: 'ghzgod.github.io/emberdeep', u: 'https://ghzgod.github.io/emberdeep/', img: 'assets/shot_emberdeep.webp', th: 'assets/thumb_emberdeep.webp', repo: 'https://github.com/ghzgod/emberdeep', go: 'Play Emberdeep',
@@ -1223,6 +1228,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
         return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, lw: Math.max(7, ow * .32), lb: q.bottom - B.top + 2.5, ox, ow, oy, oh };
       };
       const pp = ports.children[1].getBoundingClientRect().left - ports.children[0].getBoundingClientRect().left;
+      if (pp <= 0 || P.height < 8 || N.height < 8) return;   // mid power-on the jacks are still collapsed; draw once they land
       const pb = bootAt(P, pp - .5), nb = bootAt(N, Infinity);
       const px = pb.cx, py = pb.cy;
       const hy = br.top - B.top + 6 + (n - 1 - k) * gap;           // run inside the horizontal manager
@@ -1243,7 +1249,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const d = `M${px},${py + cw * .7} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
       const span = (e) => `${d} C${lx},${y0 + sh + e} ${nx + cw * 1.3},${yE + sh + e} ${nx},${yE}`, e0 = (sway[k] || { y: 0 }).y;
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
-      const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40]][k % 6]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
+      const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40], ['#c9a04a', 30]][k % 7]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
       for (const q of [pb, nb]) {
         mk('rect', 'pbody', { x: q.ox + .5, y: q.oy, width: q.ow - 1, height: q.oh * .74, rx: 1 });
