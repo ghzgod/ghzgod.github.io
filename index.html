@@ -55,7 +55,7 @@ html { scrollbar-color: var(--line) var(--page); }
   --acc: #155ea8; --acc-fill: #2d6cb5; --ok: #17834e; --idb: #1d6fe0; --amber: #b26f00; --bad: #c9362e;
   --page: #e6e9ed; --ink: #121820; --ink2: #4e5a68; --fg2: #2c3540; --line: #c6cdd5;
   --frame: #c9cfd6; --post: #dce1e6; --hole: #7f8893; --face: #f5f7f9; --face2: #ffffff; --ear: #e4e8ec; --edge: #c3cad2;
-  --mesh: #dfe3e8; --meshhole: #a3abb5; --glass: #0e1319; --bay: #e9edf1; --bayline: #c2c9d1; --brush: #7d858f; --bristle: rgba(226, 232, 240, .34); --plmesh: #c3cad2;
+  --mesh: #dfe3e8; --meshhole: #a3abb5; --glass: #0e1319; --bay: #e9edf1; --bayline: #c2c9d1; --brush: #959ca5; --bristle: rgba(226, 232, 240, .34); --plmesh: #c3cad2;
   --chip: #eef1f4; --tray: #edf0f3; --rail: #bcc4cd; --cable: #6b93c4; --cablehot: #1f6fd1;
   --blade: #6a7480; --guard: rgba(8,11,15,.8); --bolt1: #ffffff; --bolt2: #a9b2bc; --bolt3: #6d7681; --shield1: #d3d9df; --shield2: #8c96a1;
 }
@@ -119,6 +119,9 @@ dialog.ask::backdrop { background: rgba(4,7,11,.6); }
 .cab-top .vent { flex: 1; height: .625rem; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--hole) 0 .875rem, transparent .875rem 1.25rem); opacity: .7; }
 [data-theme=light] .cab-top .vent { opacity: .26; }
 [data-theme=light] .cables { filter: drop-shadow(0 1px 1.5px rgba(20,30,45,.22)); }
+[data-theme=light] .cables .o { stroke: rgba(20,30,45,.62); }
+[data-theme=light] .brush .bristle { box-shadow: inset 0 2px 3px rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.15), 0 1px 0 rgba(255,255,255,.6); }
+[data-theme=light] .tray-in { box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 #fff, inset 0 3px 8px rgba(0,0,0,.12), inset 0 -2px 0 rgba(0,0,0,.16); }
 .cab-top b { font-weight: 800; font-stretch: 122%; font-size: .9375rem; letter-spacing: .02em; color: var(--ink2); }
 .cab-top img { width: 1.25rem; height: 1.25rem; border-radius: .25rem; }
 .cab-foot { height: 1.5rem; border-top: 1px solid var(--edge); background: repeating-linear-gradient(90deg, var(--hole) 0 .5rem, transparent .5rem .875rem) center / 60% .375rem no-repeat; opacity: .9; }
@@ -127,28 +130,42 @@ dialog.ask::backdrop { background: rgba(4,7,11,.6); }
 svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
 .cables path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .cables .o { stroke: rgba(0,0,0,.55); stroke-width: 7; }
-.cables .c { stroke: color-mix(in oklab, var(--cable), var(--tc, #fff) var(--tp, 0%)); stroke-width: 5; transition: stroke .2s; }
+.cables g { --cc: color-mix(in oklab, var(--cable), var(--tc, #fff) var(--tp, 0%)); transition: opacity .2s; }
+.cables g.hot { --cc: var(--cablehot); }
+.cables .c { stroke: var(--cc); stroke-width: 5; }
 .cables .s { stroke: rgba(255,255,255,.32); stroke-width: 1.25; transform: translate(-.75px, -1.25px); }
-.cables .boot { fill: color-mix(in oklab, var(--cable), var(--tc, #fff) var(--tp, 0%)); stroke: rgba(0,0,0,.5); stroke-width: 1; transition: fill .2s; }
-.cables .rib { fill: none; stroke: rgba(0,0,0,.3); stroke-width: 1; }
-.cables .plug { fill: rgba(222,232,242,.78); stroke: rgba(0,0,0,.45); stroke-width: 1; }
-.cables .clip { fill: rgba(255,255,255,.55); }
-.cables g { transition: opacity .2s; }
+/* the plug seen head-on: a boot a little inside the jack housing, a stepped shoulder, the latch hood standing proud on top,
+   and the cable leaving a round entry toward the viewer before it bends away */
+.cables .boot { fill: var(--cc); stroke: rgba(0,0,0,.55); stroke-width: 1; filter: drop-shadow(0 2.5px 1.25px rgba(0,0,0,.62)); }
+.cables .sh { fill: color-mix(in oklab, var(--cc), #000 24%); }
+.cables .shl { stroke: rgba(255,255,255,.34); stroke-width: 1; }
+.cables .shd { stroke: rgba(0,0,0,.4); stroke-width: 1; }
+.cables .hood { fill: color-mix(in oklab, var(--cc), #fff 48%); stroke: rgba(0,0,0,.45); stroke-width: .75; filter: drop-shadow(0 1px .75px rgba(0,0,0,.55)); }
+.cables .ent { fill: rgba(0,0,0,.66); }
+.cables .tring { fill: color-mix(in oklab, var(--cc), #000 45%); }
+.cables path.stub { stroke: color-mix(in oklab, var(--cc), #fff 8%); stroke-width: 7; filter: drop-shadow(.5px 1.5px .75px rgba(0,0,0,.55)); }
+.cables path.tiph { stroke: rgba(255,255,255,.36); stroke-width: 1; }
+.cables .u { stroke: rgba(0,0,0,.34); stroke-width: 1.25; transform: translate(.75px, 1.5px); }
+.cables .clip { fill: #1c2026; stroke: rgba(0,0,0,.6); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
+.cables .cliph { stroke: rgba(255,255,255,.14); stroke-width: .75; stroke-dasharray: 1 1.5; }
+.cables .elb { fill: var(--cc); filter: drop-shadow(0 .75px .5px rgba(0,0,0,.45)); }
+.cables path.elbh { stroke: rgba(255,255,255,.3); stroke-width: .9; }
+.cables .tcap { fill: color-mix(in oklab, var(--cc), #fff 10%); stroke: rgba(0,0,0,.35); stroke-width: .5; }
+.cables path.tcor { fill: none; stroke: rgba(255,255,255,.42); stroke-width: 1; stroke-linecap: round; }
+.cables .bsh { fill: rgba(0,0,0,.32); filter: blur(2px); }
 .cables:has(g.hot) g:not(.hot) { opacity: .4; }
-.cables g.hot .c { stroke: var(--cablehot); }
-.cables g.hot .boot { fill: var(--cablehot); }
 .cables g.hot { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--cablehot) 70%, transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
 /* bristles drawn over the cables where they pass through the brush slot */
 .cables .brx { fill: var(--bristle); }
 .cables .brd { fill: var(--brush); fill-opacity: .7; }
 .cables .brs { fill: url(#brp); mask: url(#brm); pointer-events: none; }
 .post { background: var(--post); }
-.post .u { height: 2.75rem; position: relative; font: 600 .625rem "Archivo"; color: var(--ink2); font-variant-numeric: tabular-nums; display: flex; align-items: center; }
+.post .u { height: 2.75rem; position: relative; font: 600 .625rem "Archivo"; font-stretch: 75%; color: var(--ink2); font-variant-numeric: tabular-nums; display: flex; align-items: center; }
 .post .u::before, .post .u::after { content: ""; position: absolute; width: .4375rem; height: .4375rem; background: var(--hole); border-radius: 1px; }
 .post .u::before { top: .3125rem; } .post .u::after { bottom: .3125rem; }
-.post.l .u { padding-left: .25rem; } .post.l .u::before, .post.l .u::after { right: .375rem; }
+.post.l .u { padding-left: .1875rem; } .post.l .u::before, .post.l .u::after { right: .375rem; }
 .post .u.cov, .stacked .post .u { color: transparent; }
-.post.r .u { justify-content: flex-end; padding-right: .25rem; } .post.r .u::before, .post.r .u::after { left: .375rem; }
+.post.r .u { justify-content: flex-end; padding-right: .1875rem; } .post.r .u::before, .post.r .u::after { left: .375rem; }
 .units { display: flex; flex-direction: column; position: relative; z-index: 1; container-type: inline-size; align-self: start; }
 
 /* every unit: ears overhang the posts like real rack ears; light from above, a shadow cast onto the rails below */
@@ -161,8 +178,9 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .ear i { position: absolute; left: calc(50% - .375rem); top: calc(.53125rem - .375rem); width: .75rem; height: .75rem; border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, var(--bolt1), var(--bolt2) 52%, var(--bolt3) 100%); box-shadow: 0 1px 1.5px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.28); }
 .ear i + i { top: auto; bottom: calc(.53125rem - 2px - .375rem); }
-.ear i::before, .ear i::after { content: ""; position: absolute; left: 50%; top: 50%; width: .375rem; height: 1.5px; margin: -.75px 0 0 -.1875rem; border-radius: 1px; background: rgba(0,0,0,.55); box-shadow: 0 .5px 0 rgba(255,255,255,.35); transform: rotate(45deg); }
-.ear i::after { transform: rotate(-45deg); }
+.ear i::before, .ear i::after, .rail i::before, .rail i::after { content: ""; position: absolute; left: 50%; top: 50%; width: .375rem; height: 1.5px; margin: -.75px 0 0 -.1875rem; border-radius: 1px; background: rgba(0,0,0,.55); box-shadow: 0 .5px 0 rgba(255,255,255,.35); transform: rotate(45deg); }
+.ear i::after, .rail i::after { transform: rotate(-45deg); }
+.rail i::before, .rail i::after { width: .25rem; height: 1px; margin: -.5px 0 0 -.125rem; }
 .mesh { align-self: stretch; margin: .5rem 0; border-radius: 2px;
   background: radial-gradient(circle, var(--meshhole) 1.5px, transparent 1.9px) 0 0 / 7px 6px, radial-gradient(circle, var(--meshhole) 1.5px, transparent 1.9px) 3.5px 3px / 7px 6px, var(--mesh); }
 
@@ -203,7 +221,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .ports { display: grid; grid-template-columns: repeat(16, 1.5rem); gap: .1875rem; justify-content: end; padding: 0 .625rem; }
 .prt { --w: 1.5rem; --h: 1.3125rem; }
 /* port numbers printed under each jack, ports grouped in blocks of eight */
-.prt b, .cj b { position: absolute; top: calc(100% + 1px); left: 0; right: 0; text-align: center; font-size: .5rem; line-height: 1; font-weight: 700; color: var(--ink2); }
+.prt b, .cj b, .sfps b { position: absolute; top: calc(100% + 1px); left: 0; right: 0; text-align: center; font-size: .5625rem; line-height: 1; font-weight: 700; color: var(--ink2); }
 .cj b { left: 50%; right: auto; transform: translateX(-50%); letter-spacing: .04em; white-space: nowrap; }
 .prt:nth-child(8) { margin-right: .5rem; }
 .ports { margin-top: -.5rem; }
@@ -211,6 +229,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .sfps { display: flex; gap: .375rem; padding-right: .875rem; }
 .sfps span { width: 1.875rem; height: 1.125rem; border-radius: 2px; position: relative; background: linear-gradient(180deg, var(--shield1), var(--shield2)); box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
 .sfps span::before { content: ""; position: absolute; inset: .1875rem .1875rem .25rem; border-radius: 1px; background: #020306; }
+.sfps b { top: calc(100% - 2px); }
 .sfps span i { position: absolute; top: -.375rem; left: calc(50% - .1875rem); width: .375rem; height: .1875rem; border-radius: 1px; background: #1b2026; }
 .sfps span:first-child::before { background: linear-gradient(180deg, #a4adb7, #6c757f); }
 .sfps span:first-child i { background: #46e08f; box-shadow: 0 0 .3125rem #46e08f; animation: rx 1.1s steps(1, end) infinite; }
@@ -253,11 +272,12 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* brush panel */
 .brush { grid-template-columns: 1.25rem 1fr 1.25rem; }
 /* cable pass-through: a recessed slot, bristles reaching in from both lips and thinning out at the seam */
-.brush .bristle { margin: .5rem 1rem; border-radius: 3px; background: var(--brush); position: relative; overflow: hidden;
+.brush .bristle { margin: .5rem 1rem; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.5) 7%, rgba(0,0,0,.5) 93%, transparent) center / 100% 3px no-repeat, var(--brush); position: relative; overflow: hidden;
   box-shadow: inset 0 2px 3px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.12), 0 -1px 0 rgba(0,0,0,.3); }
-.brush .bristle::before, .brush .bristle::after { content: ""; position: absolute; left: 0; right: 0; height: 52%; background: repeating-linear-gradient(90deg, var(--bristle) 0 1px, transparent 1px 2.5px); }
+.brush .bristle::before, .brush .bristle::after { content: ""; position: absolute; left: 0; right: 0; height: 52%;
+  background: repeating-linear-gradient(90deg, var(--bristle) 0 1.25px, transparent 1.25px 3.5px) 0 0 / 100% 100% repeat-x, repeating-linear-gradient(90deg, transparent 0 1.5px, rgba(0,0,0,.34) 1.5px 2.75px, transparent 2.75px 5.25px) 0 0 / 100% 74% repeat-x, repeating-linear-gradient(90deg, transparent 0 3px, var(--bristle) 3px 4px, transparent 4px 7.5px) 0 0 / 100% 56% repeat-x; }
 .brush .bristle::before { top: 0; -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); }
-.brush .bristle::after { bottom: 0; background-position: 1.25px 0; -webkit-mask: linear-gradient(transparent, #000 65%); mask: linear-gradient(transparent, #000 65%); }
+.brush .bristle::after { bottom: 0; background-position: 1.25px 100%, 0 100%, 2px 100%; -webkit-mask: linear-gradient(transparent, #000 65%); mask: linear-gradient(transparent, #000 65%); }
 
 /* server */
 .srv { align-items: stretch; }
@@ -277,6 +297,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
     radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(2,8,18,.55)),
     repeating-linear-gradient(0deg, rgba(2,8,18,.3) 0 1px, transparent 1px 3px);
   box-shadow: inset 0 .375rem .75rem -.25rem rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.85), inset 0 0 0 2px rgba(255,255,255,.035); }
+.srv[data-pid="vi"] .feed::after { background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,0) 34%), radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(2,8,18,.55)), repeating-linear-gradient(0deg, rgba(2,8,18,.16) 0 1px, transparent 1px 3px); }
 .feed::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 35%; z-index: 1; pointer-events: none; opacity: 0;
   background: linear-gradient(180deg, rgba(140,188,242,0), rgba(140,188,242,.09) 75%, rgba(207,230,255,.26) 98%, rgba(207,230,255,0)); transform: translateY(-100%); }
 .srv.lit .feed::before { animation: sweep 8s linear infinite; animation-delay: var(--sweep, 0s); }
@@ -290,7 +311,8 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .lcd .ds { font-family: VT323, ui-monospace, monospace; font-size: 1.1875rem; line-height: 1.05; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); max-width: 70ch; }
 
 /* the server's own screen: name and blurb on the left, its glass keys top right like the hero panel's */
-.srv .lcd { align-content: start; }
+.srv .lcd { align-content: start; grid-template-rows: auto auto 1fr; }
+.srv .lcd .stk { align-self: end; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: VT323, ui-monospace, monospace; font-size: 1.0625rem; line-height: 1.05; color: #5f88b8; text-shadow: 0 0 .25rem rgba(82,142,220,.3); }
 .srv .lcd .nm { min-height: 2.5rem; padding-right: 5.75rem; display: flex; align-items: center; font-size: calc(1.5rem * var(--nms, 1)); }
 .lkeys { top: .625rem; right: .625rem; }
 /* fan bank: two over two on the right, together as tall as the screen beside them */
@@ -313,7 +335,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .btns { display: grid; justify-items: center; row-gap: .1875rem; margin-bottom: .5rem; pointer-events: none; }
 .btns small { font-size: .5rem; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
 .pwr { width: 1.625rem; height: 1.625rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); position: relative; background: var(--face2); }
-.pwr::after { content: ""; position: absolute; inset: .3125rem; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--line); transition: box-shadow .4s; }
+.pwr::after { content: ""; position: absolute; inset: .3125rem; border-radius: 50%; box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--ink2) 55%, transparent); transition: box-shadow .4s; }
 .unit.lit .pwr::after { box-shadow: 0 0 0 1.5px var(--ok), 0 0 8px color-mix(in oklab, var(--ok) 60%, transparent); }
 .idk { width: 1.125rem; height: 1.125rem; border-radius: 3px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink2) 62%, var(--edge)); display: grid; place-items: center; }
 .idk::after { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: color-mix(in oklab, var(--ink2) 50%, var(--line)); }
@@ -326,9 +348,15 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* tray: the server slides out on its rails */
 .tray { margin: 0 -1.25rem; height: 0; overflow: hidden; overflow: clip; transition: height .55s cubic-bezier(.16,1,.3,1), margin .55s cubic-bezier(.16,1,.3,1); }
 .tray.open { height: var(--h, auto); margin-bottom: 2px; }
-.tray-in { display: grid; grid-template-columns: .625rem minmax(0, 1fr) .625rem; background: var(--tray); border-radius: 3px; box-shadow: inset 0 0 0 1px var(--edge), inset 0 3px 8px rgba(0,0,0,.35), inset 0 -1px 0 rgba(255,255,255,.05); }
-.rail { --scr: radial-gradient(circle, #9aa2ac 0 .125rem, rgba(0,0,0,.5) .14rem .19rem, transparent .2rem); background: var(--rail); background-image: var(--scr), repeating-linear-gradient(180deg, transparent 0 1.125rem, var(--hole) 1.125rem 1.5rem); background-size: .625rem .625rem, 3px 100%; background-repeat: no-repeat, repeat-y; background-position: center .25rem, center; }
-.tray-body { --tp: 1.5rem; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: 'shot side' 'base side'; grid-template-rows: auto 1fr; gap: 1.5rem 1.75rem; padding: var(--tp) var(--tp) 1.5rem; transform: translateY(-.75rem); opacity: 0; transition: transform .55s cubic-bezier(.16,1,.3,1), opacity .3s; }
+.tray-in { display: grid; grid-template-columns: .625rem minmax(0, 1fr) .625rem; background: var(--tray); border-top: .3125rem solid var(--rail); border-radius: 3px; box-shadow: inset 0 0 0 1px var(--edge), inset 0 3px 8px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.28), inset 0 -3px 0 rgba(255,255,255,.05); }
+.rail { position: relative; background: var(--rail); background-image: repeating-linear-gradient(180deg, transparent 0 1.125rem, var(--hole) 1.125rem 1.5rem); background-size: 3px 100%; background-repeat: repeat-y; background-position: center; }
+.rail i { position: absolute; left: calc(50% - .25rem); top: .3125rem; width: .5rem; height: .5rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--bolt1), var(--bolt2) 52%, var(--bolt3) 100%); box-shadow: 0 1px 1px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.28); }
+.rail i + i { top: auto; bottom: .3125rem; }
+.tray-body { --tp: 1.5rem; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: 'head head' 'shot side' 'base side'; grid-template-rows: auto auto 1fr; gap: 1.5rem 1.75rem; padding: var(--tp) var(--tp) 1.5rem; transform: translateY(-.75rem); opacity: 0; transition: transform .55s cubic-bezier(.16,1,.3,1), opacity .3s; }
+.thead { grid-area: head; display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.thead .lcd.strip { flex: 1 1 auto; min-width: 0; margin: 0; }
+.thead .strip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tclose { flex: none; }
 .tray.open .tray-body { transform: none; opacity: 1; }
 /* details: the capture leads, highlights and stack sit beside it, the pipeline runs underneath */
 .tshot { grid-area: shot; border-radius: .375rem; overflow: hidden; background: var(--glass); align-self: start; box-shadow: 0 0 0 1px var(--edge); }
@@ -341,8 +369,8 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .hl li::before { content: ""; position: absolute; left: 0; top: .55em; width: .375rem; height: .375rem; border-radius: 1px; background: var(--acc); }
 .arch { display: grid; gap: .75rem; }
 .arch li { position: relative; padding: .5rem .75rem; border: 1px solid var(--bayline); border-radius: .3125rem; background: var(--bay); font-size: .8125rem; line-height: 1.35; font-weight: 500; color: var(--fg); display: flex; align-items: center; }
-.arch li + li::before { content: ""; position: absolute; top: calc(-.75rem - 1px); left: calc(50% - 1px); width: 2px; height: calc(.75rem - 4px); background: var(--acc); }
-.arch li + li::after { content: ""; position: absolute; top: -5px; left: calc(50% - 4px); border: 4px solid transparent; border-top-color: var(--acc); border-bottom: 0; }
+.arch li + li::before { content: ""; position: absolute; top: calc(-.75rem - 1px); left: calc(50% - 1px); width: 2px; height: calc(.75rem - 7px); background: var(--acc); }
+.arch li + li::after { content: ""; position: absolute; top: -8px; left: calc(50% - 6px); border: 6px solid transparent; border-top: 7px solid var(--acc); border-bottom: 0; }
 .stack { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .5rem .75rem; align-items: baseline; }
 .stack dt { font-size: .8125rem; color: var(--ink2); }
 .stack .chips span { font-size: .75rem; padding: .1875rem .4375rem; }
@@ -354,6 +382,13 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .nas { grid-template-columns: 1.25rem 1rem minmax(0, 1fr) 2.75rem 1rem 1.25rem; }
 /* the chassis NIC sits beside its fans (snapRack centres it on them) */
 .nas > .nic { align-self: start; }
+/* Unraid boots from a USB stick: it sits plugged in at the foot of the port column, seen end-on */
+.nas > .nic, .nas > .usb { grid-row: 1; grid-column: 4; }
+.nas > .usb { align-self: end; display: grid; justify-items: center; gap: .3125rem; margin-bottom: 1.25rem; }
+.uport { width: 1.75rem; height: .9375rem; border-radius: 2px; position: relative; background: linear-gradient(180deg, var(--shield1), var(--shield2)); box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.uport::before { content: ""; position: absolute; inset: 2px; border-radius: 2px; background: radial-gradient(ellipse 2.5px 2px at 6px 50%, #0b0d10 0 90%, transparent 100%), linear-gradient(180deg, #474f59, #262b32); box-shadow: 1px 2px 2px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.16); }
+.uport::after { content: ""; position: absolute; right: .25rem; top: calc(50% - .09375rem); width: .1875rem; height: .1875rem; border-radius: 50%; background: #5aa2ff; box-shadow: 0 0 .25rem #5aa2ff; }
+.usb small { font-size: .5625rem; font-weight: 700; color: var(--ink2); }
 .nas-body { display: grid; grid-template-rows: auto 1fr; gap: .625rem; padding: .75rem .875rem .875rem; }
 .bezel { display: flex; align-items: center; gap: .875rem; padding: 0 .25rem; }
 /* the chassis breathes through the same fans as the servers, at the same size */
@@ -389,6 +424,7 @@ a.sled:hover .la { animation-duration: .35s; }
 .tag .ds { font-size: .8125rem; line-height: 1.4; color: var(--fg2); }
 .tag .meta { margin-top: auto; padding-top: .5rem; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: .3125rem; }
 .sled.blank { background: var(--bay); box-shadow: inset 0 0 0 1px var(--edge), inset 0 2px 6px rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.04); }
+[data-theme=light] .sled.blank { box-shadow: inset 0 0 0 1px var(--bayline), inset 0 3px 8px rgba(20,30,45,.26), inset 0 -1px 0 rgba(255,255,255,.6); }
 .sled.blank .latch, .sled.blank .vent { opacity: .7; }
 .sled.blank .vent { flex: 1; }
 .sled.blank .tag { flex: none; font-size: .8125rem; font-weight: 600; color: var(--ink2); }
@@ -402,6 +438,7 @@ a.sled:hover .la { animation-duration: .35s; }
   .srv > .lcd { margin: .75rem 0; align-self: stretch; }
 }
 @container (max-width: 760px) {
+  .srv .lcd { grid-template-rows: none; } .srv .lcd .stk { display: none; }
   .srv { grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem 1.25rem; grid-template-rows: auto 1fr auto; }
   .srv > .handle { display: none; }
   .srv > :first-child { grid-column: 1; grid-row: 1 / span 3; }
@@ -418,11 +455,15 @@ a.sled:hover .la { animation-duration: .35s; }
   .lkeys .okey { width: 2.75rem; height: 2.75rem; }
 }
 @container (max-width: 640px) {
-  .tray-body { --tp: 1rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'shot' 'side' 'base'; grid-template-rows: none; padding: 1rem; gap: 1.25rem; }
+  .tray-body { --tp: 1rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'shot' 'side' 'base'; grid-template-rows: none; padding: 1rem; gap: 1.25rem; }
 
   .switch { grid-template-columns: 1.25rem auto auto auto minmax(0, 1fr) 1.25rem; }
-  .ports { grid-template-columns: repeat(8, 1.5rem); }
-  .prt:nth-child(n+9), .sfps { display: none; }
+  /* two rows of eight: 1-8 along the bottom where the patch cables drop clear, 9-16 above with their numbers on top */
+  .ports { grid-template-columns: repeat(8, 1.5rem); row-gap: .25rem; margin-top: .625rem; margin-bottom: .5rem; }
+  .prt:nth-child(-n+8) { grid-row: 2; } .prt:nth-child(n+9) { grid-row: 1; }
+  .prt:nth-child(n+9) b { top: auto; bottom: calc(100% + 1px); }
+  .prt:nth-child(8) { margin-right: 0; }
+  .sfps { display: none; }
 }
 @container (max-width: 760px) {
   .bezel { flex-wrap: wrap; row-gap: .875rem; column-gap: .375rem; }
@@ -432,11 +473,13 @@ a.sled:hover .la { animation-duration: .35s; }
   .pwr-led { display: none; }
   .nas-body { gap: .875rem; }
   .nas { grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem 1.25rem; }
+  .nas > .nic, .nas > .usb { grid-column: 3; }
   .nas > .handle { display: none; }
   .cage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container (max-width: 420px) {
   .cage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cage > .sled.blank:nth-child(odd):last-child { grid-column: 1 / -1; }
   .lcd.strip { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; row-gap: .25rem; padding: .3125rem .625rem .25rem; }
   .strip b { font-size: .875rem; letter-spacing: 0; }
   .pl { padding: 0 .75rem; }
@@ -454,6 +497,7 @@ a.sled:hover .la { animation-duration: .35s; }
   .ports { grid-template-columns: repeat(6, 1.5rem); padding: 0 .25rem; }
   .jack.prt { --w: 1.5rem; --h: 1.3125rem; }
   .prt:nth-child(n+7) { display: none; }
+  .prt:nth-child(n) { grid-row: auto; } .ports { margin: -.5rem 0 0; row-gap: 0; }
   .mxw { min-height: 9.5rem; }
 }
 /* too narrow for a readout: the switch is ears and ports */
@@ -791,7 +835,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const sc = el('span', 'screen'), feed = el('span', 'feed'); const ti = img(p.th, p.n + ' screenshot'); ti.width = 640; ti.height = 400;
     feed.style.setProperty('--sweep', -(SITES.indexOf(p) * 1.7) + 's'); feed.append(ti); sc.append(feed);
     const lcd = el('span', 'lcd'); const st = statusEl(p.id); st.classList.add('sr');
-    lcd.append(el('span', 'nm', p.n), el('span', 'ds', p.d), st);
+    const built = Object.values(p.stack).map((v) => v[0]);
+    lcd.append(el('span', 'nm', p.n), el('span', 'ds', p.d), el('span', 'stk', 'Built with ' + built.join(', ')), st);
     const fans = deco('fans'); fans.append(fan(), fan(), fan(), fan(), el('span', 'mesh'));
     const hit = el('button', 'okey hit'); hit.type = 'button'; hit.title = 'Show details'; hit.setAttribute('aria-label', 'Show ' + p.n + ' details'); hit.setAttribute('aria-expanded', 'false'); hit.setAttribute('aria-controls', 'tray-' + p.id);
     hit.append(dotSvg(DOT.info));
@@ -802,6 +847,11 @@ html.boot.lift .mxw canvas { opacity: 1; }
 
     const tray = el('div', 'tray'); tray.id = 'tray-' + p.id; tray.dataset.pid = p.id; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', p.n + ' details');
     const tin = el('div', 'tray-in'); const body = el('div', 'tray-body');
+    // drawer header: the server's name and address on the same LCD face as the plate, and a key that slides it shut
+    const head = el('div', 'thead'), hs = el('div', 'lcd strip'); const href = new URL(p.u);
+    hs.append(el('b', null, p.n), el('span', null, (href.host + href.pathname).replace(/\/$/, '')));
+    const shut = el('button', 'okey tclose'); shut.type = 'button'; shut.title = 'Hide details'; shut.setAttribute('aria-label', 'Hide ' + p.n + ' details'); shut.append(dotSvg(DOT.close));
+    shut.addEventListener('click', () => closeOpen(true)); head.append(hs, shut);
     const shot = el('figure', 'tshot'); const si = el('img'); si.alt = p.n + ' screenshot'; si.decoding = 'async'; si.dataset.src = p.img; shot.append(si);
     const c1 = el('div', 'tcol');
     const s2 = el('section'); const hl = el('ul', 'hl'); p.hi.forEach((x) => hl.append(el('li', null, x))); s2.append(el('h3', null, 'Highlights'), hl);
@@ -813,8 +863,9 @@ html.boot.lift .mxw canvas { opacity: 1; }
     if (p.repo) { src.append('Source: '); const a = el('a', null, 'public on GitHub'); a.href = p.repo; src.append(a); } else src.textContent = 'Source: private repository';
     const base = el('div', 'tbase'); base.append(s4, src);
     c1.append(s2, s3);
-    body.append(shot, c1, base);
-    tin.append(deco('rail'), body, deco('rail')); tray.append(tin);
+    body.append(head, shot, c1, base);
+    const rail = () => { const r = deco('rail'); r.append(el('i'), el('i')); return r; };
+    tin.append(rail(), body, rail()); tray.append(tin);
     return [u, tray];
   }
 
@@ -825,7 +876,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const con = el('span', 'con'), cj = el('span', 'jack cj'); cj.append(el('b', null, 'CONSOLE')); con.append(cj);
   const ports = el('span', 'ports');
   for (let i = 0; i < 16; i++) { const q = el('span', 'jack prt'); q.append(el('i'), el('i'), el('b', null, String(i + 1))); ports.append(q); }
-  const sfps = el('span', 'sfps'); for (let i = 0; i < 2; i++) { const c = el('span'); c.append(el('i')); sfps.append(c); }
+  const sfps = el('span', 'sfps'); for (let i = 0; i < 2; i++) { const c = el('span'); c.append(el('i'), el('b', null, String(17 + i))); sfps.append(c); }
   // live throughput on the switch display: a gentle random walk while the page is in view
   let upM = 14, dnM = 3;
   setInterval(() => {
@@ -860,7 +911,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
   });
   const blank = el('div', 'sled blank'); blank.append(el('span', 'latch'), el('span', 'vent'), el('span', 'tag', 'Open bay'));
   cage.append(blank);
-  nb.append(bez, cage); nas.classList.add('lit'); nas.append(ear(), deco('handle'), nb, nicPanel(), deco('handle'), ear());
+  nb.append(bez, cage); nas.classList.add('lit'); const usb = deco('usb'); usb.append(el('span', 'uport'), el('small', null, 'BOOT'));
+  nas.append(ear(), deco('handle'), nb, nicPanel(), usb, deco('handle'), ear());
   setTimeout(() => spin(nas, true), 900);
   const vented = el('div', 'unit vented'); vented.dataset.n = 1; vented.setAttribute('aria-hidden', 'true'); vented.append(ear(), el('span', 'mesh'), ear());
   units.append(brush(), nas, vented);
@@ -1041,9 +1093,9 @@ html.boot.lift .mxw canvas { opacity: 1; }
       // status, with the board dimmed behind it so it always reads
       const L = lines(), y2 = lay.ty + 11;
       for (let y = Math.max(0, lay.ty - 3); y < Math.min(rows, lay.ty + lay.th + 2); y++) for (let x = 0; x < Math.min(cols, lay.tx + lay.tw + 4); x++) buf[y * cols + x] = Math.min(0.05, buf[y * cols + x] * 0.15);
-      text(L.l1, lay.tx, lay.ty, L.ok ? 0.86 : 0.6);
-      text(L.k, lay.tx, y2, 0.74);
-      text(L.time, lay.tx + textW(L.k) + 1, y2, 0.78);
+      text(L.l1, lay.tx, lay.ty, L.ok ? 1 : 0.78);
+      text(L.k, lay.tx, y2, 0.9);
+      text(L.time, lay.tx + textW(L.k) + 1, y2, 0.92);
       // mock sensor in the bottom-right corner: drifts a degree or two around 42, on the status line's baseline
       const deg = Math.round(42 + 1.6 * Math.sin(t / 47) + 0.9 * Math.sin(t / 17 + 1)) + '°C', ry = rows - 11;
       const ends = [[lay.ty, lay.tx + textW(L.l1)], [y2, lay.tx + textW(L.k) + 1 + textW(L.time)]];
@@ -1051,8 +1103,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
       if (lab !== undefined) {
         const rx = cols - lay.tx - textW(lab + deg);
         for (let y = Math.max(0, ry - 3); y < Math.min(rows, ry + 10); y++) for (let x = Math.max(0, rx - 8); x < cols; x++) buf[y * cols + x] = Math.min(0.05, buf[y * cols + x] * 0.15);
-        text(lab, rx, ry, 0.74);
-        text(deg, rx + (lab ? textW(lab) + 1 : 0), ry, 0.78);
+        text(lab, rx, ry, 0.9);
+        text(deg, rx + (lab ? textW(lab) + 1 : 0), ry, 0.92);
       }
       g.clearRect(0, 0, mx.width, mx.height);
       const step = pitch * dpr, top = RAMP.length - 1;
@@ -1078,11 +1130,17 @@ html.boot.lift .mxw canvas { opacity: 1; }
   /* ---------- U snapping: every unit and open tray is a whole number of rack units ---------- */
   const uPx = () => parseFloat(getComputedStyle(root).fontSize) * 2.75;
   function sizeTray(t) { const ub = uPx(); const k = Math.max(1, Math.ceil((t.firstElementChild.scrollHeight + 2) / ub - 0.01)); t.style.setProperty('--h', (k * ub - 2) + 'px'); }
+  // rows beside an open drawer keep their holes but carry no numeral, so the count matches the closed rack
   function posts() {
-    const ub = uPx(); const total = Math.max(1, Math.ceil(units.getBoundingClientRect().height / ub - 0.05));
+    const ub = uPx(), U = units.getBoundingClientRect(), total = Math.max(1, Math.ceil(U.height / ub - 0.05));
+    const t = units.querySelector('.tray.open'), T = t ? t.getBoundingClientRect() : null;
+    const closed = Math.max(1, Math.ceil((U.height - (T ? T.height : 0)) / ub - 0.05));
     for (const id of ['post-l', 'post-r']) {
-      const r = document.getElementById(id); if (r.children.length === total) continue;
-      r.textContent = ''; for (let i = total; i >= 1; i--) r.append(el('div', 'u', String(i)));
+      const r = document.getElementById(id);
+      if (r.children.length !== total) { r.textContent = ''; for (let i = 0; i < total; i++) r.append(el('div', 'u')); }
+      let n = closed;
+      [...r.children].forEach((e, i) => { const c = U.top + (i + .5) * ub, inTray = T && T.height > 1 && c > T.top && c < T.bottom;
+        const v = inTray || n < 1 ? '' : String(n--); if (e.textContent !== v) e.textContent = v; });
     }
   }
   // link count over the ports this width draws (16, 8 or 6)
@@ -1158,35 +1216,62 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const lane = Math.min(5, (M.width - 8) / n), gap = Math.min(4, (br.height - 12) / n), r = 7;
     srvs.forEach((u, k) => {
       const P = ports.children[k].getBoundingClientRect(), N = u.querySelector('.rjp').getBoundingClientRect();
-      const px = P.left + P.width / 2 - B.left, py = P.bottom - B.top - 4;
+      // seen head-on, the boot fills the jack below its LEDs and the cable leaves from the boot's centre
+      const bootAt = (q) => { const x = q.left - B.left + q.width * .12, y = q.top - B.top + q.height * .27 - .5, w = q.width * .76, h = q.bottom - B.top - 1 - y; return { x, y, w, h, cx: x + w / 2, cy: y + 3 + (h - 5) / 2 }; };
+      const pb = bootAt(P), nb = bootAt(N);
+      const px = pb.cx, py = pb.cy;
       const hy = br.top - B.top + 6 + (n - 1 - k) * gap;           // run inside the horizontal manager
       const lx = M.left - B.left + 4 + lane * (k + .5);             // lane in the vertical manager
-      const ny = N.top + N.height / 2 - B.top, nx = N.left + N.width / 2 - B.left;
+      const ny = nb.cy, nx = nb.cx;
       rail.forEach(([e, q]) => { if (Math.abs(q.top + q.height / 2 - (N.top + N.height / 2)) < 9) e.classList.add('cov'); });
       // bends: a soft drop off the port, concentric turns where the bundle goes down the manager (outer cables bend wider)
       const r1 = Math.max(2, Math.min(7, hy - py - 1)), rk = r + k * Math.min(gap, lane), rb = r + 2;
-      const d = `M${px},${py} V${hy - r1} Q${px},${hy} ${px + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${ny - rb} Q${lx},${ny} ${lx - rb},${ny} H${nx + N.width / 2 + 6}`;
+      const s0 = P.bottom - B.top + 10, off = hy - s0 > 18 ? [-3, 2, -2, 3, -3, 2][k % 6] : 0, qx = px + off;
+      const d = `M${px},${py} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${ny - rb} Q${lx},${ny} ${lx - rb},${ny} H${nx}`;
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
       const tone = [['#fff', 0], ['#3fb6b0', 20], ['#000', 14], ['#7d6ee0', 18], ['#fff', 16], ['#8796a8', 30]][k % 6]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
-      for (const c of ['o', 'c', 's']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
-      const pw = N.width - 6, ph = N.height * .62, bx = nx + pw / 2;
-      mk('rect', 'plug', { x: nx - pw / 2, y: ny - ph / 2 + 2, width: pw, height: ph, rx: 1.5 });
-      mk('rect', 'clip', { x: nx - pw * .17, y: ny + ph / 2 - 1, width: pw * .34, height: 2.5, rx: .75 });
-      mk('path', 'boot', { d: `M${bx - 1},${ny - 6.5} L${bx + 6},${ny - 5} L${bx + 14},${ny - 3.25} L${bx + 14},${ny + 3.25} L${bx + 6},${ny + 5} L${bx - 1},${ny + 6.5} Z` });
-      mk('path', 'rib', { d: `M${bx + 2.5},${ny - 5.5}V${ny + 5.5}M${bx + 5},${ny - 5}V${ny + 5}M${bx + 7.5},${ny - 4.4}V${ny + 4.4}M${bx + 10},${ny - 3.9}V${ny + 3.9}` });
-      const qw = P.width - 5, qh = P.height * .6, qy = P.top - B.top + P.height * .3, by = qy + qh;
-      mk('rect', 'plug', { x: px - qw / 2, y: qy, width: qw, height: qh, rx: 1.5 });
-      mk('path', 'boot', { d: `M${px - 6},${by - 1} L${px + 6},${by - 1} L${px + 4},${by + 10} L${px - 4},${by + 10} Z` });
-      mk('path', 'rib', { d: `M${px - 5},${by + 2.5}H${px + 5}M${px - 4.6},${by + 5}H${px + 4.6}M${px - 4.2},${by + 7.5}H${px + 4.2}` });
+      for (const [q, dx, dy] of [[pb, 0, 1], [nb, 1, 0]]) {
+        const sw = q.w * .7, sx = q.cx - sw / 2, sy = q.y + 3, sh = q.h - 5;
+        mk('rect', 'boot', { x: q.x, y: q.y, width: q.w, height: q.h, rx: 3 });
+        const bw = Math.min(sw, 2 * Math.min(3.9, q.w * .2) + 5), b1 = q.cx - bw / 2, b2 = q.cx + bw / 2, sb = sy + sh;
+        mk('path', 'sh', { d: `M${sx + 2},${sy}H${sx + sw - 2}Q${sx + sw},${sy} ${sx + sw},${sy + 2}L${b2},${sb - 2.5}Q${b2},${sb} ${b2 - 2.5},${sb}H${b1 + 2.5}Q${b1},${sb} ${b1},${sb - 2.5}L${sx},${sy + 2}Q${sx},${sy} ${sx + 2},${sy}Z` });
+        mk('path', 'shl', { d: `M${sx + 1.5},${sy + .5}H${sx + sw - 1.5}` });
+        mk('path', 'shd', { d: `M${b1 + 2},${sb - .5}H${b2 - 2}` });
+        mk('rect', 'hood', { x: q.cx - q.w * .28, y: q.y + 1, width: q.w * .56, height: 2.5, rx: 1 });
+        mk('circle', 'ent', { cx: q.cx, cy: q.cy, r: Math.min(3.9, q.w * .2) });
+      }
+      for (const c of ['o', 'c', 'u', 's']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
+      // strain-relief tip: where the cable leaves the boot toward the viewer, a touch wider than the cable
+      mk('circle', 'tring', { cx: px, cy: py, r: 4.4 });
+      mk('path', 'stub', { d: `M${px},${py}v6` });
+      mk('path', 'tiph', { d: `M${px - 2.1},${py}v6` });
+      mk('circle', 'tring', { cx: nx, cy: ny, r: 4.6 });
+      mk('path', 'elb', { d: `M${nx},${ny - 3.7}C${nx + 6},${ny - 3.7} ${nx + 9},${ny - 2.5} ${nx + 15},${ny - 2.5}V${ny + 2.5}C${nx + 9},${ny + 2.5} ${nx + 6},${ny + 3.7} ${nx},${ny + 3.7}Z` });
+      mk('path', 'elbh', { d: `M${nx + 1},${ny - 2.7}C${nx + 6},${ny - 2.7} ${nx + 9},${ny - 1.6} ${nx + 15},${ny - 1.6}` });
+      mk('circle', 'tcap', { cx: nx, cy: ny, r: 3.5 });
+      mk('path', 'tcor', { d: `M${nx - 2.4},${ny + .9}A2.6 2.6 0 0 1 ${nx + 1.2},${ny - 2.3}` });
       cab.append(g);
     });
+    // finger clips: a strap across the bundle at every manager finger it passes, so the run is held, not floating
+    const fs = parseFloat(getComputedStyle(document.documentElement).fontSize), ub = uPx();
+    const yTop = br.bottom - B.top, yEnd = Math.max(...srvs.map((u) => u.querySelector('.rjp').getBoundingClientRect().top)) - B.top - 6;
+    for (let y = M.top - B.top + 2.1875 * fs + ub; y < yEnd; y += 2 * ub) {
+      if (y < yTop) continue;
+      const h = 4, c = document.createElementNS(NS, 'rect'), l = document.createElementNS(NS, 'path');
+      for (const [k, v] of Object.entries({ x: M.left - B.left + 4 + lane * .5 - 4.5, y: y + 1, width: lane * (n - 1) + 9, height: h, rx: 1.5 })) c.setAttribute(k, v);
+      c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${M.left - B.left + 4 + lane * .5 - 3},${y + 1.5}H${M.left - B.left + 4 + lane * (n - .5) + 3}`);
+      cab.append(c, l);
+    }
     // the bundle runs through the brush slot: bristles from both lips lie over it, thinning to the seam
     const S = topBrush.querySelector('.bristle').getBoundingClientRect(), sx = S.left - B.left, sy = S.top - B.top;
     const defs = document.createElementNS(NS, 'defs');
-    defs.innerHTML = `<pattern id="brp" patternUnits="userSpaceOnUse" width="2.5" height="8"><rect class="brd" width="1.25" height="8"/><rect class="brx" x="1.25" width="1" height="8"/></pattern>`
-      + `<linearGradient id="brg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>`
+    defs.innerHTML = `<pattern id="brp" patternUnits="userSpaceOnUse" width="3.5" height="8"><rect class="brd" width="2" height="8"/><rect class="brx" x="2" width="1.25" height="8"/></pattern>`
+      + `<linearGradient id="brg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>`
       + `<mask id="brm" maskUnits="userSpaceOnUse"><rect x="${sx}" y="${sy}" width="${S.width}" height="${S.height}" fill="url(#brg)"/></mask>`;
+    const ps = [...ports.children].slice(0, n).map((e) => e.getBoundingClientRect()), bsh = document.createElementNS(NS, 'rect'); bsh.setAttribute('class', 'bsh');
+    for (const [k, v] of Object.entries({ x: Math.min(...ps.map((q) => q.left)) - B.left, y: br.top - B.top + 6 + 1, width: M.right - Math.min(...ps.map((q) => q.left)), height: (n - 1) * gap + 6, rx: 3 })) bsh.setAttribute(k, v);
+    cab.insertBefore(bsh, cab.firstChild);
     const over = document.createElementNS(NS, 'rect'); over.setAttribute('class', 'brs');
     for (const [k, v] of Object.entries({ x: sx, y: sy, width: S.width, height: S.height })) over.setAttribute(k, v);
     cab.prepend(defs); cab.append(over);
@@ -1194,7 +1279,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   function setHot(id) {
     if (id === hotId) return; hotId = id;
     cab.querySelectorAll('g').forEach((g) => g.classList.toggle('hot', g.dataset.pid === id));
-    const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.brs'); if (hg && ov) cab.insertBefore(hg, ov);
+    const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.clip') || cab.querySelector('.brs'); if (hg && ov) cab.insertBefore(hg, ov);
     const k = [...units.querySelectorAll('.srv')].findIndex((u) => u.dataset.pid === id);
     [...ports.children].forEach((q, i) => q.classList.toggle('hot', i === k));
     units.querySelectorAll('.srv').forEach((u) => u.classList.toggle('hot', u.dataset.pid === id));
