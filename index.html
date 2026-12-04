@@ -1215,6 +1215,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const rail = [...document.querySelectorAll('#post-r .u')].map((e) => { e.classList.remove('cov'); return [e, e.getBoundingClientRect()]; });
     const J = units.querySelector('.rjp').getBoundingClientRect(), cw = Math.max(4.5, Math.min(9.5, (J.width - 6) * .4)); cab.style.setProperty('--cw', cw + 'px');
     const lane = Math.min(cw * .9, (M.width - 10) / n), gap = Math.min(cw * .8, (br.height - 8) / n), r = Math.max(7, cw * 1.6);
+    const runs = [];
     srvs.forEach((u, k) => {
       const P = ports.children[k].getBoundingClientRect(), N = u.querySelector('.rjp').getBoundingClientRect();
       // seen head-on (as in a photo of a patched rack), the plug's clear body and gold contacts show above a rubber
@@ -1243,11 +1244,11 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const clr = (h) => { let m = 99; if (J2) for (let i = 0; i <= 48; i++) { const t = i / 48, x = ((1 - t) ** 3 + 3 * (1 - t) ** 2 * t) * lx + 3 * (1 - t) * t * t * (nx + cw * 1.3) + t ** 3 * nx + B.left, y = (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * (y0 + h) + 3 * (1 - t) * t * t * (yE + h) + t ** 3 * yE + B.top; if (x > J2.left && x < J2.right) m = Math.min(m, J2.top - y - cw / 2); } return m; };
       let sh = (yd - (y0 + yE) / 2) / .75; while (sh > cw && clr(sh) < 2) sh *= .92;
       rail.forEach(([e, q]) => { if (Math.abs(q.top + q.height / 2 - (N.top + N.height / 2)) < 9) e.classList.add('cov'); });
-      // bends: a soft drop off the port, concentric turns where the bundle goes down the manager (outer cables bend wider)
-      const r1 = Math.max(2, Math.min(7, hy - py - 1)), rk = r + k * Math.min(gap, lane);
-      const s0 = P.bottom - B.top + 10, off = hy - s0 > 18 ? [-3, 2, -2, 3, -3, 2][k % 6] : 0, qx = px + off;
-      const d = `M${px},${py + cw * .7} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
+      // bends: a straight drop off the port and one turn into the run, concentric turns where the bundle goes down the manager (outer cables bend wider)
+      const r1 = Math.max(2, Math.min(cw, hy - py - cw)), rk = r + k * Math.min(gap, lane), qx = px;
+      const d = `M${px},${py + cw * .7} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
       const span = (e) => `${d} C${lx},${y0 + sh + e} ${nx + cw * 1.3},${yE + sh + e} ${nx},${yE}`, e0 = (sway[k] || { y: 0 }).y;
+      runs.push({ y: hy, x0: qx + r1, x1: lx - rk });
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
       const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40], ['#c9a04a', 30]][k % 7]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
@@ -1281,6 +1282,17 @@ html.boot.lift .mxw canvas { opacity: 1; }
       for (const [k, v] of Object.entries({ x: M.left - B.left + 5 + lane * .5 - cw / 2 - 2, y: y + 1, width: lane * (n - 1) + cw + 4, height: h, rx: 1.5 })) c.setAttribute(k, v);
       c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${M.left - B.left + 5 + lane * .5 - cw / 2 - 1},${y + 1.5}H${M.left - B.left + 5 + lane * (n - .5) + cw / 2 + 1}`);
       cab.append(c, l);
+    }
+    // the same straps across the horizontal run in the brush, once every cable has joined it
+    if (runs.length) {
+      const xa = Math.max(...runs.map((q) => q.x0)) + 10, xb = Math.min(...runs.map((q) => q.x1)) - 6;
+      const y0 = Math.min(...runs.map((q) => q.y)) - cw / 2 - 2, y1 = Math.max(...runs.map((q) => q.y)) + cw / 2 + 2;
+      for (let x = xa; x < xb; x += 2 * ub) {
+        const c = document.createElementNS(NS, 'rect'), l = document.createElementNS(NS, 'path');
+        for (const [k, v] of Object.entries({ x: x - 2, y: y0, width: 4, height: y1 - y0, rx: 1.5 })) c.setAttribute(k, v);
+        c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${x - 1.5},${y0 + 1}V${y1 - 1}`);
+        cab.append(c, l);
+      }
     }
     // the bundle's shadow on the brush it lies across
     const ps = [...ports.children].slice(0, n).map((e) => e.getBoundingClientRect()), bsh = document.createElementNS(NS, 'rect'); bsh.setAttribute('class', 'bsh');
