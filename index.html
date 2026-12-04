@@ -571,7 +571,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
 <script>
 (() => {
   'use strict';
-  const K = { visit: 'ghz3-visit', theme: 'ghz3-theme', open: 'ghz3-open', repos: 'ghz3-repos', status: 'ghz3-status', boot: 'ghz3-boot' };
+  const K = { visit: 'ghz3-visit', theme: 'ghz3-theme', open: 'ghz3-open', repos: 'ghz3-repos', boot: 'ghz3-boot' };
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -734,14 +734,14 @@ html.boot.lift .mxw canvas { opacity: 1; }
       return fetch(p.u, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
         .then(() => { status[p.id] = 'up'; }, () => { status[p.id] = 'down'; })
         .finally(() => { clearTimeout(t); paintStatus(); });
-    })).then(() => { checkedAt = new Date(); localStorage.setItem(K.status, JSON.stringify({ t: checkedAt.getTime(), status })); paintStatus(); });
+    })).then(() => { checkedAt = new Date(); paintStatus(); });
   }
+  /* status.json is written by the deploy workflow, which curls every site every 30 minutes; the browser check only runs when that file is missing or over 2 hours old */
   function loadStatus() {
-    try {
-      const c = JSON.parse(localStorage.getItem(K.status) || 'null');
-      if (c && SITES.every((p) => c.status[p.id])) { Object.assign(status, c.status); checkedAt = new Date(c.t); if (Date.now() - c.t < 900000) return; }
-    } catch (e) {}
-    checkSites();
+    fetch('status.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null).then((c) => {
+      if (c && Date.now() - c.t < 7200000 && SITES.every((p) => c.status[p.id])) { Object.assign(status, c.status); checkedAt = new Date(c.t); paintStatus(); }
+      else checkSites();
+    });
   }
 
   /* ---------- live stars from the GitHub API, cached 30 minutes ---------- */

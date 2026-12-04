@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
 permissions:
   contents: read
   pages: write
@@ -18,6 +20,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check each live site
+        run: |
+          out=""
+          while read -r id url; do
+            code=$(curl -sS -o /dev/null -L --max-time 20 --retry 2 --retry-all-errors -A 'Mozilla/5.0 (site status check)' -w '%{http_code}' "$url" || true)
+            code=${code:-000}
+            if [ "$code" != 000 ] && [ "$code" -lt 500 ]; then s=up; else s=down; fi
+            echo "$id $url $code $s"
+            out="$out\"$id\":\"$s\","
+          done < <(grep -o "id: '[a-z]*', n: '[^']*', host: '[^']*', u: '[^']*'" index.html | sed -E "s/id: '([a-z]*)'.* u: '([^']*)'/\\1 \\2/")
+          test -n "$out"
+          printf '{"t":%s,"status":{%s}}\n' "$(date +%s000)" "${out%,}" > status.json
+          cat status.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
