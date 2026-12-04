@@ -120,45 +120,39 @@ dialog.ask::backdrop { background: rgba(4,7,11,.6); }
 [data-theme=light] .cab-top .vent { opacity: .26; }
 [data-theme=light] .cables { filter: drop-shadow(0 1px 1.5px rgba(20,30,45,.22)); }
 [data-theme=light] .cables .o { stroke: rgba(20,30,45,.62); }
+[data-theme=light] .cables .clip { fill: #3b4452; }
 [data-theme=light] .brush .bristle { box-shadow: inset 0 2px 3px rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.15), 0 1px 0 rgba(255,255,255,.6); }
 [data-theme=light] .tray-in { box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 #fff, inset 0 3px 8px rgba(0,0,0,.12), inset 0 -2px 0 rgba(0,0,0,.16); }
 .cab-top b { font-weight: 800; font-stretch: 122%; font-size: .9375rem; letter-spacing: .02em; color: var(--ink2); }
 .cab-top img { width: 1.25rem; height: 1.25rem; border-radius: .25rem; }
 .cab-foot { height: 1.5rem; border-top: 1px solid var(--edge); background: repeating-linear-gradient(90deg, var(--hole) 0 .5rem, transparent .5rem .875rem) center / 60% .375rem no-repeat; opacity: .9; }
-.bay { display: grid; grid-template-columns: 2.125rem minmax(0, 1fr) 2.125rem 2.25rem; padding: .75rem 0; position: relative; }
+.bay { display: grid; grid-template-columns: 2.125rem minmax(0, 1fr) 2.125rem 3.125rem; padding: .75rem 0; position: relative; }
 .mgr { background: var(--post); box-shadow: inset 1px 0 0 var(--edge); background-image: repeating-linear-gradient(180deg, transparent 0 2.1875rem, var(--ear) 2.1875rem 2.75rem); }
 svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
 .cables path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.cables .o { stroke: rgba(0,0,0,.55); stroke-width: 7; }
+.cables .o { stroke: rgba(0,0,0,.55); stroke-width: calc(var(--cw, 5px) + 2px); }
 .cables g { --cc: color-mix(in oklab, var(--cable), var(--tc, #fff) var(--tp, 0%)); transition: opacity .2s; }
 .cables g.hot { --cc: var(--cablehot); }
-.cables .c { stroke: var(--cc); stroke-width: 5; }
-.cables .s { stroke: rgba(255,255,255,.32); stroke-width: 1.25; transform: translate(-.75px, -1.25px); }
-/* the plug seen head-on: a boot a little inside the jack housing, a stepped shoulder, the latch hood standing proud on top,
-   and the cable leaving a round entry toward the viewer before it bends away */
-.cables .boot { fill: var(--cc); stroke: rgba(0,0,0,.55); stroke-width: 1; filter: drop-shadow(0 2.5px 1.25px rgba(0,0,0,.62)); }
-.cables .sh { fill: color-mix(in oklab, var(--cc), #000 24%); }
-.cables .shl { stroke: rgba(255,255,255,.34); stroke-width: 1; }
-.cables .shd { stroke: rgba(0,0,0,.4); stroke-width: 1; }
-.cables .hood { fill: color-mix(in oklab, var(--cc), #fff 48%); stroke: rgba(0,0,0,.45); stroke-width: .75; filter: drop-shadow(0 1px .75px rgba(0,0,0,.55)); }
-.cables .ent { fill: rgba(0,0,0,.66); }
-.cables .tring { fill: color-mix(in oklab, var(--cc), #000 45%); }
-.cables path.stub { stroke: color-mix(in oklab, var(--cc), #fff 8%); stroke-width: 7; filter: drop-shadow(.5px 1.5px .75px rgba(0,0,0,.55)); }
-.cables path.tiph { stroke: rgba(255,255,255,.36); stroke-width: 1; }
-.cables .u { stroke: rgba(0,0,0,.34); stroke-width: 1.25; transform: translate(.75px, 1.5px); }
+.cables .c { stroke: var(--cc); stroke-width: var(--cw, 5px); }
+.cables .s { stroke: rgba(255,255,255,.2); stroke-width: calc(var(--cw, 5px) * .36); transform: translate(calc(var(--cw, 5px) * -.12), calc(var(--cw, 5px) * -.2)); }
+.cables .h { stroke: rgba(255,255,255,.4); stroke-width: .9; transform: translate(calc(var(--cw, 5px) * -.14), calc(var(--cw, 5px) * -.22)); }
+.cables .u { stroke: rgba(0,0,0,.26); stroke-width: calc(var(--cw, 5px) * .4); transform: translate(calc(var(--cw, 5px) * .1), calc(var(--cw, 5px) * .2)); }
 .cables .clip { fill: #1c2026; stroke: rgba(0,0,0,.6); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
 .cables .cliph { stroke: rgba(255,255,255,.14); stroke-width: .75; stroke-dasharray: 1 1.5; }
-.cables .elb { fill: var(--cc); filter: drop-shadow(0 .75px .5px rgba(0,0,0,.45)); }
-.cables path.elbh { stroke: rgba(255,255,255,.3); stroke-width: .9; }
-.cables .tcap { fill: color-mix(in oklab, var(--cc), #fff 10%); stroke: rgba(0,0,0,.35); stroke-width: .5; }
-.cables path.tcor { fill: none; stroke: rgba(255,255,255,.42); stroke-width: 1; stroke-linecap: round; }
+/* the plug seen head-on: a dark boot inside the jack opening with the latch guard bulging at the bottom, the cable's end at its centre */
+.cables .pbody { fill: rgba(228,230,234,.9); stroke: rgba(255,255,255,.18); stroke-width: .5; }
+.cables path.ptop { stroke: #e4e6ea; stroke-width: 1; opacity: .8; }
+.cables path.pcon { stroke: #c9a24a; stroke-width: 1.5; stroke-dasharray: 1.5 1.5; }
+.cables .boot { fill: color-mix(in oklab, var(--cc), #0b0d10 64%); stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.55)); }
+.cables .knob { fill: #3a3f48; }
+.cables .brim { fill: none; stroke: rgba(255,255,255,.09); stroke-width: .75; }
+.cables path.bhl { stroke: rgba(255,255,255,.26); stroke-width: .75; }
+.cables .slv { fill: #1d2026; stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
+.cables path.rib { stroke: #555c67; stroke-width: 1.5; stroke-linecap: butt; }
+.cables path.slh { stroke: #7d8591; stroke-width: .9; }
 .cables .bsh { fill: rgba(0,0,0,.32); filter: blur(2px); }
 .cables:has(g.hot) g:not(.hot) { opacity: .4; }
 .cables g.hot { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--cablehot) 70%, transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
-/* bristles drawn over the cables where they pass through the brush slot */
-.cables .brx { fill: var(--bristle); }
-.cables .brd { fill: var(--brush); fill-opacity: .7; }
-.cables .brs { fill: url(#brp); mask: url(#brm); pointer-events: none; }
 .post { background: var(--post); }
 .post .u { height: 2.75rem; position: relative; font: 600 .625rem "Archivo"; font-stretch: 75%; color: var(--ink2); font-variant-numeric: tabular-nums; display: flex; align-items: center; }
 .post .u::before, .post .u::after { content: ""; position: absolute; width: .4375rem; height: .4375rem; background: var(--hole); border-radius: 1px; }
@@ -312,7 +306,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 
 /* the server's own screen: name and blurb on the left, its glass keys top right like the hero panel's */
 .srv .lcd { align-content: start; grid-template-rows: auto auto 1fr; }
-.srv .lcd .stk { align-self: end; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: VT323, ui-monospace, monospace; font-size: 1.0625rem; line-height: 1.05; color: #5f88b8; text-shadow: 0 0 .25rem rgba(82,142,220,.3); }
+.srv .lcd .stk { align-self: end; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-family: VT323, ui-monospace, monospace; font-size: 1.0625rem; line-height: 1.05; color: #5f88b8; text-shadow: 0 0 .25rem rgba(82,142,220,.3); }
 .srv .lcd .nm { min-height: 2.5rem; padding-right: 5.75rem; display: flex; align-items: center; font-size: calc(1.5rem * var(--nms, 1)); }
 .lkeys { top: .625rem; right: .625rem; }
 /* fan bank: two over two on the right, together as tall as the screen beside them */
@@ -518,7 +512,7 @@ a.sled:hover .la { animation-duration: .35s; }
   .id { grid-template-columns: 1fr; }
   .id > * { grid-column: 1 !important; grid-row: auto !important; }
   .slogan { font-size: 1.3125rem; }
-  .bay { grid-template-columns: 1.375rem minmax(0, 1fr) 1.375rem 1.5rem; }
+  .bay { grid-template-columns: 1.375rem minmax(0, 1fr) 1.375rem 2.125rem; }
   .post .u { font-size: 0; }
   .post.l .u::before, .post.l .u::after { right: .1875rem; } .post.r .u::before, .post.r .u::after { left: .1875rem; }
   .unit, .tray { margin-left: -.625rem; margin-right: -.625rem; }
@@ -1213,44 +1207,51 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const M = mgrEl.getBoundingClientRect(), br = topBrush.getBoundingClientRect();
     const srvs = [...units.querySelectorAll('.srv, .nas')], n = srvs.length; setLnk();
     const rail = [...document.querySelectorAll('#post-r .u')].map((e) => { e.classList.remove('cov'); return [e, e.getBoundingClientRect()]; });
-    const lane = Math.min(5, (M.width - 8) / n), gap = Math.min(4, (br.height - 12) / n), r = 7;
+    const J = units.querySelector('.rjp').getBoundingClientRect(), cw = Math.max(4.5, Math.min(9.5, (J.width - 6) * .4)); cab.style.setProperty('--cw', cw + 'px');
+    const lane = Math.min(cw * .8, (M.width - 12) / n), gap = Math.min(cw * .8, (br.height - 8) / n), r = Math.max(7, cw * 1.6);
     srvs.forEach((u, k) => {
       const P = ports.children[k].getBoundingClientRect(), N = u.querySelector('.rjp').getBoundingClientRect();
-      // seen head-on, the boot fills the jack below its LEDs and the cable leaves from the boot's centre
-      const bootAt = (q) => { const x = q.left - B.left + q.width * .12, y = q.top - B.top + q.height * .27 - .5, w = q.width * .76, h = q.bottom - B.top - 1 - y; return { x, y, w, h, cx: x + w / 2, cy: y + 3 + (h - 5) / 2 }; };
+      // seen head-on (as in a photo of a patched rack), the plug's dark boot sits inside the jack opening with the
+      // steel and black interior still showing round it, the latch guard bulges out at the bottom, and the cable
+      // comes straight out of the boot's centre toward the viewer before bending away over it
+      const rf = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const bootAt = (q) => {
+        const ox = q.left - B.left + .1875 * rf, ow = q.width - .375 * rf, oy = q.top - B.top + q.height * .27, oh = q.bottom - B.top - .125 * rf - oy;
+        const w = ow * .72, h = oh * .74 * .8, x = ox + (ow - w) / 2, y = oy + oh * .74 - h;
+        return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, lw: Math.max(6, ow * .3), lb: q.bottom - B.top + 2.5, ox, ow, oy, oh };
+      };
       const pb = bootAt(P), nb = bootAt(N);
       const px = pb.cx, py = pb.cy;
       const hy = br.top - B.top + 6 + (n - 1 - k) * gap;           // run inside the horizontal manager
-      const lx = M.left - B.left + 4 + lane * (k + .5);             // lane in the vertical manager
+      const lx = M.left - B.left + 5 + lane * (k + .5);             // lane in the vertical manager
       const ny = nb.cy, nx = nb.cx;
       rail.forEach(([e, q]) => { if (Math.abs(q.top + q.height / 2 - (N.top + N.height / 2)) < 9) e.classList.add('cov'); });
       // bends: a soft drop off the port, concentric turns where the bundle goes down the manager (outer cables bend wider)
       const r1 = Math.max(2, Math.min(7, hy - py - 1)), rk = r + k * Math.min(gap, lane), rb = r + 2;
       const s0 = P.bottom - B.top + 10, off = hy - s0 > 18 ? [-3, 2, -2, 3, -3, 2][k % 6] : 0, qx = px + off;
-      const d = `M${px},${py} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${ny - rb} Q${lx},${ny} ${lx - rb},${ny} H${nx}`;
+      const d = `M${px},${py} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${ny + cw - rb} Q${lx},${ny + cw} ${lx - rb},${ny + cw} H${nx + cw * 3} Q${nx + cw * 1.43},${ny + cw} ${nx},${ny}`;
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
-      const tone = [['#fff', 0], ['#3fb6b0', 20], ['#000', 14], ['#7d6ee0', 18], ['#fff', 16], ['#8796a8', 30]][k % 6]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
+      const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40]][k % 6]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
-      for (const [q, dx, dy] of [[pb, 0, 1], [nb, 1, 0]]) {
-        const sw = q.w * .7, sx = q.cx - sw / 2, sy = q.y + 3, sh = q.h - 5;
-        mk('rect', 'boot', { x: q.x, y: q.y, width: q.w, height: q.h, rx: 3 });
-        const bw = Math.min(sw, 2 * Math.min(3.9, q.w * .2) + 5), b1 = q.cx - bw / 2, b2 = q.cx + bw / 2, sb = sy + sh;
-        mk('path', 'sh', { d: `M${sx + 2},${sy}H${sx + sw - 2}Q${sx + sw},${sy} ${sx + sw},${sy + 2}L${b2},${sb - 2.5}Q${b2},${sb} ${b2 - 2.5},${sb}H${b1 + 2.5}Q${b1},${sb} ${b1},${sb - 2.5}L${sx},${sy + 2}Q${sx},${sy} ${sx + 2},${sy}Z` });
-        mk('path', 'shl', { d: `M${sx + 1.5},${sy + .5}H${sx + sw - 1.5}` });
-        mk('path', 'shd', { d: `M${b1 + 2},${sb - .5}H${b2 - 2}` });
-        mk('rect', 'hood', { x: q.cx - q.w * .28, y: q.y + 1, width: q.w * .56, height: 2.5, rx: 1 });
-        mk('circle', 'ent', { cx: q.cx, cy: q.cy, r: Math.min(3.9, q.w * .2) });
+      for (const q of [pb, nb]) {
+        mk('rect', 'pbody', { x: q.ox + .5, y: q.oy, width: q.ow - 1, height: q.oh * .74, rx: 1 });
+        mk('path', 'ptop', { d: `M${q.ox + 1},${q.oy + .5}H${q.ox + q.ow - 1}` });
+        mk('path', 'pcon', { d: `M${q.ox + q.ow * .26},${q.oy + 1.5}H${q.ox + q.ow * .74}` });
+        mk('rect', 'boot knob', { x: q.cx - q.lw / 2, y: q.y + q.h - 3, width: q.lw, height: q.lb - (q.y + q.h - 3), rx: q.lw / 2 });
+        mk('rect', 'boot', { x: q.x, y: q.y, width: q.w, height: q.h, rx: Math.min(3, q.h * .3) });
+        mk('rect', 'brim', { x: q.x + 1.5, y: q.y + 1.5, width: q.w - 3, height: q.h - 3, rx: 1.5 });
+        mk('path', 'bhl', { d: `M${q.x + 1},${q.y + q.h * .6}V${q.y + 2}Q${q.x + 1},${q.y + 1} ${q.x + 2},${q.y + 1}H${q.x + q.w * .7}` });
       }
-      for (const c of ['o', 'c', 'u', 's']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
-      // strain-relief tip: where the cable leaves the boot toward the viewer, a touch wider than the cable
-      mk('circle', 'tring', { cx: px, cy: py, r: 4.4 });
-      mk('path', 'stub', { d: `M${px},${py}v6` });
-      mk('path', 'tiph', { d: `M${px - 2.1},${py}v6` });
-      mk('circle', 'tring', { cx: nx, cy: ny, r: 4.6 });
-      mk('path', 'elb', { d: `M${nx},${ny - 3.7}C${nx + 6},${ny - 3.7} ${nx + 9},${ny - 2.5} ${nx + 15},${ny - 2.5}V${ny + 2.5}C${nx + 9},${ny + 2.5} ${nx + 6},${ny + 3.7} ${nx},${ny + 3.7}Z` });
-      mk('path', 'elbh', { d: `M${nx + 1},${ny - 2.7}C${nx + 6},${ny - 2.7} ${nx + 9},${ny - 1.6} ${nx + 15},${ny - 1.6}` });
-      mk('circle', 'tcap', { cx: nx, cy: ny, r: 3.5 });
-      mk('path', 'tcor', { d: `M${nx - 2.4},${ny + .9}A2.6 2.6 0 0 1 ${nx + 1.2},${ny - 2.3}` });
+      for (const c of ['o', 'c', 'u', 's', 'h']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
+      // the boot's ribbed strain-relief tail, leaving along the cable's exit (down at the switch, sideways at the NIC);
+      // the coloured jacket comes out of its far end
+      for (const [x, y, dx, dy, q] of [[px, py, 0, 1, pb], [nx, ny, .82, .57, nb]]) {
+        const L = cw * 1.4, w0 = Math.max(cw + 4, q.ow * .5), w1 = cw + 1.5, ax = -dy, ay = dx, sx0 = x - dx * 1.5, sy0 = y - dy * 1.5, ex = x + dx * L, ey = y + dy * L;
+        mk('path', 'slv', { d: `M${sx0 + ax * w0 / 2},${sy0 + ay * w0 / 2}L${ex + ax * w1 / 2},${ey + ay * w1 / 2}Q${ex + dx * 1.5},${ey + dy * 1.5} ${ex - ax * w1 / 2},${ey - ay * w1 / 2}L${sx0 - ax * w0 / 2},${sy0 - ay * w0 / 2}Z` });
+        for (let t = 2.5; t < L - .5; t += 3) { const cx = x + dx * t, cy = y + dy * t, hw = (w0 + (w1 - w0) * t / L) / 2 - .75; mk('path', 'rib', { d: `M${cx + ax * hw},${cy + ay * hw}L${cx - ax * hw},${cy - ay * hw}` }); }
+        const sd = ay < 0 || (ay === 0 && ax < 0) ? 1 : -1; // the lit edge faces up (or left)
+        mk('path', 'slh', { d: `M${sx0 + sd * ax * (w0 / 2 - .9)},${sy0 + sd * ay * (w0 / 2 - .9)}L${ex + sd * ax * (w1 / 2 - .7)},${ey + sd * ay * (w1 / 2 - .7)}` });
+      }
       cab.append(g);
     });
     // finger clips: a strap across the bundle at every manager finger it passes, so the run is held, not floating
@@ -1259,27 +1260,19 @@ html.boot.lift .mxw canvas { opacity: 1; }
     for (let y = M.top - B.top + 2.1875 * fs + ub; y < yEnd; y += 2 * ub) {
       if (y < yTop) continue;
       const h = 4, c = document.createElementNS(NS, 'rect'), l = document.createElementNS(NS, 'path');
-      for (const [k, v] of Object.entries({ x: M.left - B.left + 4 + lane * .5 - 4.5, y: y + 1, width: lane * (n - 1) + 9, height: h, rx: 1.5 })) c.setAttribute(k, v);
-      c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${M.left - B.left + 4 + lane * .5 - 3},${y + 1.5}H${M.left - B.left + 4 + lane * (n - .5) + 3}`);
+      for (const [k, v] of Object.entries({ x: M.left - B.left + 5 + lane * .5 - cw / 2 - 2, y: y + 1, width: lane * (n - 1) + cw + 4, height: h, rx: 1.5 })) c.setAttribute(k, v);
+      c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${M.left - B.left + 5 + lane * .5 - cw / 2 - 1},${y + 1.5}H${M.left - B.left + 5 + lane * (n - .5) + cw / 2 + 1}`);
       cab.append(c, l);
     }
-    // the bundle runs through the brush slot: bristles from both lips lie over it, thinning to the seam
-    const S = topBrush.querySelector('.bristle').getBoundingClientRect(), sx = S.left - B.left, sy = S.top - B.top;
-    const defs = document.createElementNS(NS, 'defs');
-    defs.innerHTML = `<pattern id="brp" patternUnits="userSpaceOnUse" width="3.5" height="8"><rect class="brd" width="2" height="8"/><rect class="brx" x="2" width="1.25" height="8"/></pattern>`
-      + `<linearGradient id="brg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>`
-      + `<mask id="brm" maskUnits="userSpaceOnUse"><rect x="${sx}" y="${sy}" width="${S.width}" height="${S.height}" fill="url(#brg)"/></mask>`;
+    // the bundle's shadow on the brush it lies across
     const ps = [...ports.children].slice(0, n).map((e) => e.getBoundingClientRect()), bsh = document.createElementNS(NS, 'rect'); bsh.setAttribute('class', 'bsh');
     for (const [k, v] of Object.entries({ x: Math.min(...ps.map((q) => q.left)) - B.left, y: br.top - B.top + 6 + 1, width: M.right - Math.min(...ps.map((q) => q.left)), height: (n - 1) * gap + 6, rx: 3 })) bsh.setAttribute(k, v);
     cab.insertBefore(bsh, cab.firstChild);
-    const over = document.createElementNS(NS, 'rect'); over.setAttribute('class', 'brs');
-    for (const [k, v] of Object.entries({ x: sx, y: sy, width: S.width, height: S.height })) over.setAttribute(k, v);
-    cab.prepend(defs); cab.append(over);
   }
   function setHot(id) {
     if (id === hotId) return; hotId = id;
     cab.querySelectorAll('g').forEach((g) => g.classList.toggle('hot', g.dataset.pid === id));
-    const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.clip') || cab.querySelector('.brs'); if (hg && ov) cab.insertBefore(hg, ov);
+    const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.clip'); if (hg && ov) cab.insertBefore(hg, ov);
     const k = [...units.querySelectorAll('.srv')].findIndex((u) => u.dataset.pid === id);
     [...ports.children].forEach((q, i) => q.classList.toggle('hot', i === k));
     units.querySelectorAll('.srv').forEach((u) => u.classList.toggle('hot', u.dataset.pid === id));
