@@ -588,7 +588,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
 <script>
 (() => {
   'use strict';
-  const K = { visit: 'ghz3-visit', theme: 'ghz3-theme', open: 'ghz3-open', repos: 'ghz3-repos', boot: 'ghz3-boot' };
+  const K = { sound: 'ghz3-sound', visit: 'ghz3-visit', theme: 'ghz3-theme', open: 'ghz3-open', repos: 'ghz3-repos', boot: 'ghz3-boot' };
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -817,12 +817,15 @@ html.boot.lift .mxw canvas { opacity: 1; }
     info:  ['00011111000', '00100000100', '01000100010', '10000000001', '10001100001', '10000100001', '10000100001', '10000100001', '01001110010', '00100000100', '00011111000'],
     close: ['00000000000', '01000000010', '00100000100', '00010001000', '00001010000', '00000100000', '00001010000', '00010001000', '00100000100', '01000000010', '00000000000'],
     open:  ['00000011111', '00000000011', '00000000101', '11110001001', '10000010001', '10000100000', '10000000001', '10000000001', '10000000001', '10000000001', '11111111111'],
+    sound: ['00000000000', '00001000100', '00011000010', '11111001001', '11111000101', '11111010101', '11111000101', '11111001001', '00011000010', '00001000100', '00000000000'],
+    muted: ['00000000000', '00001000000', '00011000000', '11111010001', '11111001010', '11111000100', '11111001010', '11111010001', '00011000000', '00001000000', '00000000000'],
     moon: ['00001111000', '00111100000', '01111000000', '01110000000', '11110000000', '11110000000', '11110000000', '01111000001', '01111100010', '00111111100', '00001111000'],
   };
   const dotSvg = (rows) => { const v = svg(rows.map((r, y) => [...r].map((c, x) => '<circle cx="' + (x + .5) + '" cy="' + (y + .5) + '" r=".4"' + (c === '1' ? '' : ' class="off"') + '/>').join('')).join('')); v.setAttribute('viewBox', '0 0 11 11'); return v; };
   const okeys = el('div', 'okeys');
   const tKey = el('button', 'okey'); tKey.type = 'button';
-  okeys.append(tKey); oled.append(okeys);
+  const sKey = el('button', 'okey'); sKey.type = 'button';
+  okeys.append(sKey, tKey); oled.append(okeys);
   head.append(ear(), oled, ear());
   function syncKeys() {
     const dark = root.dataset.theme === 'dark';
@@ -831,6 +834,55 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   tKey.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem(K.theme, root.dataset.theme); syncKeys(); cables(); });
   syncKeys();
+
+  /* ---------- sound: a quiet machine-room bed, a soft dot when you point at a unit, a two-note chirp on a press,
+     and now and then a far-off disk. Starts on the first press or key (browsers require one); the speaker key mutes. ---------- */
+  const sfx = (() => {
+    let ctx = null, out = null, bed = null, idle = 0, lastHover = 0, on = localStorage.getItem(K.sound) !== 'off';
+    const files = {};
+    const load = (f) => files[f] || (files[f] = fetch('assets/sfx/' + f).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)));
+    const tone = (f0, dur, peak, type, at = 0) => { const t0 = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + .003); g.gain.exponentialRampToValueAtTime(.0001, t0 + .003 + dur); o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur + .05); };
+    const shot = (f, gain) => load(f).then((b) => { const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = gain; s.buffer = b; s.connect(g).connect(out); s.start(); }).catch(() => {});
+    // the bed loops sample-exact: encoder padding at either end of the file is trimmed off before it repeats
+    const startBed = () => load('ambient.m4a').then((b) => {
+      if (bed || !on) return; const d = b.getChannelData(0); let a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < 1e-5) a++; while (z > a && Math.abs(d[z]) < 1e-5) z--;
+      const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = a / b.sampleRate; s.loopEnd = (z + 1) / b.sampleRate;
+      lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(.07, ctx.currentTime + 2.5);
+      s.connect(lp).connect(g).connect(out); s.start(0, s.loopStart); bed = s; }).catch(() => {});
+    const scheduleIdle = () => { clearTimeout(idle); idle = setTimeout(() => { if (on && ctx && ctx.state === 'running') shot('disk_chatter.mp3', .06); scheduleIdle(); }, (60 + Math.random() * 60) * 1000); };
+    function wake() {
+      if (!on) return;
+      if (!ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = .5; out.connect(ctx.destination); }
+      ctx.resume().then(() => { startBed(); scheduleIdle(); });
+    }
+    function set(v) {
+      on = v; localStorage.setItem(K.sound, on ? 'on' : 'off'); syncSound();
+      if (on) wake(); else if (ctx) { clearTimeout(idle); ctx.suspend(); }
+    }
+    // the first press or key anywhere starts it (the speaker key itself excepted, since that press decides)
+    const first = (e) => { if (sKey.contains(e.target)) return; wake(); };
+    addEventListener('pointerdown', first, { capture: true }); addEventListener('keydown', first, { capture: true });
+    document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+    const live = () => on && ctx && ctx.state === 'running';
+    return {
+      set, get on() { return on; },
+      // pointing at a unit: Dot, a 20 ms triangle blip at 1.2 kHz
+      hover() { const n = performance.now(); if (!live() || n - lastHover < 90) return; lastHover = n; tone(1200, .02, .014, 'triangle'); },
+      // pressing a key or link: Two-tone, 1.6 then 2.1 kHz
+      press() { if (!live()) return; tone(1600, .04, .012, 'sine'); tone(2100, .05, .012, 'sine', .05); },
+    };
+  })();
+  function syncSound() {
+    sKey.replaceChildren(dotSvg(sfx && sfx.on === false ? DOT.muted : DOT.sound));
+    sKey.title = sfx && sfx.on === false ? 'Turn sound on' : 'Mute sound'; sKey.setAttribute('aria-label', sKey.title); sKey.setAttribute('aria-pressed', String(sfx ? !sfx.on : false));
+  }
+  sKey.addEventListener('click', () => sfx.set(!sfx.on));
+  syncSound();
+  // a unit under the pointer for the first time gets the hover dot; any button or link pressed gets the chirp
+  let hovUnit = null;
+  document.addEventListener('pointerover', (e) => { const u = e.target.closest('.unit:not(.plate, .brush), a.sled'); if (u && u !== hovUnit) { hovUnit = u; sfx.hover(); } else if (!u) hovUnit = null; });
+  document.addEventListener('click', (e) => { if (e.target.closest('button, a') && !sKey.contains(e.target)) sfx.press(); });
 
   function plate(t, count, logo, grp) {
     const d = el('div', 'unit plate'); d.dataset.n = 1;
@@ -973,6 +1025,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const g = mx.getContext('2d');
     let pitch = 2.5, cols = 0, rows = 0, dpr = 1, buf = null, base = null, sprites = [], traces = [], chip = [], lay = null;
     let raf = 0, last = 0, t = 0, visible = true;
+    // the pointer: where it is on the board (in dots), how strongly its glow shows, and the pulses it has sent down traces
+    let ptr = null, glow = 0, sparks = [], onTrace = new Map();
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
     function textW(str) { let w = 0; for (const ch of str) w += (FONT[ch] ? FONT[ch][0].length : 3) + 1; return w - 1; }
@@ -1008,7 +1062,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const idx = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < cols && y < rows ? y * cols + x : -1; };
 
     function build() {
-      seed = 11; traces = []; chip = [];
+      seed = 11; traces = []; chip = []; onTrace = new Map(); sparks = [];
       base = new Float32Array(cols * rows);
       const lift = (i, v) => { if (i >= 0 && v > base[i]) base[i] = v; };
       // bundles of parallel traces leave every side of the package, jog 45 degrees once, and run off the board
@@ -1030,7 +1084,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
               }
               dist += len;
             }
-            path.forEach(([ix, , dk]) => lift(ix, 0.2 * dk));
+            path.forEach(([ix, s, dk]) => { lift(ix, 0.2 * dk); if (!onTrace.has(ix)) onTrace.set(ix, [traces.length, s]); });
             traces.push({ path, len: dist, period: 9 + rnd() * 16, phase: rnd() * 30 });
           }
         });
@@ -1091,6 +1145,21 @@ html.boot.lift .mxw canvas { opacity: 1; }
           if (v > buf[ix]) buf[ix] = v;
         });
       });
+      // under the pointer the board wakes: traces and parts within reach light up, brightest nearest the pointer
+      if (ptr && glow > 0.01) {
+        const R = Math.max(14, Math.round(cols / 13)), x0 = Math.max(0, Math.floor(ptr[0] - R)), x1 = Math.min(cols - 1, Math.ceil(ptr[0] + R));
+        for (let y = Math.max(0, Math.floor(ptr[1] - R)); y <= Math.min(rows - 1, Math.ceil(ptr[1] + R)); y++) for (let x = x0; x <= x1; x++) {
+          const ix = y * cols + x, b = base[ix], d = Math.hypot(x - ptr[0], y - ptr[1]) / R; if (d >= 1) continue;
+          // a faint pool of light on the bare board, and the copper in it lit much brighter
+          const f = glow * (1 - d) * (1 - d), v = b ? b + (onTrace.has(ix) ? 0.85 : 0.55) * f : 0.07 * f; if (v > buf[ix]) buf[ix] = v;
+        }
+      }
+      // pulses the pointer sent: they leave from where it touched a trace and run into the chip, quicker than the board's own
+      sparks = sparks.filter((sp) => sp.head > -0.4);
+      sparks.forEach((sp) => {
+        sp.head = sp.s0 - (t - sp.t0) * 1.6; if (sp.head < 0.35) arrive = Math.max(arrive, 1 - Math.abs(sp.head) / 0.4);
+        traces[sp.tr].path.forEach(([ix, s]) => { const d = s - sp.head; if (d < -0.05 || d > 0.8 || s > sp.s0 + 0.05) return; const v = d < 0.08 ? 1 : 1 - d / 0.8; if (v > buf[ix]) buf[ix] = v; });
+      });
       // the package: silver frame with a slow glint, solder balls with current circling them, a dark die that glows on arrival
       const glint = ((t / 14) % 1) * 5 - 2.5;
       chip.forEach(([ix, z, u, v, m]) => {
@@ -1135,11 +1204,24 @@ html.boot.lift .mxw canvas { opacity: 1; }
     }
     function frame(now) {
       raf = 0; if (!visible || document.hidden) return;
-      if (now - last > 66) { t += Math.min(0.12, (now - last) / 1000); last = now; draw(); }
+      // the board ticks at 15 frames a second; while the pointer is on it, at 30, so the glow follows the hand
+      if (now - last > (glow > 0.01 || sparks.length ? 33 : 66)) { t += Math.min(0.12, (now - last) / 1000); last = now; glow = ptr ? Math.min(1, glow + 0.25) : glow * 0.8; draw(); }
       raf = requestAnimationFrame(frame);
     }
     const go = () => { if (!reduced && !raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     new ResizeObserver(size).observe(mxw);
+    // the pointer as a dot position on the board; touching a trace sends a pulse down it, once a second per trace
+    const at = (e) => { const r = mx.getBoundingClientRect(); return [(e.clientX - r.left) / pitch, (e.clientY - r.top) / pitch]; };
+    oled.addEventListener('pointermove', (e) => {
+      if (!cols) return; ptr = at(e);
+      if (!reduced) for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const ix = idx(ptr[0] + dx, ptr[1] + dy), hit = ix >= 0 && onTrace.get(ix); if (!hit) continue;
+        const tr = traces[hit[0]]; if ((tr.cool || 0) > t || sparks.length > 5) continue;
+        tr.cool = t + 1; sparks.push({ tr: hit[0], s0: hit[1], t0: t, head: hit[1] });
+      }
+      if (reduced) { glow = 1; draw(); }
+    });
+    oled.addEventListener('pointerleave', () => { ptr = null; if (reduced) { glow = 0; draw(); } });
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; go(); }).observe(mxw);
     document.addEventListener('visibilitychange', go);
     // status text changes width, so re-lay the board when it does
