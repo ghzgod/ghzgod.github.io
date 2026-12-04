@@ -148,8 +148,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .cables .brim { fill: none; stroke: rgba(255,255,255,.09); stroke-width: .75; }
 .cables path.bhl { stroke: rgba(255,255,255,.26); stroke-width: .75; }
 .cables .slv { fill: #1d2026; stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
-.cables .rib { fill: none; stroke: #555c67; stroke-width: 1.1; }
-.cables .jkt { fill: var(--cc); stroke: rgba(0,0,0,.6); stroke-width: .9; }
+.cables path.rib { stroke: #555c67; stroke-width: 1.5; stroke-linecap: butt; }
 .cables path.slh { stroke: #7d8591; stroke-width: .9; }
 .cables .bsh { fill: rgba(0,0,0,.32); filter: blur(2px); }
 .cables:has(g.hot) g:not(.hot) { opacity: .4; }
@@ -1226,11 +1225,14 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const hy = br.top - B.top + 6 + (n - 1 - k) * gap;           // run inside the horizontal manager
       const lx = M.left - B.left + 5 + lane * (k + .5);             // lane in the vertical manager
       const ny = nb.cy, nx = nb.cx;
+      // at the NIC the cable hangs a little below the jack and curves up into the plug from underneath, so the boot
+      // sits square in the port and its strain relief points down, the way gravity leaves a patched cable
+      const rd = Math.max(5, cw * 1.2), yd = Math.max(N.bottom - B.top + 4, ny + cw * 1.4 + rd);
       rail.forEach(([e, q]) => { if (Math.abs(q.top + q.height / 2 - (N.top + N.height / 2)) < 9) e.classList.add('cov'); });
       // bends: a soft drop off the port, concentric turns where the bundle goes down the manager (outer cables bend wider)
       const r1 = Math.max(2, Math.min(7, hy - py - 1)), rk = r + k * Math.min(gap, lane), rb = r + 2;
       const s0 = P.bottom - B.top + 10, off = hy - s0 > 18 ? [-3, 2, -2, 3, -3, 2][k % 6] : 0, qx = px + off;
-      const d = `M${px},${py} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${ny - rb} Q${lx},${ny} ${lx - rb},${ny} H${nx}`;
+      const d = `M${px},${py + cw * .7} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${yd - rb} Q${lx},${yd} ${lx - rb},${yd} H${nx + rd * 2} C${nx + rd * .55},${yd} ${nx},${yd - rd * .45} ${nx},${yd - rd} V${ny + cw * .7}`;
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
       const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40]][k % 6]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
@@ -1244,14 +1246,13 @@ html.boot.lift .mxw canvas { opacity: 1; }
         mk('path', 'bhl', { d: `M${q.x + 1},${q.y + q.h * .6}V${q.y + 2}Q${q.x + 1},${q.y + 1} ${q.x + 2},${q.y + 1}H${q.x + q.w * .7}` });
       }
       for (const c of ['o', 'c', 'u', 's', 'h']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
-      for (const q of [pb, nb]) {
-        // the boot's ribbed strain-relief tail, seen end-on: it points straight at the viewer, so it sits centred on the
-        // jack as stepped rings over the cable, and the coloured jacket shows in its centre where it leaves toward the viewer
-        const tw = Math.max(cw + 5, q.ow * .56), th = Math.min(tw * .92, q.h + 2), tx = q.cx - tw / 2, ty = q.cy - th / 2, tr = Math.min(tw, th) * .4;
-        mk('rect', 'slv', { x: tx, y: ty, width: tw, height: th, rx: tr });
-        for (const f of [.78, .56]) mk('rect', 'rib', { x: q.cx - tw * f / 2, y: q.cy - th * f / 2, width: tw * f, height: th * f, rx: tr * f });
-        mk('circle', 'jkt', { cx: q.cx, cy: q.cy, r: cw * .42 });
-        mk('path', 'slh', { d: `M${tx + .9},${q.cy + th * .1}V${ty + tr}Q${tx + .9},${ty + .9} ${tx + tr},${ty + .9}H${q.cx + tw * .12}` });
+      // the boot's ribbed strain-relief tail, hanging straight down out of the centre of the boot at both ends;
+      // the coloured jacket comes out of its far end
+      for (const [x, y, q] of [[px, py, pb], [nx, ny, nb]]) {
+        const L = cw * 1.4, w0 = Math.max(cw + 4, q.ow * .5), w1 = cw + 1.5, sy0 = y - 1.5, ey = y + L;
+        mk('path', 'slv', { d: `M${x - w0 / 2},${sy0}L${x - w1 / 2},${ey}Q${x},${ey + 1.5} ${x + w1 / 2},${ey}L${x + w0 / 2},${sy0}Z` });
+        for (let t = 2.5; t < L - .5; t += 3) { const hw = (w0 + (w1 - w0) * t / L) / 2 - .75; mk('path', 'rib', { d: `M${x - hw},${y + t}H${x + hw}` }); }
+        mk('path', 'slh', { d: `M${x - w0 / 2 + .9},${sy0}L${x - w1 / 2 + .7},${ey}` });
       }
       cab.append(g);
     });
