@@ -445,25 +445,25 @@ a.sled:hover .la { animation-duration: .35s; }
 
   /* ---------- content ---------- */
   const LIVE = [
-    { id: 'cw', n: 'CyberWatch', host: 'cyberwatch24.com', u: 'https://cyberwatch24.com/', img: 'assets/shot_cyberwatch.jpg', th: 'assets/thumb_cyberwatch.jpg', repo: null, go: 'Open cyberwatch24.com',
+    { id: 'cw', n: 'CyberWatch', host: 'cyberwatch24.com', u: 'https://cyberwatch24.com/', img: 'assets/shot_cyberwatch.webp', th: 'assets/thumb_cyberwatch.webp', repo: null, go: 'Open cyberwatch24.com',
       d: 'Live dashboard of cyber attacks, ransomware claims, internet outages and new vulnerabilities.',
       hi: ['Checks 118 news, government CERT and outage sources every minute', 'Scores a live threat level for the last 24 hours', 'Reads new alerts aloud with a voice that runs in the browser'],
       stack: { Frontend: ['React', 'TypeScript', 'Tailwind', 'Recharts', 'Vite'], Edge: ['Cloudflare Workers', 'Durable Objects', 'D1'] },
       arch: ['118 news, CERT and outage feeds', 'Poller on a Durable Object', 'D1 database', 'React dashboard'],
       bays: ['118 feeds', 'Poller', 'D1 database', 'Dashboard'] },
-    { id: 'fww', n: 'FlyWriteWin', host: 'flywritewin.com', u: 'https://flywritewin.com/', img: 'assets/shot_flywritewin_dark_editor.jpg', th: 'assets/thumb_flywritewin_dark_editor.jpg', repo: null, go: 'Open flywritewin.com',
+    { id: 'fww', n: 'FlyWriteWin', host: 'flywritewin.com', u: 'https://flywritewin.com/', img: 'assets/shot_flywritewin_dark_editor.webp', th: 'assets/thumb_flywritewin_dark_editor.webp', repo: null, go: 'Open flywritewin.com',
       d: 'Writes Air Force EPB and OPB statements, 1206 award packages and decoration citations, then fills the PDF form.',
       hi: ['Imports an existing EPB or OPB and pulls the text out of the PDF', 'Checks length and acronyms as you write', 'Fills the official forms in the browser, so drafts stay on your machine'],
       stack: { Frontend: ['React 19', 'TypeScript', 'Tailwind', 'Vite'], Browser: ['pdf.js', 'pdf-lib'], Backend: ['Python', 'FastAPI', 'reportlab', 'pyHanko'], Hosting: ['DigitalOcean', 'nginx'] },
       arch: ['React app in the browser', 'PDF import and fill, done locally', 'FastAPI service', 'Signed memo export'],
       bays: ['React app', 'PDF engine', 'FastAPI', 'Memo export'] },
-    { id: 'vi', n: 'The Value Investor', host: 'ghzgod.github.io/value_investing', u: 'https://ghzgod.github.io/value_investing/', img: 'assets/shot_value.jpg', th: 'assets/thumb_value.jpg', repo: 'https://github.com/ghzgod/value_investing', go: 'Open The Value Investor',
+    { id: 'vi', n: 'The Value Investor', host: 'ghzgod.github.io/value_investing', u: 'https://ghzgod.github.io/value_investing/', img: 'assets/shot_value.webp', th: 'assets/thumb_value.webp', repo: 'https://github.com/ghzgod/value_investing', go: 'Open The Value Investor',
       d: 'Benjamin Graham intrinsic-value screener with live market data.',
       hi: ['Scans the S&P 500 for names trading below intrinsic value', 'Backtests the Graham method', 'Runs entirely on GitHub Pages'],
       stack: { Frontend: ['JavaScript', 'HTML', 'CSS'], Hosting: ['GitHub Pages'] },
       arch: ['S&P 500 dataset', 'Live quotes', 'Graham valuation', 'Screener'],
       bays: ['S&P 500 data', 'Live quotes', 'Graham model', 'Screener'] },
-    { id: 'st', n: 'Stonks', host: 'ghzgod.github.io/stonks', u: 'https://ghzgod.github.io/stonks/', img: 'assets/shot_stonks.jpg', th: 'assets/thumb_stonks.jpg', repo: 'https://github.com/ghzgod/stonks', go: 'Open Stonks',
+    { id: 'st', n: 'Stonks', host: 'ghzgod.github.io/stonks', u: 'https://ghzgod.github.io/stonks/', img: 'assets/shot_stonks.webp', th: 'assets/thumb_stonks.webp', repo: 'https://github.com/ghzgod/stonks', go: 'Open Stonks',
       d: 'Stock gains and capital-gains tax what-if calculator.',
       hi: ['Short-term and long-term tax side by side', 'Projected value and after-tax proceeds per holding', 'One HTML file, no build step'],
       stack: { Frontend: ['HTML', 'JavaScript', 'CSS'], Hosting: ['GitHub Pages'] },
@@ -471,7 +471,7 @@ a.sled:hover .la { animation-duration: .35s; }
       bays: ['Holdings', 'Tax brackets', 'Projection'] },
   ];
   const GAMES = [
-    { id: 'ed', n: 'Emberdeep', host: 'ghzgod.github.io/emberdeep', u: 'https://ghzgod.github.io/emberdeep/', img: 'assets/shot_emberdeep.jpg', th: 'assets/thumb_emberdeep.jpg', repo: 'https://github.com/ghzgod/emberdeep', go: 'Play Emberdeep',
+    { id: 'ed', n: 'Emberdeep', host: 'ghzgod.github.io/emberdeep', u: 'https://ghzgod.github.io/emberdeep/', img: 'assets/shot_emberdeep.webp', th: 'assets/thumb_emberdeep.webp', repo: 'https://github.com/ghzgod/emberdeep', go: 'Play Emberdeep',
       d: '3D dungeon crawler in the browser with 4-player online co-op.',
       hi: ['Up to 4 players, connected peer to peer over WebRTC', 'Bosses that learn how you play, with TensorFlow.js', 'Character voices generated in a web worker'],
       stack: { Engine: ['three.js', 'Vite'], Network: ['WebRTC', 'Trystero'], Learning: ['TensorFlow.js', 'Kokoro'] },
@@ -488,8 +488,8 @@ a.sled:hover .la { animation-duration: .35s; }
   ];
   /* Merged pull requests into projects I do not own, checked with gh on 2026-12-03 */
   const UPSTREAM = [
-    { repo: 'storytold/craft-anything', stars: 48094, prs: 5, thumb: 'assets/up_craft_anything.png' },
-    { repo: 'Heroesjouney/AIMovieStudiov2', stars: 215, prs: 1, thumb: 'assets/up_aimoviestudio.jpg' },
+    { repo: 'storytold/craft-anything', stars: 48094, prs: 5, thumb: 'assets/up_craft_anything.webp' },
+    { repo: 'Heroesjouney/AIMovieStudiov2', stars: 215, prs: 1, thumb: 'assets/up_aimoviestudio.webp' },
   ];
   const CONTRIBUTIONS = { total: 785, since: 2015 }; /* all-time GitHub contribution calendar, summed per year */
 
@@ -504,7 +504,7 @@ a.sled:hover .la { animation-duration: .35s; }
     if (p.dl) { const dl = el('span', 'dl'); dl.title = 'Downloads through Unraid Community Applications'; dl.append(svg(DL), document.createTextNode(p.dl.toLocaleString()), el('span', 'w', ' downloads')); m.append(dl); }
   }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const img = (src, alt, lazy) => { const i = el('img'); i.src = src; i.alt = alt || ''; if (lazy) i.loading = 'lazy'; i.decoding = 'async'; return i; };
+  const img = (src, alt, lazy) => { const i = el('img'); i.src = src; i.alt = alt || ''; if (lazy) { i.loading = 'lazy'; i.fetchPriority = 'low'; } i.decoding = 'async'; return i; };
   const svg = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d; return s; };
 
   /* ---------- sound: synthesized, quiet, and only after the first click or key press ---------- */
@@ -518,9 +518,19 @@ a.sled:hover .la { animation-duration: .35s; }
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
         out.connect(lp); lp.connect(ctx.destination);
       }
-      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     }
-    ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, unlock, { passive: true, capture: true }));
+    // Browsers hold audio until the first click, tap or key unless the visitor allows autoplay. Try at load,
+    // then on the first gesture; the moment the context runs, a server keys a hello on its ID light.
+    const GESTURES = ['pointerdown', 'pointerup', 'mousedown', 'click', 'keydown', 'touchend'];
+    let greeted = false;
+    function greet() {
+      if (greeted || !ctx || ctx.state !== 'running') return;
+      greeted = true; GESTURES.forEach((ev) => removeEventListener(ev, unlock, true));
+      let tries = 0; (function hello() { if (units.querySelector('.srv.lit')) chirp(); else if (++tries < 25) setTimeout(hello, 200); })();
+    }
+    GESTURES.forEach((ev) => addEventListener(ev, unlock, { passive: true, capture: true }));
+    if (on) { unlock(); if (ctx) ctx.addEventListener('statechange', greet); }
     const ready = () => on && ctx && ctx.state === 'running';
     function tone(f, at, dur, vol, type, glide) {
       const o = ctx.createOscillator(), g = ctx.createGain();
@@ -530,7 +540,7 @@ a.sled:hover .la { animation-duration: .35s; }
     }
     return {
       get on() { return on; },
-      set(v) { on = v; localStorage.setItem(K.sound, v ? 'on' : 'off'); if (v) { unlock(); setTimeout(() => chirp(), 80); } },
+      set(v) { on = v; localStorage.setItem(K.sound, v ? 'on' : 'off'); if (v) { unlock(); if (!greeted) ctx.addEventListener('statechange', greet); setTimeout(() => chirp(), 80); } },
       // Faint piezo chirps: one per Morse element, soft edges so nothing clicks.
       morse(els) {
         if (!ready()) return;
@@ -890,6 +900,13 @@ a.sled:hover .la { animation-duration: .35s; }
         chip.push([ix, m > 0.76 ? 1 : m > 0.58 ? 2 : 3, u, v, m]);
       }
       chip.forEach(([ix]) => { base[ix] = 0; });
+      // a pulse enters just off screen, so none is wasted travelling the hidden part; half are mid-trace at load
+      traces.forEach((tr, i) => {
+        const smax = tr.path.reduce((m, q) => Math.max(m, q[1]), 0);
+        tr.len = smax + 0.6; tr.period = tr.len / 0.55 + 8 + Math.random() * 30;
+        const cyc = i % 2 ? Math.random() * tr.period : (tr.len - 0.3 - Math.random() * Math.max(0.1, smax - 0.3)) / 0.55;
+        tr.phase = ((cyc - t) % tr.period + tr.period) % tr.period;
+      });
     }
 
     function size() {
@@ -1065,9 +1082,9 @@ a.sled:hover .la { animation-duration: .35s; }
       setTimeout(() => led.classList.remove('tx'), 30 + (at + d) * 1000);
     });
   }
-  (function scheduleChirp() {
-    setTimeout(() => { if (document.visibilityState === 'visible') chirp(); scheduleChirp(); }, (20 + Math.random() * 40) * 1000);
-  })();
+  (function scheduleChirp(first) {
+    setTimeout(() => { if (document.visibilityState === 'visible') chirp(); scheduleChirp(); }, (first ? 5 + Math.random() * 4 : 20 + Math.random() * 40) * 1000);
+  })(true);
 
   /* ---------- start ---------- */
   const saved = localStorage.getItem(K.open);
