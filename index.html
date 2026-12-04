@@ -148,7 +148,8 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .cables .brim { fill: none; stroke: rgba(255,255,255,.09); stroke-width: .75; }
 .cables path.bhl { stroke: rgba(255,255,255,.26); stroke-width: .75; }
 .cables .slv { fill: #1d2026; stroke: rgba(0,0,0,.75); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
-.cables path.rib { stroke: #555c67; stroke-width: 1.5; stroke-linecap: butt; }
+.cables .rib { fill: none; stroke: #555c67; stroke-width: 1.1; }
+.cables .jkt { fill: var(--cc); stroke: rgba(0,0,0,.6); stroke-width: .9; }
 .cables path.slh { stroke: #7d8591; stroke-width: .9; }
 .cables .bsh { fill: rgba(0,0,0,.32); filter: blur(2px); }
 .cables:has(g.hot) g:not(.hot) { opacity: .4; }
@@ -257,7 +258,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .bezel .lcd.strip { font-weight: 400; padding: .875rem 1.125rem .8125rem; gap: 1.25rem; margin: .625rem 0; }
 .bezel .lcd.strip b { font-size: 1.5rem; }
 .bezel .lcd.strip span { font-size: 1.5rem; }
-.strip .ulogo { width: 2.25rem; height: 2.25rem; margin: -.375rem 0; flex: none; align-self: center; fill: #9cc8f6; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.6)); }
+.strip .ulogo { width: 2.25rem; height: 2.25rem; margin: -.375rem 0; flex: none; align-self: center; fill: #9cc8f6; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.6)); transform: translateY(.125rem); }
 
 /* vented blank: closes the rack under the chassis */
 .vented { grid-template-columns: 1.25rem 1fr 1.25rem; }
@@ -890,7 +891,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const nas = el('div', 'unit nas'); nas.dataset.n = 6;
   const nb = el('div', 'nas-body'), bez = el('div', 'bezel'), ttl = el('h3', 'lcd strip');
   const dlt = SRC.reduce((a, p) => a + (p.dl || 0), 0); const bzm = el('span', null, (dlt >= 1000 ? (Math.ceil(dlt / 100) / 10) + 'k' : dlt) + ' downloads'); bzm.title = 'Downloads through Unraid Community Applications';
-  ttl.append(ulogo, el('b', null, 'My Unraid plugins'), bzm);
+  ttl.append(ulogo, el('b', null, 'My Unraid Plugins'), bzm);
   const pled = el('i', 'pwr-led'); pled.title = 'Powered on';
   const bfans = deco('bfans'); bfans.append(fan(), fan(), fan(), fan());
   bez.append(ttl, bfans, deco('mesh'), pled);
@@ -1229,7 +1230,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       // bends: a soft drop off the port, concentric turns where the bundle goes down the manager (outer cables bend wider)
       const r1 = Math.max(2, Math.min(7, hy - py - 1)), rk = r + k * Math.min(gap, lane), rb = r + 2;
       const s0 = P.bottom - B.top + 10, off = hy - s0 > 18 ? [-3, 2, -2, 3, -3, 2][k % 6] : 0, qx = px + off;
-      const d = `M${px},${py} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${ny + cw - rb} Q${lx},${ny + cw} ${lx - rb},${ny + cw} H${nx + cw * 3} Q${nx + cw * 1.43},${ny + cw} ${nx},${ny}`;
+      const d = `M${px},${py} V${s0}${off ? ` C${px},${s0 + 4} ${qx},${s0 + 3} ${qx},${s0 + 8}` : ''} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${ny - rb} Q${lx},${ny} ${lx - rb},${ny} H${nx}`;
       const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid || 'nas';
       const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40]][k % 6]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
       const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
@@ -1243,14 +1244,14 @@ html.boot.lift .mxw canvas { opacity: 1; }
         mk('path', 'bhl', { d: `M${q.x + 1},${q.y + q.h * .6}V${q.y + 2}Q${q.x + 1},${q.y + 1} ${q.x + 2},${q.y + 1}H${q.x + q.w * .7}` });
       }
       for (const c of ['o', 'c', 'u', 's', 'h']) { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); q.setAttribute('class', c); g.append(q); }
-      // the boot's ribbed strain-relief tail, leaving along the cable's exit (down at the switch, sideways at the NIC);
-      // the coloured jacket comes out of its far end
-      for (const [x, y, dx, dy, q] of [[px, py, 0, 1, pb], [nx, ny, .82, .57, nb]]) {
-        const L = cw * 1.4, w0 = Math.max(cw + 4, q.ow * .5), w1 = cw + 1.5, ax = -dy, ay = dx, sx0 = x - dx * 1.5, sy0 = y - dy * 1.5, ex = x + dx * L, ey = y + dy * L;
-        mk('path', 'slv', { d: `M${sx0 + ax * w0 / 2},${sy0 + ay * w0 / 2}L${ex + ax * w1 / 2},${ey + ay * w1 / 2}Q${ex + dx * 1.5},${ey + dy * 1.5} ${ex - ax * w1 / 2},${ey - ay * w1 / 2}L${sx0 - ax * w0 / 2},${sy0 - ay * w0 / 2}Z` });
-        for (let t = 2.5; t < L - .5; t += 3) { const cx = x + dx * t, cy = y + dy * t, hw = (w0 + (w1 - w0) * t / L) / 2 - .75; mk('path', 'rib', { d: `M${cx + ax * hw},${cy + ay * hw}L${cx - ax * hw},${cy - ay * hw}` }); }
-        const sd = ay < 0 || (ay === 0 && ax < 0) ? 1 : -1; // the lit edge faces up (or left)
-        mk('path', 'slh', { d: `M${sx0 + sd * ax * (w0 / 2 - .9)},${sy0 + sd * ay * (w0 / 2 - .9)}L${ex + sd * ax * (w1 / 2 - .7)},${ey + sd * ay * (w1 / 2 - .7)}` });
+      for (const q of [pb, nb]) {
+        // the boot's ribbed strain-relief tail, seen end-on: it points straight at the viewer, so it sits centred on the
+        // jack as stepped rings over the cable, and the coloured jacket shows in its centre where it leaves toward the viewer
+        const tw = Math.max(cw + 5, q.ow * .56), th = Math.min(tw * .92, q.h + 2), tx = q.cx - tw / 2, ty = q.cy - th / 2, tr = Math.min(tw, th) * .4;
+        mk('rect', 'slv', { x: tx, y: ty, width: tw, height: th, rx: tr });
+        for (const f of [.78, .56]) mk('rect', 'rib', { x: q.cx - tw * f / 2, y: q.cy - th * f / 2, width: tw * f, height: th * f, rx: tr * f });
+        mk('circle', 'jkt', { cx: q.cx, cy: q.cy, r: cw * .42 });
+        mk('path', 'slh', { d: `M${tx + .9},${q.cy + th * .1}V${ty + tr}Q${tx + .9},${ty + .9} ${tx + tr},${ty + .9}H${q.cx + tw * .12}` });
       }
       cab.append(g);
     });
