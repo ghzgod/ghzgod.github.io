@@ -179,22 +179,23 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* switch */
 /* switch: a front LCD with link speed, duplex and live throughput, system lights, console port, 16 copper ports, two SFP+ cages */
 .switch { grid-template-columns: 1.25rem auto auto auto minmax(0, 1fr) auto 1.25rem; align-items: center; }
-.lcd.slcd { margin: 0 .875rem 0 1rem; padding: .3125rem .625rem .25rem; grid-template-columns: auto auto; column-gap: 1rem; row-gap: 0; }
-.slcd span { font-family: VT323, ui-monospace, monospace; font-size: 1rem; line-height: .9375rem; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lcd.slcd { margin: 0 .875rem 0 1rem; padding: .3125rem .625rem .25rem; grid-template-columns: var(--cell, 4.5rem) var(--cell, 4.5rem); column-gap: 1rem; row-gap: 0; }
+.slcd span { font-family: VT323, ui-monospace, monospace; font-size: 1rem; line-height: .9375rem; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); white-space: pre; font-variant-numeric: tabular-nums; }
 .slcd span:first-child { color: #9cc8f6; }
 .sys { display: grid; grid-template-columns: repeat(3, auto); column-gap: .5rem; row-gap: .1875rem; justify-items: center; margin-right: .875rem; }
 .sys i { width: .375rem; height: .375rem; border-radius: 50%; background: #46e08f; box-shadow: 0 0 .3125rem #46e08f; }
 .sys i:nth-child(2) { animation: sysb 2.4s steps(1, end) infinite; }
 @keyframes sysb { 50% { opacity: .25; } }
-.sys small, .con small { font-size: .5rem; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
-.con { display: grid; justify-items: center; gap: .0625rem; margin-right: .25rem; }
-.con small { line-height: 1; }
-.jack.cj { --w: 1.25rem; --h: 1.0625rem; }
-.jack.cj::after { content: ""; position: absolute; inset: -2px; border-radius: 3px; box-shadow: 0 0 0 1.5px #5d93c9; }
+.sys small { font-size: .5rem; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
+.con { margin: -.5rem .375rem 0 0; }
+/* console port: the same jack as the data ports, blue-rimmed, its name printed underneath like the port numbers */
+.jack.cj { display: block; }
+.jack.cj::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 1.5px #5d93c9; pointer-events: none; }
 .ports { display: grid; grid-template-columns: repeat(16, 1.5rem); gap: .1875rem; justify-content: end; padding: 0 .625rem; }
 .prt { --w: 1.5rem; --h: 1.3125rem; }
 /* port numbers printed under each jack, ports grouped in blocks of eight */
-.prt b { position: absolute; top: calc(100% + 1px); left: 0; right: 0; text-align: center; font-size: .5rem; line-height: 1; font-weight: 700; color: var(--ink2); }
+.prt b, .cj b { position: absolute; top: calc(100% + 1px); left: 0; right: 0; text-align: center; font-size: .5rem; line-height: 1; font-weight: 700; color: var(--ink2); }
+.cj b { left: 50%; right: auto; transform: translateX(-50%); letter-spacing: .04em; white-space: nowrap; }
 .prt:nth-child(8) { margin-right: .5rem; }
 .ports { margin-top: -.5rem; }
 .prt.hot { outline: 1.5px solid var(--acc); outline-offset: 1px; }
@@ -305,8 +306,6 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 @keyframes lk { 50% { background: color-mix(in oklab, var(--acc) 25%, var(--face)); } }
 /* glass keys on the server screen: open site lights up, details slides the tray out and back in */
 .okey:active { transform: translateY(1px); }
-.hit svg { transition: transform .35s cubic-bezier(.16,1,.3,1); }
-.srv.open .hit svg { transform: rotate(180deg); }
 .srv { cursor: pointer; }
 
 /* tray: the server slides out on its rails */
@@ -339,6 +338,10 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .nas { grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem; }
 .nas-body { display: grid; grid-template-rows: auto 1fr; gap: .625rem; padding: .75rem .875rem .875rem; }
 .bezel { display: flex; align-items: center; gap: 1rem; padding: 0 .25rem; }
+/* the chassis breathes through the same fans as the servers, at the same size */
+.bfans { display: flex; gap: .375rem; flex: none; }
+.bfans .fan { width: var(--fw, 5.875rem); }
+.bezel .lcd.strip { align-self: stretch; align-items: center; margin: 0; }
 .tag .dl { display: inline-flex; align-items: center; gap: .3125rem; font-size: .8125rem; font-weight: 600; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tag .dl svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .pwr-led { width: .5rem; height: .5rem; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px color-mix(in oklab, var(--ok) 70%, transparent); }
@@ -409,6 +412,9 @@ a.sled:hover .la { animation-duration: .35s; }
   .strip span { font-size: 1rem; }
   .pl .mesh { display: none; }
   .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
+  .bezel { flex-wrap: wrap; row-gap: .625rem; }
+  .bezel .lcd.strip { flex-basis: 100%; }
+  .bfans { margin-left: auto; }
   .bezel .lcd.strip b, .bezel .lcd.strip span { font-size: 1.125rem; }
   .tag .dl .w { display: none; }
   .sys, .con { display: none; }
@@ -702,9 +708,9 @@ html.boot.lift .mxw canvas { opacity: 1; }
   // a dot-matrix theme key in the screen's top-right corner
   const DOT = {
     sun:  ['00000100000', '01000000010', '00001110000', '00011111000', '00111111100', '10111111101', '00111111100', '00011111000', '00001110000', '01000000010', '00000100000'],
-    eject: ['00000000000', '00000100000', '00001110000', '00011111000', '00111111100', '01111111110', '00000000000', '01111111110', '01111111110', '00000000000', '00000000000'],
+    info:  ['00011111000', '00100000100', '01000100010', '10000000001', '10001100001', '10000100001', '10000100001', '10000100001', '01001110010', '00100000100', '00011111000'],
+    close: ['00000000000', '01000000010', '00100000100', '00010001000', '00001010000', '00000100000', '00001010000', '00010001000', '00100000100', '01000000010', '00000000000'],
     open:  ['00000011111', '00000000011', '00000000101', '11110001001', '10000010001', '10000100000', '10000000001', '10000000001', '10000000001', '10000000001', '11111111111'],
-    play:  ['00000000000', '00110000000', '00111000000', '00111100000', '00111110000', '00111111000', '00111110000', '00111100000', '00111000000', '00110000000', '00000000000'],
     moon: ['00001111000', '00111100000', '01111000000', '01110000000', '11110000000', '11110000000', '11110000000', '01111000001', '01111100010', '00111111100', '00001111000'],
   };
   const dotSvg = (rows) => { const v = svg(rows.map((r, y) => [...r].map((c, x) => '<circle cx="' + (x + .5) + '" cy="' + (y + .5) + '" r=".4"' + (c === '1' ? '' : ' class="off"') + '/>').join('')).join('')); v.setAttribute('viewBox', '0 0 11 11'); return v; };
@@ -739,9 +745,9 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const btns = el('span', 'btns'); btns.append(el('span', 'idk'), el('small', null, 'ID'), el('span', 'pwr'), el('small', null, 'PWR'));
     const fans = deco('fans'); fans.append(fan(), fan(), fan(), fan(), el('span', 'mesh'));
     const hit = el('button', 'okey hit'); hit.type = 'button'; hit.title = 'Show details'; hit.setAttribute('aria-label', 'Show ' + p.n + ' details'); hit.setAttribute('aria-expanded', 'false'); hit.setAttribute('aria-controls', 'tray-' + p.id);
-    hit.append(dotSvg(DOT.eject));
+    hit.append(dotSvg(DOT.info));
     const visit = el('a', 'okey visit'); visit.href = p.u; visit.setAttribute('aria-label', p.go); visit.title = p.go;
-    visit.append(dotSvg(p.id === 'ed' ? DOT.play : DOT.open));
+    visit.append(dotSvg(DOT.open));
     const keys = el('span', 'okeys lkeys'); keys.append(hit, visit); lcd.append(keys);
     const j1 = el('span', 'jack rjp on'); j1.append(el('i'), el('i'));
     j1.style.setProperty('--d', (1.1 + Math.random() * 0.9).toFixed(2) + 's'); j1.style.setProperty('--dl', (-Math.random() * 2).toFixed(2) + 's');
@@ -768,9 +774,10 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
 
   const sw = el('div', 'unit switch'); sw.dataset.n = 1; sw.setAttribute('aria-hidden', 'true');
-  const slcd = el('span', 'lcd slcd'); const sl = ['1000M FDX', 'LNK 00/16', 'UP 0.0MB/s', 'DN 0.0MB/s'].map((t) => el('span', null, t)); slcd.append(...sl);
+  const slcd = el('span', 'lcd slcd'); const mbs = (v) => v.toFixed(1).padStart(4, ' ') + 'MB/s';
+  const sl = ['1000M FDX', 'LNK 00/16', 'UP ' + mbs(0), 'DN ' + mbs(0)].map((t) => el('span', null, t)); slcd.append(...sl);
   const sys = el('span', 'sys'); sys.append(el('i'), el('i'), el('i'), el('small', null, 'PWR'), el('small', null, 'SYS'), el('small', null, 'FAN'));
-  const con = el('span', 'con'); con.append(el('small', null, 'CONSOLE'), el('span', 'jack cj'));
+  const con = el('span', 'con'), cj = el('span', 'jack cj'); cj.append(el('b', null, 'CONSOLE')); con.append(cj);
   const ports = el('span', 'ports');
   for (let i = 0; i < 16; i++) { const q = el('span', 'jack prt'); q.append(el('i'), el('i'), el('b', null, String(i + 1))); ports.append(q); }
   const sfps = el('span', 'sfps'); for (let i = 0; i < 2; i++) { const c = el('span'); c.append(el('i')); sfps.append(c); }
@@ -780,7 +787,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     if (document.hidden) return;
     const n = ports.querySelectorAll('.lit').length;
     upM = n ? Math.max(2, Math.min(48, upM + (Math.random() - .45) * 6)) : 0; dnM = n ? Math.max(.4, Math.min(12, dnM + (Math.random() - .5) * 1.6)) : 0;
-    sl[2].textContent = 'UP ' + upM.toFixed(1) + 'MB/s'; sl[3].textContent = 'DN ' + dnM.toFixed(1) + 'MB/s';
+    sl[2].textContent = 'UP ' + mbs(upM); sl[3].textContent = 'DN ' + mbs(dnM);
   }, 1800);
   sw.append(ear(), slcd, sys, con, ports, sfps, ear());
   const topBrush = brush();
@@ -795,7 +802,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const dlt = SRC.reduce((a, p) => a + (p.dl || 0), 0); const bzm = el('span', null, (dlt >= 1000 ? (Math.ceil(dlt / 100) / 10) + 'k' : dlt) + ' downloads'); bzm.title = 'Downloads through Unraid Community Applications';
   ttl.append(ulogo, el('b', null, 'My Unraid plugins'), bzm);
   const pled = el('i', 'pwr-led'); pled.title = 'Powered on';
-  bez.append(ttl, deco('mesh'), pled);
+  const bfans = deco('bfans'); bfans.append(fan(), fan());
+  bez.append(ttl, deco('mesh'), bfans, pled);
   const cage = el('div', 'cage');
   SRC.forEach((p, i) => {
     const a = el('a', 'sled'); a.href = REPO + p.name; a.dataset.name = p.name; a.style.setProperty('--d', (1.1 + i * 0.37) + 's');
@@ -808,11 +816,12 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const blank = el('div', 'sled blank'); blank.append(el('span', 'latch'), el('span', 'vent'), el('span', 'tag', 'Open bay'));
   cage.append(blank);
   nb.append(bez, cage); nas.append(ear(), nb, ear());
+  setTimeout(() => spin(nas, true), 900);
   units.append(brush(), nas, brush());
 
   /* ---------- open one server at a time; the choice survives a refresh ---------- */
   function setOpen(id, animate) {
-    units.querySelectorAll('.srv').forEach((u) => { const o = u.dataset.pid === id; u.classList.toggle('open', o); u.querySelector('.hit').setAttribute('aria-expanded', String(o)); const h = u.querySelector('.hit'); h.title = o ? 'Hide details' : 'Show details'; h.setAttribute('aria-label', (o ? 'Hide ' : 'Show ') + SITES.find((p) => p.id === u.dataset.pid).n + ' details'); });
+    units.querySelectorAll('.srv').forEach((u) => { const o = u.dataset.pid === id; u.classList.toggle('open', o); u.querySelector('.hit').setAttribute('aria-expanded', String(o)); const h = u.querySelector('.hit'); if ((h.dataset.o === '1') !== o) { h.dataset.o = o ? '1' : ''; h.replaceChildren(dotSvg(o ? DOT.close : DOT.info)); } h.title = o ? 'Hide details' : 'Show details'; h.setAttribute('aria-label', (o ? 'Hide ' : 'Show ') + SITES.find((p) => p.id === u.dataset.pid).n + ' details'); });
     units.querySelectorAll('.tray').forEach((t) => {
       if (!animate) t.style.transition = 'none';
       sizeTray(t); t.classList.toggle('open', t.dataset.pid === id);
@@ -1047,6 +1056,10 @@ html.boot.lift .mxw canvas { opacity: 1; }
     }
     units.querySelectorAll('.srv').forEach((d) => { const f = d.querySelector('.fans'), cs = getComputedStyle(f);
       d.style.setProperty('--fw', Math.min(6 * parseFloat(getComputedStyle(document.documentElement).fontSize), (d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.rowGap)) / 2) + 'px'); });
+    // the Unraid chassis fans match a server's fans, then the chassis re-snaps to its new height
+    const s0 = units.querySelector('.srv');
+    if (s0) { nas.style.setProperty('--fw', units.clientWidth > 760 ? s0.style.getPropertyValue('--fw') : s0.querySelector('.fans').style.getPropertyValue('--pw'));
+      nas.style.height = ''; const k = Math.ceil((nas.getBoundingClientRect().height + 2) / ub - 0.01); nas.style.height = (Math.max(k, +nas.dataset.n) * ub - 2) + 'px'; }
     units.querySelectorAll('.tray').forEach(sizeTray);
     posts(); cables();
   }
