@@ -199,7 +199,8 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* switch */
 /* switch: a front LCD with link speed, duplex and live throughput, system lights, console port, 16 copper ports, two SFP+ cages */
 .switch { grid-template-columns: 1.25rem auto auto auto minmax(0, 1fr) auto 1.25rem; align-items: center; }
-.lcd.slcd { margin: 0 .875rem 0 1rem; padding: .3125rem .625rem .25rem; grid-template-columns: var(--cell, 4.5rem) var(--cell, 4.5rem); column-gap: 1rem; row-gap: 0; }
+/* one rack unit tall less an equal 3px band of chassis above and below, the two text rows centred inside */
+.lcd.slcd { margin: 0 .875rem 0 1rem; height: calc(var(--ub, 44px) - 8px); align-content: center; padding: 0 .625rem; grid-template-columns: var(--cell, 4.5rem) var(--cell, 4.5rem); column-gap: 1rem; row-gap: 0; }
 .slcd span { font-family: VT323, ui-monospace, monospace; font-size: 1rem; line-height: .9375rem; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); white-space: pre; font-variant-numeric: tabular-nums; }
 .slcd span:first-child { color: #9cc8f6; }
 .sys { display: grid; grid-template-columns: repeat(3, auto); column-gap: .5rem; row-gap: .1875rem; justify-items: center; margin-right: .875rem; }
@@ -299,6 +300,9 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .lcd { position: relative; display: grid; gap: .375rem; min-width: 0; padding: .625rem .875rem .6875rem; border-radius: .3125rem; overflow: hidden;
   background: radial-gradient(circle, rgba(140,188,242,.075) .5px, transparent .75px) 0 0 / 3px 3px, linear-gradient(180deg, #060b13, #03070d);
   box-shadow: 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.45), inset 0 .375rem .75rem -.25rem rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.85), inset 0 0 0 2px rgba(255,255,255,.035); }
+/* every display brightens a touch under the pointer, like a panel waking up */
+.lcd, .oled { transition: filter .2s; }
+.lcd:hover, .oled:hover { filter: brightness(1.2); }
 .lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(168deg, rgba(255,255,255,.07), rgba(255,255,255,0) 38%); }
 .lcd .nm { font-family: Doto, ui-monospace, monospace; font-weight: 800; font-size: 1.5rem; line-height: 1.05; letter-spacing: .02em; color: #9cc8f6; text-shadow: 0 0 .375rem rgba(82,142,220,.6); overflow-wrap: anywhere; }
 .lcd .ds { font-family: VT323, ui-monospace, monospace; font-size: 1.1875rem; line-height: 1.05; color: #73a5dd; text-shadow: 0 0 .3125rem rgba(82,142,220,.45); max-width: 70ch; }
@@ -1148,7 +1152,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     sl[1].textContent = 'LNK ' + two(vis.filter((q) => q.classList.contains('lit')).length) + '/' + two(vis.length);
   }
   function snapRack() {
-    const ub = uPx();
+    const ub = uPx(); units.style.setProperty('--ub', ub + 'px');
     units.querySelectorAll('.srv').forEach((d) => d.style.removeProperty('--fw'));
     // stacked faces: four square fans across the bottom, at most 5rem each, the vent takes what is left
     units.querySelectorAll('.srv .fans').forEach((f) => { const cs = getComputedStyle(f), g = parseFloat(cs.columnGap) || 0;
