@@ -225,7 +225,6 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .cj b { left: 50%; right: auto; transform: translateX(-50%); letter-spacing: .04em; white-space: nowrap; }
 .prt:nth-child(8) { margin-right: .5rem; }
 .ports { margin-top: -.5rem; }
-.prt.hot { outline: 1.5px solid var(--acc); outline-offset: 1px; }
 .sfps { display: flex; gap: .375rem; padding-right: .875rem; }
 .sfps span { width: 1.875rem; height: 1.125rem; border-radius: 2px; position: relative; background: linear-gradient(180deg, var(--shield1), var(--shield2)); box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
 .sfps span::before { content: ""; position: absolute; inset: .1875rem .1875rem .25rem; border-radius: 1px; background: #020306; }
@@ -263,7 +262,20 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .bezel .lcd.strip { font-weight: 400; padding: .875rem 1.125rem .8125rem; gap: 1.25rem; margin: .625rem 0; }
 .bezel .lcd.strip b { font-size: 1.5rem; }
 .bezel .lcd.strip span { font-size: 1.5rem; }
-.strip .ulogo { width: 2.25rem; height: 2.25rem; margin: -.375rem 0; flex: none; align-self: center; fill: #9cc8f6; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.6)); transform: translateY(.125rem); }
+.strip .ulogo { width: 2.25rem; height: 2.25rem; margin: -.375rem 0; flex: none; align-self: center; fill: #9cc8f6; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.6)); overflow: visible; }
+/* the Unraid mark as nine bars; each turns over 180 degrees about the middle line in turn, so a wave runs across it */
+.ulogo rect { transform-box: view-box; transform-origin: 12px 12px; animation: uwave 3.6s cubic-bezier(.65,0,.35,1) infinite; animation-delay: calc(var(--x) * 38ms); }
+@keyframes uwave { 0%, 8% { transform: scaleY(1); } 22%, 52% { transform: scaleY(-1); } 66%, 100% { transform: scaleY(1); } }
+/* the plugins screen follows the sled under the pointer: its name and figures, or the summary of all of them */
+.bezel .strip .upane { display: grid; gap: .375rem; flex: 1; min-width: 0; }
+.bezel .strip .upane > span { font-size: 1.25rem; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.bezel .strip .upane > b { overflow: hidden; text-overflow: ellipsis; }
+.upane.swap { animation: ublink .28s steps(2) 1; }
+@keyframes ublink { 0% { opacity: .2; } 100% { opacity: 1; } }
+.bezel .strip .uanim { flex: none; display: grid; justify-items: end; gap: .25rem; }
+.uanim canvas { width: 10.5rem; height: 3.75rem; display: block; }
+.bezel .strip .uanim > span { font-size: 1rem; color: #6f95c4; text-shadow: none; white-space: pre; }
+@media (prefers-reduced-motion: reduce) { .ulogo rect, .upane.swap { animation: none; } }
 
 /* vented blank: closes the rack under the chassis */
 .vented { grid-template-columns: 1.25rem 1fr 1.25rem; }
@@ -497,6 +509,12 @@ a.sled:hover .la { animation-duration: .35s; }
   .pl .mesh { display: none; }
   .bezel .lcd.strip { padding: .625rem .75rem .5625rem; gap: .5rem .75rem; }
   .bezel .lcd.strip b, .bezel .lcd.strip span { font-size: 1.125rem; }
+  .bezel .strip .upane { flex-basis: calc(100% - 3rem); }
+  .bezel .strip .upane > b { white-space: normal; overflow: visible; }
+  .bezel .strip .upane > span { font-size: 1rem; white-space: pre-wrap; overflow: visible; }
+  .bezel .strip .uanim { flex-basis: 100%; justify-items: stretch; }
+  .uanim canvas { width: 100%; }
+  .bezel .strip .uanim > span { font-size: .9375rem; justify-self: end; }
   .tag { padding: .5rem .5rem .625rem; }
   .tag b { font-size: .875rem; hyphens: auto; }
   .sys, .con { display: none; }
@@ -649,6 +667,58 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const STAR = '<path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.48 1.08 6.33L12 17.3l-5.68 2.99 1.08-6.33-4.6-4.48 6.36-.92z"/>';
   function starEl(n, label) { const sp = el('span', 'star'); sp.title = label || (n + (n === 1 ? ' star' : ' stars') + ' on GitHub'); sp.append(svg(STAR), document.createTextNode(fmtK(n))); return sp; }
   const DL = '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>';
+  /* ---------- the plugins screen: the summary, or the sled under the pointer, beside a dot-matrix disk platter ---------- */
+  function nasScreen(cage, pane, cv, cap) {
+    // each figure keeps its number and word together (a no-break space), so a narrow screen wraps between figures, never inside one
+    const st = { i: null }, line = (...xs) => xs.filter(Boolean).map((x) => x.replace(' ', '\u00a0')).join('   ');
+    const figs = (p) => line(p.dl && p.dl.toLocaleString() + ' DOWNLOADS', p.s + (p.s === 1 ? ' STAR' : ' STARS'));
+    const show = () => {
+      const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), stars = SRC.reduce((a, q) => a + q.s, 0);
+      pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), el('span', null, p ? figs(p) : line(SRC.length + ' PLUGINS', dl.toLocaleString() + ' DOWNLOADS', stars + ' STARS')));
+      pane.title = p ? '' : 'Downloads through Unraid Community Applications';
+      pane.classList.remove('swap'); void pane.offsetWidth; pane.classList.add('swap');
+    };
+    const pick = (e) => { const a = e.target.closest('a.sled'), i = a ? [...cage.children].indexOf(a) : null; if (i !== st.i) { st.i = i; show(); } };
+    cage.addEventListener('pointerover', pick); cage.addEventListener('focusin', pick);
+    cage.addEventListener('pointerleave', () => { if (st.i != null) { st.i = null; show(); } });
+    cage.addEventListener('focusout', (e) => { if (!cage.contains(e.relatedTarget)) { st.i = null; show(); } });
+    show();
+    // a drive seen from above, drawn on the glass's 3px dot pitch: the platter spins, the arm seeks, and it reads the hovered plugin's track
+    const g = cv.getContext('2d'), PITCH = 3; let W = 0, H = 0, cols = 0, rows = 0, dpr = 1, vis = false, raf = 0;
+    let ang = 0, armR = .55, target = .55, nextSeek = 0, readUntil = 0, last = 0;
+    const size = () => { dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cols = Math.floor(W / PITCH); rows = Math.floor(H / PITCH); };
+    const draw = (t) => {
+      raf = 0; const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; ang += dt * 9;
+      const R = rows / 2 - .5, cx = cols - R - 12, cy = rows / 2 - .5, px = cx + R + 9, py = cy + R * .35, L = Math.hypot(px - cx, py - cy) * .98;
+      if (st.i != null) target = .3 + st.i * .15; else if (t > nextSeek) { target = .25 + Math.random() * .65; nextSeek = t + 500 + Math.random() * 1300; }
+      const before = Math.abs(armR - target); armR += (target - armR) * .16; if (before > .02 && Math.abs(armR - target) < .02) readUntil = t + 380;
+      // the head is the point on the arm's circle (radius L about the pivot) whose distance from the spindle is the wanted track radius
+      const want = armR * R, pc = Math.atan2(cy - py, cx - px); let lo = pc, hi = pc + Math.PI / 2, hx = 0, hy = 0;
+      for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; hx = px + L * Math.cos(m); hy = py + L * Math.sin(m); if (Math.hypot(hx - cx, hy - cy) > want) hi = m; else lo = m; }
+      const reading = t < readUntil || st.i != null, ax = hx - px, ay = hy - py, aa = ax * ax + ay * ay;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); let v = 0;
+        if (d <= R + .3) { v = .1; if (Math.abs(d - R) < .5) v = .32; const a = ((Math.atan2(dy, dx) - ang) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); v += Math.max(0, .32 - a * .12);
+          if (d < 1.2) v = .85; if (st.i != null && Math.abs(d - want) < .55) v = Math.max(v, .45); }
+        const tt = Math.max(0, Math.min(1, ((x - px) * ax + (y - py) * ay) / aa));
+        if (Math.hypot(x - px - ax * tt, y - py - ay * tt) < .6) v = Math.max(v, .75); if (Math.hypot(x - px, y - py) < 1.3) v = Math.max(v, .6);
+        if (Math.hypot(x - hx, y - hy) < .9) v = reading ? (Math.sin(t / 30) > 0 ? 1 : .55) : .95;
+        v = Math.min(1, v); if (v < .04) continue;
+        g.fillStyle = 'rgba(' + Math.round(70 + 150 * v) + ',' + Math.round(120 + 110 * v) + ',' + Math.round(190 + 60 * v) + ',' + (.25 + .75 * v) + ')';
+        const r = v > .7 ? 1.15 : 1; g.fillRect(x * PITCH + 1.5 - r, y * PITCH + 1.5 - r, r * 2, r * 2);
+      }
+      cap.textContent = st.i == null ? 'SEEKING' : 'READING TRACK ' + (st.i + 1);
+      if (vis && !reduced && !document.hidden) raf = requestAnimationFrame(draw);
+    };
+    const go = () => { if (!raf && vis) raf = requestAnimationFrame(draw); };
+    new ResizeObserver(() => { size(); go(); }).observe(cv);
+    new IntersectionObserver((e) => { vis = e[0].isIntersecting; go(); }).observe(cv);
+    document.addEventListener('visibilitychange', go);
+    // with reduced motion the platter is a still picture, redrawn only when the hovered sled changes
+    if (reduced) { cage.addEventListener('pointerover', go); cage.addEventListener('pointerleave', () => setTimeout(go)); }
+  }
+
   function plugMeta(p, m) {
     m.textContent = ''; m.append(starEl(p.s));
     if (p.dl) { const dl = el('span', 'dl'); dl.title = 'Downloads through Unraid Community Applications'; dl.append(svg(DL), document.createTextNode(p.dl.toLocaleString()), el('span', 'w', ' downloads')); m.append(dl); }
@@ -848,7 +918,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const startBed = () => load('ambient.m4a').then((b) => {
       if (bed || !on) return; const d = b.getChannelData(0); let a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < 1e-5) a++; while (z > a && Math.abs(d[z]) < 1e-5) z--;
       const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = a / b.sampleRate; s.loopEnd = (z + 1) / b.sampleRate;
-      lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(.07, ctx.currentTime + 2.5);
+      lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(.04, ctx.currentTime + 2.5);
       s.connect(lp).connect(g).connect(out); s.start(0, s.loopStart); bed = s; }).catch(() => {});
     const scheduleIdle = () => { clearTimeout(idle); idle = setTimeout(() => { if (on && ctx && ctx.state === 'running') shot('disk_chatter.mp3', .06); scheduleIdle(); }, (60 + Math.random() * 60) * 1000); };
     function wake() {
@@ -962,13 +1032,16 @@ html.boot.lift .mxw canvas { opacity: 1; }
   units.append(head, sw, topBrush, plate('Online servers', '0 of ' + SITES.length, null, 'live'));
   LIVE.forEach((p) => units.append(...server(p)));
   GAMES.forEach((p) => units.append(...server(p)));
-  const ulogo = svg('<path d="M11.406 8.528h1.17v6.926h-1.17zM1.17 15.454H0V8.528h1.17zm4.534.828h1.17v2.645h-1.17zm-2.86-2.969h1.169v4.282h-1.17zm5.703 0h1.17v4.282h-1.17zM22.83 8.528H24v6.926h-1.17zm-4.534-.81h-1.17V5.073h1.17zm2.86 2.95h-1.169V6.406h1.17zm-5.72 0h-1.17V6.406h1.17z"/>');
+  // the Unraid mark, one rect per bar so each can turn over on its own
+  const ulogo = svg([[0, 8.528, 1.17, 6.926], [2.844, 13.313, 1.169, 4.282], [5.704, 16.282, 1.17, 2.645], [8.547, 13.313, 1.17, 4.282], [11.406, 8.528, 1.17, 6.926],
+    [14.266, 6.406, 1.17, 4.262], [17.126, 5.073, 1.17, 2.645], [19.987, 6.406, 1.169, 4.262], [22.83, 8.528, 1.17, 6.926]]
+    .map(([x, y, w, h], i) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" style="--x:' + i * 3 + '"/>').join(''));
   ulogo.setAttribute('class', 'ulogo');
   // Unraid plugins: a storage chassis with one hot-swap sled per plugin and a blank cover in the spare bay
   const nas = el('div', 'unit nas'); nas.dataset.n = 6; nas.dataset.pid = 'nas';
   const nb = el('div', 'nas-body'), bez = el('div', 'bezel'), ttl = el('h3', 'lcd strip');
-  const dlt = SRC.reduce((a, p) => a + (p.dl || 0), 0); const bzm = el('span', null, (dlt >= 1000 ? (Math.ceil(dlt / 100) / 10) + 'k' : dlt) + ' downloads'); bzm.title = 'Downloads through Unraid Community Applications';
-  ttl.append(ulogo, el('b', null, 'My Unraid Plugins'), bzm);
+  const upane = el('span', 'upane'), uanim = el('span', 'uanim'), ucv = el('canvas'), ucap = el('span'); ucv.setAttribute('aria-hidden', 'true'); uanim.append(ucv, ucap);
+  ttl.append(ulogo, upane, uanim);
   const pled = el('i', 'pwr-led'); pled.title = 'Powered on';
   const bfans = deco('bfans'); bfans.append(fan(), fan(), fan(), fan());
   bez.append(ttl, bfans, deco('mesh'), pled);
@@ -983,7 +1056,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   });
   const blank = el('div', 'sled blank'); blank.append(el('span', 'latch'), el('span', 'vent'), el('span', 'tag', 'Open bay'));
   cage.append(blank);
-  nb.append(bez, cage); nas.classList.add('lit'); const usb = deco('usb'); usb.append(el('span', 'uport'), el('small', null, 'BOOT'));
+  nb.append(bez, cage); nasScreen(cage, upane, ucv, ucap); nas.classList.add('lit'); const usb = deco('usb'); usb.append(el('span', 'uport'), el('small', null, 'BOOT'));
   nas.append(ear(), deco('handle'), nb, nicPanel(), usb, deco('handle'), ear());
   setTimeout(() => spin(nas, true), 900);
   const vented = el('div', 'unit vented'); vented.dataset.n = 1; vented.setAttribute('aria-hidden', 'true'); vented.append(ear(), el('span', 'mesh'), ear());
