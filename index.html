@@ -316,12 +316,12 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .fans { display: grid; grid-template-columns: repeat(2, var(--fw, 4rem)); grid-template-rows: repeat(2, var(--fw, 4rem)); gap: .375rem; padding: .75rem 0 .75rem .875rem; align-content: center; }
 .fans .fan { width: auto; height: auto; min-height: 0; }
 .fans .mesh { display: none; }
-.fan { flex: none; width: 3rem; aspect-ratio: 1; position: relative; border-radius: .375rem;
+.fan { flex: none; width: 3rem; height: 3rem; position: relative; border-radius: .375rem; overflow: hidden;
   background: radial-gradient(circle at 13% 13%, var(--meshhole) 1.5px, transparent 2px), radial-gradient(circle at 87% 13%, var(--meshhole) 1.5px, transparent 2px),
     radial-gradient(circle at 13% 87%, var(--meshhole) 1.5px, transparent 2px), radial-gradient(circle at 87% 87%, var(--meshhole) 1.5px, transparent 2px), var(--bay);
   box-shadow: inset 0 0 0 1px var(--bayline), inset 0 1px 0 rgba(255,255,255,.06), 0 1px 0 rgba(0,0,0,.25); }
 .fan svg { position: absolute; inset: .125rem; width: calc(100% - .25rem); height: calc(100% - .25rem); }
-.fan .rot { border-radius: 50%; background: radial-gradient(circle, #0d1117 0 55%, #030406 100%); box-shadow: inset 0 1px 3px rgba(0,0,0,.8); }
+.fan .rot { border-radius: 50%; clip-path: circle(50%); background: radial-gradient(circle, #0d1117 0 55%, #030406 100%); box-shadow: inset 0 1px 3px rgba(0,0,0,.8); }
 .fan .rot path { fill: var(--blade); stroke: rgba(255,255,255,.12); stroke-width: .4; }
 .fan .rot circle { fill: #1f252c; }
 .fan .grd { fill: none; stroke: var(--guard); stroke-width: 1.1; }
@@ -389,8 +389,9 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .nas-body { display: grid; grid-template-rows: auto 1fr; gap: .625rem; padding: .75rem .875rem .875rem; }
 .bezel { display: flex; align-items: center; gap: .875rem; padding: 0 .25rem; }
 /* the chassis breathes through the same fans as the servers, at the same size */
-.bfans { display: flex; gap: .375rem; flex: none; }
-.bfans .fan { width: var(--fw, 5.875rem); }
+.bfans { display: flex; align-items: flex-start; gap: .375rem; flex: none; }
+/* a fixed square, like a server fan's grid cell; never left to aspect-ratio, which iOS Safari drops in a flex row */
+.bfans .fan { width: var(--fw, 5.875rem); height: var(--fw, 5.875rem); }
 .bfans .fan:nth-child(n+3), .bezel > .mesh { display: none; }
 .bezel .lcd.strip { align-self: stretch; align-items: center; margin: 0; flex: 1 1 auto; min-width: 0; }
 .tag .dl { display: inline-flex; align-items: center; gap: .3125rem; font-size: .8125rem; font-weight: 600; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
