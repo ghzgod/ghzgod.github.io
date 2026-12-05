@@ -1804,7 +1804,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   function setHot(id) {
     if (id === hotId) return; hotId = id;
     cab.querySelectorAll('g').forEach((g) => g.classList.toggle('hot', g.dataset.pid === id));
-    const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.clip:not(.pclip)'); if (hg && ov) cab.insertBefore(hg, ov);
+    const hg = cab.querySelector('g.net.hot:not(.jk)'), ov = cab.querySelector('.clip:not(.pclip)'); if (hg && ov) cab.insertBefore(hg, ov);
     const k = [...units.querySelectorAll('.srv, .nas')].findIndex((u) => u.dataset.pid === id);
     [...ports.children].forEach((q, i) => q.classList.toggle('hot', i === k));
     units.querySelectorAll('.srv, .nas').forEach((u) => u.classList.toggle('hot', u.dataset.pid === id));
