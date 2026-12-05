@@ -64,33 +64,73 @@ html { scrollbar-color: var(--line) var(--page); }
 .page { max-width: 110rem; margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem) clamp(.75rem, 3vw, 2.5rem) 3rem;
   display: grid; grid-template-columns: 21.5rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 
-/* ---------- identity ---------- */
-.id { position: sticky; top: 2rem; display: grid; gap: 1.75rem; }
+/* ---------- identity: a tablet on two arms beside the rack, its home screen a set of widgets on the rack's own glass ---------- */
+/* as tall as the window allows: its top meets the rack's top when scrolled up, its bottom meets the rack's bottom when scrolled down */
+.id { --pt: clamp(1rem, 3vw, 2.5rem); position: sticky; top: var(--pt); min-height: calc(100vh - var(--pt) - 3rem); display: flex; flex-direction: column; padding: .5rem; border-radius: 1.75rem; background: #0b0c0e;
+  box-shadow: 0 0 0 .1875rem #b9bec5, 0 0 0 .25rem #7d838b, 0 1.75rem 3rem -1.25rem rgba(0,0,0,.6); }
+:root:not([data-theme=light]) .id { box-shadow: 0 0 0 .1875rem #4a4f56, 0 0 0 .25rem #24272b, 0 1.75rem 3rem -1.25rem rgba(0,0,0,.7); }
+.id .cam { position: absolute; left: calc(50% - .1875rem); top: .1875rem; width: .375rem; height: .375rem; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #2d3d55, #07090c 70%); }
+/* the wallpaper is the rack's own glass in both themes: near-black blue, its dot pitch, lit from behind by the status display's blue */
+.tscreen { --ink: #d4e5fa; --fg2: #73a5dd; --ink2: #5f8bbd; --acc: #73a5dd; --line: rgba(115,165,221,.16); --page: #03070d; color: var(--ink);
+  position: relative; flex: 1; display: flex; flex-direction: column; gap: .75rem; padding: .75rem .75rem .5rem; border-radius: 1.3125rem; overflow: hidden;
+  background: radial-gradient(circle, rgba(140,188,242,.075) .5px, transparent .75px) 0 0 / 3px 3px, radial-gradient(70% 32% at 50% 0%, rgba(82,142,220,.24), transparent 75%), radial-gradient(90% 40% at 50% 100%, rgba(82,142,220,.12), transparent 75%), linear-gradient(180deg, #060b13, #03070d);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.85), inset 0 .375rem .75rem -.25rem rgba(0,0,0,.9); }
+/* the status bar: the visitor's own clock, wifi, and a battery on charge from the rack */
+.sbar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: -.25rem .5rem 0; font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sbar .ic { display: flex; align-items: center; gap: .375rem; }
+.sbar svg { height: .75rem; width: auto; fill: currentColor; }
+/* a widget: frosted blue glass over the wallpaper */
+.wid, .stat, .upw { border-radius: 1.25rem; padding: .875rem; background: linear-gradient(180deg, rgba(115,165,221,.1), rgba(115,165,221,.04)); box-shadow: inset 0 0 0 1px rgba(115,165,221,.2), inset 0 1px 0 rgba(156,200,246,.14), 0 .5rem 1.25rem -.75rem rgba(0,0,0,.8); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.wid { display: grid; gap: .625rem; }
+.id .who h1 { color: #e3eefc; }
+.id .slogan { font-size: 1.0625rem; white-space: normal; margin: 0; }
+/* two small widgets above one medium, every widget the same height; the spare height is shared between the rows */
+.stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(9.25rem, 1fr); gap: .75rem; min-height: 0; }
+.stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 1rem; row-gap: .5rem; min-width: 0; margin: 0; }
+.stat.md { grid-column: 1 / -1; }
+.stat dt { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; gap: .5rem; min-width: 0; font-size: .9375rem; font-weight: 600; color: var(--ink); }
+.stat dt svg { width: 1.125rem; height: 1.125rem; flex: none; fill: var(--acc); }
+.stat dt svg.ol { fill: none; stroke: var(--acc); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.stat dd.n { grid-column: 2; grid-row: 2; align-self: end; font-weight: 800; font-stretch: 118%; font-size: 2.25rem; line-height: 1; font-variant-numeric: tabular-nums; color: #9cc8f6; text-shadow: 0 0 .5rem rgba(82,142,220,.55); }
+.stat dd.more { grid-column: 1; grid-row: 2; align-self: end; min-width: 0; font-size: .8125rem; color: var(--ink2); }
+.stat.sm { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr 1.125rem; row-gap: .25rem; }
+.stat.sm dt { align-items: flex-start; font-size: .8125rem; line-height: 1.2; }
+.stat.sm dd.n { grid-column: 1; grid-row: 2; font-size: 2.375rem; }
+.stat.sm dd.more { grid-column: 1; grid-row: 3; white-space: nowrap; font-size: .75rem; line-height: 1; }
+/* stars in the display's blue, glowing like the rack's figures */
+.id :is(.stat dt svg.star, .up .star svg) { fill: #9cc8f6; filter: drop-shadow(0 0 .25rem rgba(82,142,220,.5)); }
+.id .spark .ln { stroke: #9cc8f6; filter: drop-shadow(0 0 .1875rem rgba(82,142,220,.7)); }
+.id .spark .dot { background: #cfe2ff; box-shadow: 0 0 0 2px #060b13, 0 0 .5rem rgba(140,188,242,.9); }
+/* the breakdown of Applications shipped: an icon then its count, on VT323's own pixel grid */
+.pfigs { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; font-family: VT323, ui-monospace, monospace; font-size: 1.125rem; line-height: 1; color: var(--fg2); }
+.pfig { display: inline-flex; align-items: baseline; gap: .24em; white-space: nowrap; }
+.pfig svg { height: .56em; width: auto; flex: none; fill: currentColor; shape-rendering: crispEdges; }
+.id .up { border: 0; gap: .375rem; }
+.id .up button { border: 0; border-radius: 0; background: none; padding: .4375rem 0; }
+.id .up button + button { box-shadow: 0 -1px 0 color-mix(in oklab, var(--ink) 10%, transparent); }
+.id .up button:hover { background: color-mix(in oklab, var(--acc) 7%, transparent); }
+.id h2 { color: var(--ink2); margin-bottom: .5rem; }
+/* the home indicator, where the spare height ends */
+.hbar { margin-top: auto; align-self: center; flex: none; width: 7.5rem; height: .3125rem; border-radius: .25rem; background: color-mix(in oklab, var(--ink) 55%, transparent); }
+/* two aluminium arms, a third of the way in from each end: rounded like the edge they hold, a clamp on the rack */
+.id .mount { position: absolute; right: -2.75rem; width: 3rem; height: 1rem; z-index: -1; pointer-events: none; border-radius: .5rem 0 0 .5rem; background: linear-gradient(180deg, #e9ecef, #a3a9b1 50%, #6f767e); box-shadow: 0 3px 4px rgba(0,0,0,.35); }
+.id .mount.a1 { top: calc(30% - .5rem); } .id .mount.a2 { top: calc(70% - .5rem); }
+.id .mount::after { content: ""; position: absolute; right: 0; top: calc(50% - 1.5rem); width: .625rem; height: 3rem; border-radius: .3125rem; background: linear-gradient(90deg, #e3e6ea, #8a9199); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
 .who { display: flex; gap: .875rem; align-items: center; }
 .who img { width: 4rem; height: 4rem; border-radius: .75rem; box-shadow: 0 0 0 1px var(--line); }
 .who h1 { font-weight: 800; font-stretch: 118%; font-size: 2.125rem; line-height: 1; letter-spacing: -.01em; }
 .who a { display: inline-block; margin-top: .375rem; font-size: .9375rem; font-weight: 600; color: var(--acc); text-underline-offset: 3px; }
 .who a:hover { text-decoration: underline; }
 .slogan { font-size: 1.375rem; line-height: 1.25; font-weight: 650; font-stretch: 96%; letter-spacing: -.012em; white-space: nowrap; margin: -.25rem 0 -.5rem; }
-.spec { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
-.spec dt, .spec dd { padding: .75rem 0; border-bottom: 1px solid var(--line); }
-.spec dt { font-size: .9375rem; color: var(--fg2); display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: .75rem; align-items: center; }
-.spec dt svg { width: 1.25rem; height: 1.25rem; justify-self: center; fill: var(--acc); }
-.spec dt svg.star { fill: #f5b82e; }
-.spec dt svg.ol { fill: none; stroke: var(--acc); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.spec dt small { display: block; font-size: .8125rem; color: var(--ink2); margin-top: .125rem; }
-.spec dd { font-weight: 750; font-stretch: 112%; font-size: 1.375rem; font-variant-numeric: tabular-nums; text-align: right; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; }
-.spark { position: relative; display: block; margin: .375rem .875rem 0 0; }
-.spec dt:has(.spark) > svg { align-self: start; margin-top: .0625rem; }
+.spark { position: relative; display: block; }
 .spark svg { display: block; width: 100%; height: 1.75rem; overflow: visible; }
-.spec dt .spark svg { width: 100%; height: 1.75rem; fill: none; }
 .spark .ar { fill: var(--acc); opacity: .14; }
 .spark .ln { fill: none; stroke: var(--acc); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .spark .ax { display: flex; justify-content: space-between; font-size: .6875rem; color: var(--ink2); margin-top: .1875rem; font-variant-numeric: tabular-nums; }
 .spark .dot { position: absolute; width: .5rem; height: .5rem; margin: -.25rem 0 0 -.25rem; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 2px var(--page); pointer-events: none; }
 .spark .tip { position: absolute; bottom: calc(100% + .25rem); transform: translateX(-50%); padding: .1875rem .4375rem; border-radius: .25rem; background: var(--ink); color: var(--page); font-size: .75rem; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; font-variant-numeric: tabular-nums; }
 .spark:hover .tip { opacity: 1; }
-.id h2, .stw h2 { font-size: .875rem; font-weight: 600; color: var(--ink2); margin-bottom: .75rem; }
+.id h2 { font-size: .875rem; font-weight: 600; color: var(--ink2); margin-bottom: .75rem; }
 .up { display: grid; border-top: 1px solid var(--line); }
 .up button { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; width: 100%; text-align: left; padding: .625rem .25rem; border-bottom: 1px solid var(--line); transition: background .15s; }
 .up button:hover { background: color-mix(in oklab, var(--acc) 7%, transparent); }
@@ -112,12 +152,6 @@ dialog.ask::backdrop { background: rgba(4,7,11,.6); }
 .ask .row a:hover { filter: brightness(1.12); }
 .chips { display: flex; flex-wrap: wrap; gap: .375rem; }
 .chips span { font-size: .8125rem; font-weight: 500; padding: .25rem .5rem; border-radius: .25rem; border: 1px solid var(--line); background: var(--chip); color: var(--fg2); white-space: nowrap; }
-/* the stack as a word cloud: size says how many projects use it */
-.cloud { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .125rem .875rem; padding: .25rem 0; }
-.cloud span { line-height: 1.25; white-space: nowrap; }
-.cloud .t1 { font-size: .875rem; font-weight: 500; color: var(--ink2); }
-.cloud .t2 { font-size: 1.125rem; font-weight: 600; color: var(--fg2); }
-.cloud .t3 { font-size: 1.5rem; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
 
 /* ---------- cabinet ---------- */
 .cab { background: var(--frame); border-radius: .75rem; box-shadow: 0 1.5rem 3rem -1.5rem rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); overflow: hidden; overflow: clip; }
@@ -568,16 +602,14 @@ a.sled:hover .la { animation-duration: .35s; }
 
 @media (max-width: 1180px) {
   .page { grid-template-columns: 1fr; gap: 2rem; }
-  .id { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 2.5rem; align-items: start; }
-  .id > .who, .id > .slogan { grid-column: 1; }
-  .id > .who { grid-row: 1; } .id > .slogan { grid-row: 2; }
-  .id > .spec { grid-column: 2; grid-row: 1 / span 3; }
-  .id > .upw { grid-column: 1; grid-row: 3 / span 2; }
+  .id { position: relative; top: auto; min-height: 0; }
+  .id .mount { display: none; }
+  .id .stats { grid-template-columns: 1fr 1fr 2fr; }
+  .id .stat.md { grid-column: auto; }
 }
 @media (max-width: 720px) {
-  .id { grid-template-columns: 1fr; }
-  .id > * { grid-column: 1 !important; grid-row: auto !important; }
-  .slogan { font-size: 1.3125rem; }
+  .id .stats { grid-template-columns: 1fr 1fr; }
+  .id .stat.md { grid-column: 1 / -1; }
   .bay { grid-template-columns: 1.375rem minmax(0, 1fr) 1.375rem 2.125rem; }
   .post .u { font-size: 0; }
   .post.l .u::before, .post.l .u::after { right: .1875rem; } .post.r .u::before, .post.r .u::after { left: .1875rem; }
@@ -612,14 +644,19 @@ html.boot.lift .mxw canvas { opacity: 1; }
 
 <div class="page">
   <aside class="id">
+    <div class="tscreen">
+    <div class="wid">
     <div class="who">
       <img src="assets/avatar_128.webp" alt="ghzgod avatar" width="128" height="128">
       <div><h1>ghzgod</h1><a href="https://github.com/ghzgod">github.com/ghzgod</a></div>
     </div>
     <p class="slogan">Just a nerd who never clocks out.</p>
-    <dl class="spec" id="spec"></dl>
+    </div>
+    <div class="stats" id="spec"></div>
     <section class="upw"><h2>Notable project contributions</h2><div class="up" id="up"></div></section>
-    <section class="stw"><h2>Stack</h2><div class="cloud" id="stack"></div></section>
+    <i class="hbar" aria-hidden="true"></i>
+    </div>
+    <i class="cam" aria-hidden="true"></i><i class="mount a1" aria-hidden="true"></i><i class="mount a2" aria-hidden="true"></i>
   </aside>
 
   <main class="cab" aria-label="Projects">
@@ -855,7 +892,6 @@ html.boot.lift .mxw canvas { opacity: 1; }
     { icon: 'assets/pl_docker_speedup.png', name: 'unraid-docker-page-speedup', n: 'Docker Page Speedup', d: 'A faster Docker page with less CPU and GPU load.', s: 3, dl: 528, lang: 'Shell', app: true },
     { icon: 'assets/pl_signal.png', name: 'signal-notification-unraid', n: 'Signal Notification', d: 'Use Signal as a notification tool for Unraid alerts.', s: 2, lang: 'PHP', app: true },
     { icon: null, name: 'unraid-docker-filter', n: 'Docker Filter', d: 'Instant search box for the Docker page.', s: 1, lang: 'JavaScript', app: true },
-    { icon: 'assets/avatar_128.webp', name: 'unraid-CA-templates', n: 'CA Templates', d: 'Community Applications templates for these plugins.', s: 0, lang: 'XML', app: false },
   ];
   /* Merged pull requests into projects I do not own, checked with gh on 2026-12-03 */
   const UPSTREAM = [
@@ -876,6 +912,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
     plug: ['.X.X.', '.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..', '..X..'],
     dl: ['...X...', '...X...', '.X.X.X.', '..XXX..', '...X...', 'X.....X', 'XXXXXXX'],
     star: ['...X...', '..XXX..', 'XXXXXXX', '.XXXXX.', '..XXX..', '.XX.XX.', 'XX...XX'],
+    site: ['..XXX..', '.X.X.X.', 'XXXXXXX', 'X..X..X', 'XXXXXXX', '.X.X.X.', '..XXX..'],
+    game: ['.XXXXXXX.', 'XX.XXX.XX', 'X...XXXXX', 'XX.XXXX.X', 'XXXXXXXXX', 'XXX...XXX', 'XX.....XX'],
   };
   const pxIcon = (rows) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), w = rows[0].length; s.setAttribute('viewBox', `0 0 ${w} ${rows.length}`); s.setAttribute('aria-hidden', 'true'); s.style.aspectRatio = w + ' / ' + rows.length;
     s.innerHTML = '<path d="' + rows.map((r, y) => [...r].map((c, x) => c === 'X' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('') + '"/>'; return s; };
@@ -889,7 +927,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const starFig = (n) => fig(n, PX.star, n + (n === 1 ? ' star' : ' stars') + ' on GitHub');
     const figs = (p) => row(p.dl && dlFig(p.dl), starFig(p.s));
     const show = () => {
-      const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), stars = SRC.reduce((a, q) => a + q.s, 0), plugins = SRC.filter((q) => q.app).length; // the CA templates repo is not a plugin
+      const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), stars = SRC.reduce((a, q) => a + q.s, 0), plugins = SRC.filter((q) => q.app).length;
       pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), p ? figs(p) : row(fig(plugins, PX.plug, plugins + ' plugins'), dlFig(dl), starFig(stars)));
       pane.classList.remove('swap'); void pane.offsetWidth; pane.classList.add('swap');
     };
@@ -953,9 +991,20 @@ html.boot.lift .mxw canvas { opacity: 1; }
   /* ---------- identity ---------- */
   const spec = document.getElementById('spec');
   const apps = LIVE.length + GAMES.length + SRC.filter((p) => p.app).length;
-  function specRow(k, sub, v, id, icon) { const dt = el('dt'), lb = el('span', null, k); if (sub) lb.append(el('small', null, sub)); dt.append(icon, lb); const dd = el('dd', null, v); if (id) dd.id = id; spec.append(dt, dd); }
+  // a widget per figure: its label, the number, and the one detail it needs; size 'sm' is a square, 'md' the full width
+  function statW(size, k, v, id, icon, more) { const d = el('dl', 'stat ' + size), dt = el('dt'), dd = el('dd', 'n', v), m = el('dd', 'more'); if (id) dd.id = id; dt.append(icon, el('span', null, k)); if (more) m.append(more); d.append(dt, dd, m); spec.append(d); return m; }
+  // the status bar: the visitor's own clock, wifi, and a battery on charge from the rack
+  { const b = el('div', 'sbar'), t = el('span'), ic = el('span', 'ic'); b.setAttribute('aria-hidden', 'true');
+    ic.innerHTML = '<svg viewBox="0 0 16 12"><path d="M8 2.2c2.5 0 4.8 1 6.5 2.6l1.3-1.4C13.7 1.3 11 .2 8 .2S2.3 1.3.2 3.4l1.3 1.4C3.2 3.2 5.5 2.2 8 2.2zm0 4c1.4 0 2.7.5 3.7 1.4l1.4-1.4C11.7 4.9 9.9 4.2 8 4.2s-3.7.7-5.1 2l1.4 1.4c1-.9 2.3-1.4 3.7-1.4zm0 3.6L6.3 8.4c.5-.4 1.1-.6 1.7-.6s1.2.2 1.7.6z"/></svg>'
+      + '<svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="23.4" y="4" width="1.8" height="4" rx=".9" opacity=".45"/><rect x="2.2" y="2.2" width="18.6" height="7.6" rx="1.4"/><path d="M12.6 1.6 8.4 6.6h3l-1 3.8 4.4-5.2h-3z" style="fill: var(--page)"/></svg>';
+    const tick = () => { t.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, ''); };
+    tick(); setInterval(tick, 30000); b.append(t, ic); document.querySelector('.tscreen').prepend(b); }
   const pkg = svg('<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>'); pkg.setAttribute('class', 'ol');
-  specRow('Applications shipped', LIVE.length + ' live sites, ' + GAMES.length + ' game, ' + SRC.filter((p) => p.app).length + ' Unraid plugins', String(apps), null, pkg);
+  { const f = el('span', 'pfigs');
+    [[PX.site, LIVE.length, 'live sites'], [PX.game, GAMES.length, GAMES.length === 1 ? 'game' : 'games'], [PX.plug, SRC.filter((p) => p.app).length, 'Unraid plugins']].forEach(([ic, n, w]) => {
+      const e = el('span', 'pfig'); e.title = n + ' ' + w; e.append(pxIcon(ic), String(n), el('span', 'sr', ' ' + w)); f.append(e); });
+    statW('sm', 'Applications shipped', String(apps), null, pkg, f); }
+  const stIco = svg(STAR); stIco.setAttribute('class', 'star'); statW('sm', 'GitHub Stars', '13', 'spec-stars', stIco, 'Across my own repos');
   // cumulative line: it ends at the total printed beside it
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const cpts = [{ x: CONTRIBUTIONS.since, v: 0, l: 'Start of ' + CONTRIBUTIONS.since }]; let cum = 0;
@@ -963,9 +1012,9 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const y0 = CONTRIBUTIONS.since + CONTRIBUTIONS.years.length;
   CONTRIBUTIONS.months.forEach((n, m) => { cum += n; cpts.push({ x: Math.min(y0 + (m + 1) / 12, CONTRIBUTIONS.to), v: cum, l: MON[m] + ' ' + y0 }); });
   const ctotal = cum;
-  specRow('GitHub contributions', null, ctotal.toLocaleString(), null, svg('<path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/>'));
+  const cMore = statW('md', 'GitHub contributions', ctotal.toLocaleString(), null, svg('<path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/>'));
   (function sparkline() {
-    const lb = spec.querySelector('dt:last-of-type > span'), x0 = cpts[0].x, x1 = cpts[cpts.length - 1].x;
+    const x0 = cpts[0].x, x1 = cpts[cpts.length - 1].x;
     const X = (x) => (x - x0) / (x1 - x0) * 100, Y = (v) => 23 - v / ctotal * 20;
     const line = cpts.map((q, i) => (i ? 'L' : 'M') + X(q.x).toFixed(2) + ',' + Y(q.v).toFixed(2)).join('');
     const sp = el('span', 'spark'); const v = svg('<path class="ar" d="' + line + 'L100,24L0,24Z"/><path class="ln" d="' + line + '"/>');
@@ -978,9 +1027,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
     sp.addEventListener('pointermove', (e) => { const r = v.getBoundingClientRect(), x = x0 + (e.clientX - r.left) / r.width * (x1 - x0);
       place(cpts.reduce((a, q) => Math.abs(q.x - x) < Math.abs(a.x - x) ? q : a)); });
     sp.addEventListener('pointerleave', () => place(cpts[cpts.length - 1]));
-    sp.append(v, dot, tip, ax); lb.append(sp);
+    sp.append(v, dot, tip, ax); cMore.append(sp);
   })();
-  const stIco = svg(STAR); stIco.setAttribute('class', 'star'); specRow('GitHub Stars', 'Across my own repos', '13', 'spec-stars', stIco);
   
   const up = document.getElementById('up');
   const prText = (n) => n + (n === 1 ? ' merged pull request' : ' merged pull requests');
@@ -1005,13 +1053,6 @@ html.boot.lift .mxw canvas { opacity: 1; }
   ask.addEventListener('click', (e) => { if (e.target === ask) ask.close(); });
   ask.addEventListener('close', () => localStorage.removeItem(K.visit));
   if (localStorage.getItem(K.visit) != null) openAsk(+localStorage.getItem(K.visit));
-  // stack cloud: only the major languages and frameworks, each sized by how many projects use it, the heaviest in the middle
-  { const w = new Map(), add = (x) => { if (!/^(HTML|CSS|XML)$/.test(x)) w.set(x, (w.get(x) || 0) + 1); };
-    SITES.forEach((p) => new Set(Object.values(p.stack).flat()).forEach(add)); SRC.forEach((r) => add(r.lang)); ['Rust', 'Docker'].forEach(add);
-    const top = Math.max(...w.values()), out = [];
-    [...w].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach((e, i) => (i % 2 ? out.unshift(e) : out.push(e)));
-    const st = document.getElementById('stack');
-    out.forEach(([x, n]) => { const t = el('span', 't' + (n === top ? 3 : n > 1 ? 2 : 1), x); t.title = n + (n === 1 ? ' project' : ' projects'); st.append(t); }); }
 
   /* ---------- live status: real reachability checks ---------- */
   const status = {}; let checkedAt = null;
@@ -1073,9 +1114,6 @@ html.boot.lift .mxw canvas { opacity: 1; }
 
   /* ---------- rack ---------- */
   const units = document.getElementById('units');
-  // narrow screens: the sidebar sits above the rack, so Stack moves below the rack and the rack starts on the first screen
-  { const stw = document.querySelector('.stw'), home = stw.parentNode, cabEl = document.querySelector('.cab'), mq = matchMedia('(max-width: 1180px)');
-    const place = () => { if (mq.matches) cabEl.after(stw); else home.append(stw); }; place(); mq.addEventListener('change', place); }
   const ear = () => { const e = el('span', 'ear'); e.setAttribute('aria-hidden', 'true'); e.append(el('i'), el('i')); return e; };
   // fan: blades spin under a fixed finger guard and hub cap
   const BLADES = Array.from({ length: 7 }, (_, i) => '<path transform="rotate(' + (i * 360 / 7).toFixed(1) + ')" d="M5,0Q12,1 14.3,10A17.5,17.5 0 0 1 4.5,16.9Q4.6,9 3.8,3.2Z"/>').join('') + '<circle r="5.2"/>';
@@ -1319,7 +1357,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     [14.266, 6.406, 1.17, 4.262], [17.126, 5.073, 1.17, 2.645], [19.987, 6.406, 1.169, 4.262], [22.83, 8.528, 1.17, 6.926]]
     .map(([x, y, w, h], i) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" style="--x:' + i * 3 + '"/>').join(''));
   ulogo.setAttribute('class', 'ulogo');
-  // Unraid plugins: a storage chassis with one hot-swap sled per plugin and a blank cover in the spare bay
+  // Unraid plugins: a storage chassis with one hot-swap sled per plugin and blank covers in the spare bays
   const nas = el('div', 'unit nas'); nas.dataset.n = 6; nas.dataset.pid = 'nas';
   const nb = el('div', 'nas-body'), bez = el('div', 'bezel'), ttl = el('h3', 'lcd strip');
   const upane = el('span', 'upane'), uanim = el('span', 'uanim'), ucv = el('canvas'), ucap = el('span'); ucv.setAttribute('aria-hidden', 'true'); uanim.append(ucv, ucap);
@@ -1336,8 +1374,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const tag = el('span', 'tag'); tag.append(el('b', null, p.n), el('span', 'ds', p.d), el('span', 'meta'));
     a.append(latch, vent, tag); plugMeta(p, tag.querySelector('.meta')); cage.append(a);
   });
-  const blank = el('div', 'sled blank'); blank.append(el('span', 'latch'), el('span', 'vent'), el('span', 'tag', 'Open bay'));
-  cage.append(blank);
+  for (let b = SRC.length; b < 6; b++) { const blank = el('div', 'sled blank'); blank.append(el('span', 'latch'), el('span', 'vent'), el('span', 'tag', 'Open bay')); cage.append(blank); }
   nb.append(bez, cage); nasScreen(cage, upane, ucv, ucap); nas.classList.add('lit'); const usb = deco('usb'); usb.append(el('span', 'uport'), el('small', null, 'BOOT'));
   nas.append(ear(), deco('handle'), nb, nicPanel(), usb, deco('handle'), ear());
   setTimeout(() => spin(nas, true), 900);
