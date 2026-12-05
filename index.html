@@ -147,7 +147,6 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .cables .cliph { stroke: rgba(255,255,255,.14); stroke-width: .75; stroke-dasharray: 1 1.5; }
 /* the plug seen head-on: a snagless boot molded in the cable's own colour fills the jack mouth, its notched
    strain relief hangs straight down and the cord leaves the tip on the same axis */
-.cables .pbody { fill: rgba(228,230,234,.9); stroke: rgba(255,255,255,.18); stroke-width: .5; }
 .cables path.ptop { stroke: #e4e6ea; stroke-width: 1; opacity: .8; }
 .cables path.pcon { stroke: #c9a24a; stroke-width: 1.5; stroke-dasharray: 1.5 1.5; }
 .cables .boot, .cables .slv { fill: var(--cc); stroke: rgba(0,0,0,.6); stroke-width: .75; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.5)); }
@@ -156,7 +155,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .cables path.notch { fill: rgba(0,0,0,.5); }
 .cables path.nhl { stroke: rgba(255,255,255,.3); stroke-width: .6; stroke-linecap: butt; }
 .cables .bsh { fill: rgba(0,0,0,.32); filter: blur(2px); }
-.cables:has(g.hot) g:not(.hot) { opacity: .4; }
+.cables:has(g.hot) g:not(.hot, .jk, .pwrs) { opacity: .4; }
 .cables g.hot { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--cablehot) 70%, transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
 .post { background: var(--post); }
 .post .u { height: 2.75rem; position: relative; font: 600 .625rem "Archivo"; font-stretch: 75%; color: var(--ink2); font-variant-numeric: tabular-nums; display: flex; align-items: center; }
@@ -322,6 +321,21 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .lcd, .oled, .screen, .tshot { transition: filter .2s; }
 .unit:hover :is(.lcd, .oled, .screen) { filter: brightness(1.12); }
 .lcd:hover, .oled:hover, .unit :is(.lcd, .oled):hover { filter: brightness(1.5) drop-shadow(0 0 .375rem rgba(82,142,220,.4)); }
+/* the GHZ-01 block: one drawing across the PDU, both brushes and the switch subrack; its glass brightens like the others */
+.unit.r2 { display: block; background: none; box-shadow: none; border-radius: 0; }
+.unit.r2 > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.r2 .glass { transition: filter .2s; }
+.unit.r2:hover .glass { filter: brightness(1.3); }
+.cables g.net { --cc: var(--base); --hl: var(--hl0); }
+.cables g.net.hot { --cc: var(--cablehot); --hl: #cfe2ff; }
+.cables .no { stroke: #030405; opacity: .8; }
+.cables .nc { stroke: var(--cc); }
+.cables .nh { stroke: var(--hl); opacity: .42; stroke-linejoin: miter; }
+.cables .po { stroke: #030405; opacity: .8; }
+.cables .pc { stroke: #25282c; }
+.cables .ph { stroke: #555a61; opacity: .42; }
+.cables .ztie { fill: #11171d; stroke: #515a63; stroke-width: .5; }
+.cables .ztie.p { fill: #111417; stroke: #454a50; stroke-width: .4; }
 /* screenshots carry real colour, so they lift less than the blue glass */
 .tshot:hover, .unit .screen:hover { filter: brightness(1.22) drop-shadow(0 0 .375rem rgba(82,142,220,.35)); }
 .lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(168deg, rgba(255,255,255,.07), rgba(255,255,255,0) 38%); }
@@ -577,6 +591,13 @@ html.boot.lift .mxw canvas { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }
 }
+/* power cords: the dark sleeve, its ribs and highlight at the plug */
+.cables path.prib { stroke: rgba(0,0,0,.65); stroke-width: 1.2; stroke-linecap: round; }
+.cables path.prhl { stroke: rgba(255,255,255,.12); stroke-width: .7; stroke-linecap: round; }
+.cables g.pwr { --cc: #1b1e23; }
+[data-theme=light] .cables g.pwr { --cc: #23272d; }
+.cables g.pwr .s { stroke: rgba(255,255,255,.12); }
+.cables .pslv { fill: #15181c; stroke: rgba(0,0,0,.6); stroke-width: .75; }
 </style>
 </head>
 <body>
@@ -601,7 +622,168 @@ html.boot.lift .mxw canvas { opacity: 1; }
       <div class="post r" id="post-r" aria-hidden="true"></div>
       <div class="mgr" id="mgr" aria-hidden="true"></div>
       <svg class="cables" id="cables" aria-hidden="true"></svg>
-      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="mold" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs></svg>
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="mold" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+<linearGradient id="r2-face" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#30353c"/>
+<stop offset=".04" stop-color="#24282e"/>
+<stop offset=".13" stop-color="#1c2026"/>
+<stop offset=".89" stop-color="#171b20"/>
+<stop offset="1" stop-color="#080a0d"/>
+</linearGradient>
+<linearGradient id="r2-black" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#25292e"/>
+<stop offset=".07" stop-color="#1a1c20"/>
+<stop offset=".55" stop-color="#111316"/>
+<stop offset=".95" stop-color="#101215"/>
+<stop offset="1" stop-color="#07080a"/>
+</linearGradient>
+<linearGradient id="r2-rail" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#11151a"/>
+<stop offset=".14" stop-color="#343b44"/>
+<stop offset=".48" stop-color="#232930"/>
+<stop offset=".91" stop-color="#15191e"/>
+<stop offset="1" stop-color="#090b0e"/>
+</linearGradient>
+<linearGradient id="r2-bolt" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#d3d8df"/>
+<stop offset=".36" stop-color="#777f89"/>
+<stop offset=".74" stop-color="#343c46"/>
+<stop offset="1" stop-color="#171a1f"/>
+</linearGradient>
+<linearGradient id="r2-plastic" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#4c5055"/>
+<stop offset=".15" stop-color="#34373b"/>
+<stop offset=".52" stop-color="#25282c"/>
+<stop offset=".9" stop-color="#17191c"/>
+<stop offset="1" stop-color="#0a0b0c"/>
+</linearGradient>
+<linearGradient id="r2-rocker" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#681614"/>
+<stop offset=".12" stop-color="#a02d27"/>
+<stop offset=".43" stop-color="#c83d31"/>
+<stop offset=".52" stop-color="#e64d3e"/>
+<stop offset=".9" stop-color="#ff6b4c"/>
+<stop offset="1" stop-color="#a9231d"/>
+</linearGradient>
+<linearGradient id="r2-glass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#182b3d"/>
+<stop offset=".12" stop-color="#09131e"/>
+<stop offset=".8" stop-color="#040a11"/>
+<stop offset="1" stop-color="#0b1722"/>
+</linearGradient>
+<linearGradient id="r2-clear" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#b9d1e0"/>
+<stop offset=".16" stop-color="#617888"/>
+<stop offset=".48" stop-color="#34424d"/>
+<stop offset=".75" stop-color="#718693"/>
+<stop offset="1" stop-color="#c4d6db"/>
+</linearGradient>
+<linearGradient id="r2-gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fff0ad"/>
+<stop offset=".35" stop-color="#d4a84e"/>
+<stop offset="1" stop-color="#6b4219"/>
+</linearGradient>
+<linearGradient id="r2-latch" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#6f7780"/>
+<stop offset=".12" stop-color="#343b43"/>
+<stop offset=".75" stop-color="#23292f"/>
+<stop offset="1" stop-color="#101419"/>
+</linearGradient>
+<linearGradient id="r2-page" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#10161d"/>
+<stop offset="1" stop-color="#080b10"/>
+</linearGradient>
+<pattern id="r2-mesh" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#282d33"/><circle cx="1.7" cy="1.7" r="1.9" fill="#090b0e"/><circle cx="5.2" cy="5.2" r="1.9" fill="#090b0e"/><path d="M0 4H1M4 0H5" stroke="#3b4148" opacity=".4"/></pattern><pattern id="r2-brush" width="4" height="44" patternUnits="userSpaceOnUse"><rect width="4" height="44" fill="#090b0e"/><path d="M.5 0Q1 20 .5 44M2.5 0Q2 22 3.2 44" stroke="#343940" stroke-width=".65"/><path d="M1.5 0L1.7 44" stroke="#171b20"/></pattern><pattern id="r2-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#164273" opacity=".43"/></pattern><pattern id="r2-slots" width="14" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="2" width="10" height="5" rx="1" fill="#080a0c"/><path d="M1 7H11" stroke="#363c43" stroke-width=".7"/></pattern><filter id="r2-shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<g id="r2-screw">
+<circle cx="0" cy="0" r="6" fill="#050607"/>
+<circle cx="0" cy="-0.5" r="5" fill="url(#r2-bolt)" stroke="#56616b"/>
+<path d="M-2.5 -3L3 2.5M-2.8 2.5L2.7 -3" fill="none" stroke="#283039" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<g id="r2-rj45-jack">
+<rect x="0" y="0" width="31" height="24" rx="2" fill="#0b0d0f" stroke="#363b41" stroke-width="1"/>
+<rect x="2" y="2" width="27" height="20" rx="1" fill="#20242a" stroke="#08090b" stroke-width="1"/>
+<path d="M4 4H27V17H22V21H9V17H4Z" fill="#040506" stroke="#515860" stroke-width="0.55"/>
+<path d="M5 5H26L23 8H8Z" fill="#35383a"/>
+<rect x="6.6" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<rect x="8.95" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<rect x="11.3" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<rect x="13.65" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<rect x="16.0" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<rect x="18.35" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<rect x="20.700000000000003" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<rect x="23.049999999999997" y="6.1" width="1.25" height="6.2" rx="0.35" fill="url(#r2-gold)"/>
+<path d="M4 4V17H9V21" fill="none" stroke="#50555c" stroke-width="0.6"/>
+<path d="M27 5V17H22V21" fill="none" stroke="#020304" stroke-width="1.2"/>
+</g>
+<g id="r2-rj45-plug">
+<path d="M3 0H28V17L25 23H6L3 17Z" fill="url(#r2-clear)" stroke="#a4b9c5" stroke-width="0.7" opacity=".94"/>
+<rect x="6" y="1" width="19" height="12" rx="1" fill="#273642" opacity=".66"/>
+<path d="M7.0 2V12L11.0 18" fill="none" stroke="#ddd9ba" stroke-width="1.05"/>
+<rect x="6.6" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M9.35 2V12L12.25 18" fill="none" stroke="#c88745" stroke-width="1.05"/>
+<rect x="8.95" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M11.7 2V12L13.5 18" fill="none" stroke="#e4e6d5" stroke-width="1.05"/>
+<rect x="11.3" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M14.05 2V12L14.75 18" fill="none" stroke="#5f956a" stroke-width="1.05"/>
+<rect x="13.65" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M16.4 2V12L16.0 18" fill="none" stroke="#e1e6e2" stroke-width="1.05"/>
+<rect x="16.0" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M18.75 2V12L17.25 18" fill="none" stroke="#6f92ba" stroke-width="1.05"/>
+<rect x="18.35" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M21.1 2V12L18.5 18" fill="none" stroke="#ddd9ba" stroke-width="1.05"/>
+<rect x="20.700000000000003" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M23.45 2V12L19.75 18" fill="none" stroke="#996b4e" stroke-width="1.05"/>
+<rect x="23.049999999999997" y="1.4" width="1.25" height="5.4" rx="0.3" fill="url(#r2-gold)"/>
+<path d="M11 5H20L22 17H9Z" fill="#93acbd" stroke="#d3e3ed" stroke-width="0.7" opacity=".48"/>
+<path d="M5 1V16L8 20M26 1V16L23 20" fill="none" stroke="#e3eef2" stroke-width="0.65" opacity=".62"/>
+<path d="M4 20H27V25L24 29L22 35H9L7 29L4 25Z" fill="currentColor" stroke="#0b121a" stroke-width="1"/>
+<path d="M5 21H26" fill="none" stroke="#e0eeff" stroke-width="0.8" opacity=".45"/>
+<path d="M9 27H22" fill="none" stroke="#080f16" stroke-width="1.5" opacity=".8"/>
+<path d="M9 30H22" fill="none" stroke="#080f16" stroke-width="1.5" opacity=".8"/>
+<path d="M9 33H22" fill="none" stroke="#080f16" stroke-width="1.5" opacity=".8"/>
+</g>
+<g id="r2-nema-outlet">
+<rect x="0" y="0" width="39" height="35" rx="3" fill="#050608" stroke="#41474c" stroke-width="0.8"/>
+<rect x="2" y="2" width="35" height="31" rx="2" fill="url(#r2-plastic)" stroke="#0b0c0e" stroke-width="1"/>
+<rect x="10" y="7" width="4.4" height="12" rx="0.6" fill="#030405"/>
+<rect x="25" y="7" width="3.8" height="12" rx="0.6" fill="#030405"/>
+<path d="M15 27V24A4.5 4.5 0 0 1 24 24V27Z" fill="#020304"/>
+<path d="M10 19H14M25 19H29M15 27H24" fill="none" stroke="#565b60" stroke-width="0.7"/>
+</g>
+<g id="r2-nema-plug">
+<path d="M4 3Q4 0 9 0H30Q35 0 35 5V19Q34 25 27 27L25 32H14L12 27Q4 25 4 19Z" fill="#050608" transform="translate(1 2)"/>
+<path d="M4 3Q4 0 9 0H30Q35 0 35 5V19Q34 25 27 27L25 32H14L12 27Q4 25 4 19Z" fill="url(#r2-plastic)" stroke="#0b0c0e" stroke-width="1"/>
+<path d="M7 5Q8 2 12 2H28L32 5" fill="none" stroke="#777b7e" stroke-width="0.8" opacity=".7"/>
+<rect x="12" y="21" width="15" height="16" rx="4" fill="url(#r2-plastic)" stroke="#101113" stroke-width="1"/>
+<path d="M13 25Q20 26 26 25" fill="none" stroke="#080a0b" stroke-width="2"/>
+<path d="M10 11H29M10 14H29" fill="none" stroke="#45494d" stroke-width="0.6"/>
+<path d="M13 29Q20 30 26 29" fill="none" stroke="#080a0b" stroke-width="2"/>
+<path d="M10 11H29M10 14H29" fill="none" stroke="#45494d" stroke-width="0.6"/>
+<path d="M13 33Q20 34 26 33" fill="none" stroke="#080a0b" stroke-width="2"/>
+<path d="M10 11H29M10 14H29" fill="none" stroke="#45494d" stroke-width="0.6"/>
+</g>
+<g id="r2-fan">
+<circle cx="0" cy="0" r="24" fill="#080b0f" stroke="#424950"/>
+<circle cx="0" cy="0" r="21" fill="#11161b"/>
+<path d="M2 -4Q14 -16 17 -8Q23 3 8 7Q5 6 2 -4Z" fill="#383e46" stroke="#151a20" stroke-width="0.6" transform="rotate(0.0)"/>
+<path d="M2 -4Q14 -16 17 -8Q23 3 8 7Q5 6 2 -4Z" fill="#383e46" stroke="#151a20" stroke-width="0.6" transform="rotate(51.42857142857143)"/>
+<path d="M2 -4Q14 -16 17 -8Q23 3 8 7Q5 6 2 -4Z" fill="#383e46" stroke="#151a20" stroke-width="0.6" transform="rotate(102.85714285714286)"/>
+<path d="M2 -4Q14 -16 17 -8Q23 3 8 7Q5 6 2 -4Z" fill="#383e46" stroke="#151a20" stroke-width="0.6" transform="rotate(154.28571428571428)"/>
+<path d="M2 -4Q14 -16 17 -8Q23 3 8 7Q5 6 2 -4Z" fill="#383e46" stroke="#151a20" stroke-width="0.6" transform="rotate(205.71428571428572)"/>
+<path d="M2 -4Q14 -16 17 -8Q23 3 8 7Q5 6 2 -4Z" fill="#383e46" stroke="#151a20" stroke-width="0.6" transform="rotate(257.14285714285717)"/>
+<path d="M2 -4Q14 -16 17 -8Q23 3 8 7Q5 6 2 -4Z" fill="#383e46" stroke="#151a20" stroke-width="0.6" transform="rotate(308.57142857142856)"/>
+<circle cx="0" cy="0" r="10" fill="none" stroke="#5d646e"/>
+<path d="M-19 -19L19 19" fill="none" stroke="#555d66" stroke-width="1.2"/>
+<path d="M19 -19L-19 19" fill="none" stroke="#555d66" stroke-width="1.2"/>
+<circle cx="0" cy="0" r="16" fill="none" stroke="#5d646e"/>
+<path d="M-19 -19L19 19" fill="none" stroke="#555d66" stroke-width="1.2"/>
+<path d="M19 -19L-19 19" fill="none" stroke="#555d66" stroke-width="1.2"/>
+<circle cx="0" cy="0" r="22" fill="none" stroke="#5d646e"/>
+<path d="M-19 -19L19 19" fill="none" stroke="#555d66" stroke-width="1.2"/>
+<path d="M19 -19L-19 19" fill="none" stroke="#555d66" stroke-width="1.2"/>
+<circle cx="0" cy="0" r="6" fill="url(#r2-plastic)" stroke="#464b52"/>
+</g>
+<linearGradient id="r2-bootsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient><g id="r2-rj45-in"><rect x="2.4" y="2.4" width="26.2" height="19.7" rx="3" fill="#040507"/><path d="M10 21H21V24.2Q15.5 25.8 10 24.2Z" fill="currentColor" stroke="#0b121a" stroke-width=".7"/><path d="M10 21H21V24.2Q15.5 25.8 10 24.2Z" fill="url(#r2-bootsh)"/><rect x="3" y="3" width="25" height="18.5" rx="2.6" fill="currentColor" stroke="#0b121a" stroke-width=".8"/><rect x="3" y="3" width="25" height="18.5" rx="2.6" fill="url(#r2-bootsh)"/><rect x="6.5" y="6" width="18" height="12.5" rx="2" fill="#000" opacity=".18"/><path d="M4.6 4.2H26.4" stroke="#fff" stroke-opacity=".3" stroke-width=".7"/><circle cx="15.5" cy="12.5" r="4.4" fill="currentColor" stroke="#0b121a" stroke-width=".7"/><circle cx="15.5" cy="12.5" r="4.4" fill="url(#r2-bootsh)"/></g><radialGradient id="r2-pph" cx=".5" cy=".25" r="1" gradientTransform="translate(.5 .25) scale(.8 .7) translate(-.5 -.25)"><stop offset="0" stop-color="#353a41"/><stop offset=".62" stop-color="#17191d"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient><linearGradient id="r2-phs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121418"/><stop offset="1" stop-color="#090a0c"/></linearGradient><linearGradient id="r2-pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><linearGradient id="r2-pbot" x1="0" y1="0" x2="0" y2="1"><stop offset=".84" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient><filter id="r2-pblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><g id="r2-pplug"><path d="M0 35.6H39" stroke="#fff" stroke-opacity=".08"/><path d="M0 -.6H39" stroke="#000" stroke-opacity=".4"/><rect x="0" y="0" width="39" height="35" rx="4.9" fill="url(#r2-phs)"/><rect x="1" y="1" width="37" height="5" rx="3" fill="url(#r2-pin)"/><rect x=".6" y=".6" width="37.8" height="33.8" rx="4.4" fill="none" stroke="#000" stroke-opacity=".85" stroke-width="1.2"/><path d="M13.649999999999999 2.9H25.349999999999998A7.8 7.8 0 0 1 33.15 10.7V19.5A6.8 6.8 0 0 1 26.35 26.3H12.65A6.8 6.8 0 0 1 5.85 19.5V10.7A7.8 7.8 0 0 1 13.65 2.9Z" fill="#000" opacity=".6" transform="translate(0 2.5)" filter="url(#r2-pblur)"/><path d="M13.649999999999999 2.9H25.349999999999998A7.8 7.8 0 0 1 33.15 10.7V19.5A6.8 6.8 0 0 1 26.35 26.3H12.65A6.8 6.8 0 0 1 5.85 19.5V10.7A7.8 7.8 0 0 1 13.65 2.9Z" fill="url(#r2-pph)" stroke="#000" stroke-opacity=".6" stroke-width="1.3"/><path d="M13.649999999999999 2.9H25.349999999999998A7.8 7.8 0 0 1 33.15 10.7V19.5A6.8 6.8 0 0 1 26.35 26.3H12.65A6.8 6.8 0 0 1 5.85 19.5V10.7A7.8 7.8 0 0 1 13.65 2.9Z" fill="url(#r2-pbot)"/><path d="M12.649999999999999 3.5999999999999996H26.349999999999998" stroke="#fff" stroke-opacity=".17" stroke-width="1.1"/><rect x="12.95" y="7.58" width="13.1" height="5.15" rx="1.95" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.1"/><path d="M13.4 13.4H25.6" stroke="#000" stroke-opacity=".5" stroke-width="1.1"/></g></defs></svg>
     </div>
     <div class="cab-foot"></div>
   </main>
@@ -613,6 +795,10 @@ html.boot.lift .mxw canvas { opacity: 1; }
   <div class="row"><button type="button" id="ask-no">Cancel</button><a id="ask-go" target="_blank" rel="noopener">Open on GitHub</a></div>
 </dialog>
 
+<script>
+  // GHZ-01 reference: the PDU and the monitor and switch subrack, exactly as drawn in the redesign SVG
+  const R2 = {"pdu": "<g>\n<rect x=\"389\" y=\"237\" width=\"1120\" height=\"55\" rx=\"2\" fill=\"url(#r2-black)\" stroke=\"#0b0d10\" stroke-width=\"1\"/>\n<path d=\"M390 238L1508 238\" fill=\"none\" stroke=\"#41484f\" stroke-width=\"0.8\"/>\n<path d=\"M390 291L1508 291\" fill=\"none\" stroke=\"#030405\" stroke-width=\"1.5\"/>\n<rect x=\"389\" y=\"237\" width=\"20\" height=\"55\" rx=\"0\" fill=\"url(#r2-rail)\"/>\n<rect x=\"1489\" y=\"237\" width=\"20\" height=\"55\" rx=\"0\" fill=\"url(#r2-rail)\"/>\n<use href=\"#r2-screw\" x=\"399\" y=\"247\"/>\n<use href=\"#r2-screw\" x=\"399\" y=\"282\"/>\n<use href=\"#r2-screw\" x=\"1499\" y=\"247\"/>\n<use href=\"#r2-screw\" x=\"1499\" y=\"282\"/>\n</g>\n<rect class=\"glass\" x=\"420\" y=\"247\" width=\"73\" height=\"30\" rx=\"3\" fill=\"#050506\" stroke=\"#3a3d42\" stroke-width=\"1\"/>\n<text class=\"glass r2amp\" x=\"485\" y=\"270\" font-family=\"Courier, monospace\" font-size=\"27\" fill=\"#f04c37\" font-weight=\"700\" text-anchor=\"end\" letter-spacing=\"-2\">2.4</text>\n<text class=\"glass\" x=\"502\" y=\"264\" font-family=\"Arial\" font-size=\"10\" fill=\"#b4b8be\" font-weight=\"700\" text-anchor=\"start\">AMPS</text>\n<text class=\"glass\" x=\"502\" y=\"277\" font-family=\"Arial\" font-size=\"8\" fill=\"#707a85\" font-weight=\"400\" text-anchor=\"start\">PDU / 120V</text>\n<use href=\"#r2-nema-outlet\" x=\"584.5\" y=\"245\"/>\n<circle cx=\"604\" cy=\"242.5\" r=\"1.7\" fill=\"#6ada93\"/>\n<text x=\"580\" y=\"282\" font-family=\"Arial\" font-size=\"8\" fill=\"#7c858e\" font-weight=\"400\" text-anchor=\"end\">1</text>\n<use href=\"#r2-nema-outlet\" x=\"696.5\" y=\"245\"/>\n<circle cx=\"716\" cy=\"242.5\" r=\"1.7\" fill=\"#6ada93\"/>\n<text x=\"692\" y=\"282\" font-family=\"Arial\" font-size=\"8\" fill=\"#7c858e\" font-weight=\"400\" text-anchor=\"end\">2</text>\n<use href=\"#r2-nema-outlet\" x=\"808.5\" y=\"245\"/>\n<circle cx=\"828\" cy=\"242.5\" r=\"1.7\" fill=\"#6ada93\"/>\n<text x=\"804\" y=\"282\" font-family=\"Arial\" font-size=\"8\" fill=\"#7c858e\" font-weight=\"400\" text-anchor=\"end\">3</text>\n<use href=\"#r2-nema-outlet\" x=\"920.5\" y=\"245\"/>\n<circle cx=\"940\" cy=\"242.5\" r=\"1.7\" fill=\"#6ada93\"/>\n<text x=\"916\" y=\"282\" font-family=\"Arial\" font-size=\"8\" fill=\"#7c858e\" font-weight=\"400\" text-anchor=\"end\">4</text>\n<use href=\"#r2-nema-outlet\" x=\"1032.5\" y=\"245\"/>\n<circle cx=\"1052\" cy=\"242.5\" r=\"1.7\" fill=\"#6ada93\"/>\n<text x=\"1028\" y=\"282\" font-family=\"Arial\" font-size=\"8\" fill=\"#7c858e\" font-weight=\"400\" text-anchor=\"end\">5</text>\n<use href=\"#r2-nema-outlet\" x=\"1144.5\" y=\"245\"/>\n<circle cx=\"1164\" cy=\"242.5\" r=\"1.7\" fill=\"#6ada93\"/>\n<text x=\"1140\" y=\"282\" font-family=\"Arial\" font-size=\"8\" fill=\"#7c858e\" font-weight=\"400\" text-anchor=\"end\">6</text>\n<use href=\"#r2-nema-outlet\" x=\"1256.5\" y=\"245\"/>\n<circle cx=\"1276\" cy=\"242.5\" r=\"1.7\" fill=\"#6ada93\"/>\n<text x=\"1252\" y=\"282\" font-family=\"Arial\" font-size=\"8\" fill=\"#7c858e\" font-weight=\"400\" text-anchor=\"end\">7</text>\n<use href=\"#r2-nema-outlet\" x=\"1355\" y=\"245\"/>\n<text x=\"1375\" y=\"287\" font-family=\"Arial\" font-size=\"8\" fill=\"#717c87\" font-weight=\"400\" text-anchor=\"middle\">8</text>\n<rect x=\"1435\" y=\"243\" width=\"31\" height=\"43\" rx=\"3\" fill=\"#050607\" stroke=\"#444a50\" stroke-width=\"1\"/>\n<rect x=\"1438\" y=\"246\" width=\"25\" height=\"37\" rx=\"2\" fill=\"#140c0c\" stroke=\"#070809\" stroke-width=\"1\"/>\n<path d=\"M1441 248H1460L1462 274L1459 280H1440L1439 274Z\" fill=\"url(#r2-rocker)\" stroke=\"#641a16\" stroke-width=\"0.8\"/>\n<path d=\"M1441 249H1460L1459 257H1442Z\" fill=\"#691a17\" opacity=\".8\"/>\n<path d=\"M1439 274H1462L1459 280H1440Z\" fill=\"#7c201a\"/>\n<path d=\"M1441 273L1460 273\" fill=\"none\" stroke=\"#ffb398\" stroke-width=\"1.3\"/>\n<path d=\"M1450 253L1450 260\" fill=\"none\" stroke=\"#ffe7df\" stroke-width=\"1.6\"/>\n<circle cx=\"1450\" cy=\"266\" r=\"3\" fill=\"none\" stroke=\"#ffe7df\"/>\n", "sub": "<g><rect x=\"389\" y=\"332\" width=\"1120\" height=\"86\" fill=\"#090b0d\" rx=\"2\" stroke=\"#0b0d10\" stroke-width=\"1\"/><g><rect x=\"389\" y=\"332\" width=\"304\" height=\"86\" fill=\"url(#r2-face)\" rx=\"2\" stroke=\"#050608\" stroke-width=\"1\"/><path d=\"M390 333H692\" stroke=\"#3d444c\" stroke-width=\"0.75\" fill=\"none\"/><path d=\"M390 417H692\" stroke=\"#020304\" stroke-width=\"1.5\" fill=\"none\"/><rect x=\"389\" y=\"334\" width=\"20\" height=\"82\" fill=\"url(#r2-rail)\" rx=\"1\" stroke=\"#12161b\" stroke-width=\"0.7\"/><path d=\"M408.5 335V415\" stroke=\"#080a0c\" stroke-width=\"1\" fill=\"none\"/><use x=\"399\" y=\"343\" href=\"#r2-screw\"/><use x=\"399\" y=\"407\" href=\"#r2-screw\"/><rect x=\"673\" y=\"334\" width=\"20\" height=\"82\" fill=\"url(#r2-rail)\" rx=\"1\" stroke=\"#12161b\" stroke-width=\"0.7\"/><path d=\"M692.5 335V415\" stroke=\"#080a0c\" stroke-width=\"1\" fill=\"none\"/><use x=\"683\" y=\"343\" href=\"#r2-screw\"/><use x=\"683\" y=\"407\" href=\"#r2-screw\"/></g><g><rect x=\"702\" y=\"332\" width=\"807\" height=\"86\" fill=\"url(#r2-black)\" rx=\"2\" stroke=\"#050608\" stroke-width=\"1\"/><path d=\"M703 333H1508\" stroke=\"#3d444c\" stroke-width=\"0.75\" fill=\"none\"/><path d=\"M703 417H1508\" stroke=\"#020304\" stroke-width=\"1.5\" fill=\"none\"/><rect x=\"702\" y=\"334\" width=\"20\" height=\"82\" fill=\"url(#r2-rail)\" rx=\"1\" stroke=\"#12161b\" stroke-width=\"0.7\"/><path d=\"M721.5 335V415\" stroke=\"#080a0c\" stroke-width=\"1\" fill=\"none\"/><use x=\"712\" y=\"343\" href=\"#r2-screw\"/><use x=\"712\" y=\"407\" href=\"#r2-screw\"/><rect x=\"1489\" y=\"334\" width=\"20\" height=\"82\" fill=\"url(#r2-rail)\" rx=\"1\" stroke=\"#12161b\" stroke-width=\"0.7\"/><path d=\"M1508.5 335V415\" stroke=\"#080a0c\" stroke-width=\"1\" fill=\"none\"/><use x=\"1499\" y=\"343\" href=\"#r2-screw\"/><use x=\"1499\" y=\"407\" href=\"#r2-screw\"/></g><rect x=\"693\" y=\"332\" width=\"9\" height=\"86\" fill=\"#050709\" rx=\"0\"/><path d=\"M696 334V416\" stroke=\"#252b32\" stroke-width=\"0.8\" fill=\"none\"/></g><rect class=\"glass\" x=\"419\" y=\"345\" width=\"246\" height=\"59\" rx=\"4\" fill=\"#05080b\" stroke=\"#343e47\" stroke-width=\"1\"/>\n<text class=\"glass\" x=\"431\" y=\"359\" font-family=\"Arial\" font-size=\"9\" fill=\"#7c8e9e\" font-weight=\"700\" text-anchor=\"start\" letter-spacing=\"1\">NETWORK MONITOR</text>\n<text class=\"glass r2cnt\" x=\"431\" y=\"380\" font-family=\"Arial\" font-size=\"21\" fill=\"#dce9f4\" font-weight=\"700\" text-anchor=\"start\">7 / 24</text>\n<text class=\"glass\" x=\"509\" y=\"380\" font-family=\"Arial\" font-size=\"10\" fill=\"#8095a8\" font-weight=\"700\" text-anchor=\"start\">LINKED</text>\n<text class=\"glass r2det\" x=\"432\" y=\"395\" font-family=\"Courier, monospace\" font-size=\"10\" fill=\"#9fcaff\" font-weight=\"600\" text-anchor=\"start\">PORT 12   EMBERDEEP</text>\n<rect class=\"glass lb\" x=\"572.0\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#62dca2\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"578.5\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#62dca2\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"585.0\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#62dca2\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"591.5\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#62dca2\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"598.0\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#62dca2\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"604.5\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#62dca2\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"611.0\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#62dca2\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"617.5\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"624.0\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"630.5\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"637.0\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"643.5\" y=\"363\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"572.0\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"578.5\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"585.0\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"591.5\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"598.0\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"604.5\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"611.0\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"617.5\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"624.0\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"630.5\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"637.0\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<rect class=\"glass lb\" x=\"643.5\" y=\"371\" width=\"4.5\" height=\"5\" rx=\"0.5\" fill=\"#101c26\" stroke=\"#3c5264\" stroke-width=\"0.4\"/>\n<circle cx=\"734.0\" cy=\"352\" r=\"2.4\" fill=\"#5fde9b\"/>\n<text x=\"742.0\" y=\"355\" font-family=\"Arial\" font-size=\"8\" fill=\"#929da8\" font-weight=\"400\" text-anchor=\"start\">PWR</text>\n<circle cx=\"734.0\" cy=\"367\" r=\"2.4\" fill=\"#63dba0\"/>\n<text x=\"742.0\" y=\"370\" font-family=\"Arial\" font-size=\"8\" fill=\"#929da8\" font-weight=\"400\" text-anchor=\"start\">SYS</text>\n<circle cx=\"734.0\" cy=\"382\" r=\"2.4\" fill=\"#253129\"/>\n<text x=\"742.0\" y=\"385\" font-family=\"Arial\" font-size=\"8\" fill=\"#929da8\" font-weight=\"400\" text-anchor=\"start\">ALM</text>\n<text x=\"730\" y=\"401\" font-family=\"Arial\" font-size=\"6.8\" fill=\"#9ba6af\" font-weight=\"600\" text-anchor=\"start\" letter-spacing=\".7\">24 \u00d7 1GbE</text>\n<text x=\"730\" y=\"410\" font-family=\"Arial\" font-size=\"6.8\" fill=\"#667480\" font-weight=\"400\" text-anchor=\"start\">MANAGED SWITCH</text>\n<g><use x=\"802\" y=\"361\" href=\"#r2-rj45-jack\"/><rect x=\"802\" y=\"361\" width=\"31\" height=\"24\" fill=\"none\" rx=\"2\" stroke=\"#47719a\" stroke-width=\"0.9\"/><text x=\"817.5\" y=\"395\" font-family=\"Arial, sans-serif\" font-size=\"6.5\" fill=\"#8e9ba8\" text-anchor=\"middle\" font-weight=\"600\">CONSOLE</text></g><rect x=\"850\" y=\"340\" width=\"232\" height=\"69\" rx=\"2\" fill=\"#0b0d10\" stroke=\"#3b4148\" stroke-width=\"1\"/>\n<rect x=\"1086\" y=\"340\" width=\"232\" height=\"69\" rx=\"2\" fill=\"#0b0d10\" stroke=\"#3b4148\" stroke-width=\"1\"/>\n<use href=\"#r2-rj45-jack\" x=\"855\" y=\"350\"/>\n<rect x=\"857\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"880\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"870.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">1</text>\n<use href=\"#r2-rj45-jack\" x=\"893\" y=\"350\"/>\n<rect x=\"895\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"918\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"908.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">3</text>\n<use href=\"#r2-rj45-jack\" x=\"931\" y=\"350\"/>\n<rect x=\"933\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"956\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"946.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">5</text>\n<use href=\"#r2-rj45-jack\" x=\"969\" y=\"350\"/>\n<rect x=\"971\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"994\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"984.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">7</text>\n<use href=\"#r2-rj45-jack\" x=\"1007\" y=\"350\"/>\n<rect x=\"1009\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1032\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1022.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">9</text>\n<use href=\"#r2-rj45-jack\" x=\"1045\" y=\"350\"/>\n<rect x=\"1047\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1070\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1060.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">11</text>\n<use href=\"#r2-rj45-jack\" x=\"1091\" y=\"350\"/>\n<rect x=\"1093\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1116\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1106.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">13</text>\n<use href=\"#r2-rj45-jack\" x=\"1129\" y=\"350\"/>\n<rect x=\"1131\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1154\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1144.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">15</text>\n<use href=\"#r2-rj45-jack\" x=\"1167\" y=\"350\"/>\n<rect x=\"1169\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1192\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1182.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">17</text>\n<use href=\"#r2-rj45-jack\" x=\"1205\" y=\"350\"/>\n<rect x=\"1207\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1230\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1220.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">19</text>\n<use href=\"#r2-rj45-jack\" x=\"1243\" y=\"350\"/>\n<rect x=\"1245\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1268\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1258.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">21</text>\n<use href=\"#r2-rj45-jack\" x=\"1281\" y=\"350\"/>\n<rect x=\"1283\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1306\" y=\"345\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1296.5\" y=\"348\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">23</text>\n<use href=\"#r2-rj45-jack\" x=\"855\" y=\"379\"/>\n<rect class=\"pl\" x=\"857\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#65dfa3\"/>\n<rect x=\"880\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#e7b44f\"/>\n<text x=\"870.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">2</text>\n<use href=\"#r2-rj45-jack\" x=\"893\" y=\"379\"/>\n<rect class=\"pl\" x=\"895\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#65dfa3\"/>\n<rect x=\"918\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"908.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">4</text>\n<use href=\"#r2-rj45-jack\" x=\"931\" y=\"379\"/>\n<rect class=\"pl\" x=\"933\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#65dfa3\"/>\n<rect x=\"956\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"946.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">6</text>\n<use href=\"#r2-rj45-jack\" x=\"969\" y=\"379\"/>\n<rect class=\"pl\" x=\"971\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#65dfa3\"/>\n<rect x=\"994\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#e7b44f\"/>\n<text x=\"984.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">8</text>\n<use href=\"#r2-rj45-jack\" x=\"1007\" y=\"379\"/>\n<rect class=\"pl\" x=\"1009\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#65dfa3\"/>\n<rect x=\"1032\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1022.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">10</text>\n<use href=\"#r2-rj45-jack\" x=\"1045\" y=\"379\"/>\n<rect class=\"pl\" x=\"1047\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#65dfa3\"/>\n<rect x=\"1070\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1060.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">12</text>\n<use href=\"#r2-rj45-jack\" x=\"1091\" y=\"379\"/>\n<rect class=\"pl\" x=\"1093\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#65dfa3\"/>\n<rect x=\"1116\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#e7b44f\"/>\n<text x=\"1106.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">14</text>\n<use href=\"#r2-rj45-jack\" x=\"1129\" y=\"379\"/>\n<rect class=\"pl\" x=\"1131\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1154\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1144.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">16</text>\n<use href=\"#r2-rj45-jack\" x=\"1167\" y=\"379\"/>\n<rect class=\"pl\" x=\"1169\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1192\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1182.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">18</text>\n<use href=\"#r2-rj45-jack\" x=\"1205\" y=\"379\"/>\n<rect class=\"pl\" x=\"1207\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1230\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1220.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">20</text>\n<use href=\"#r2-rj45-jack\" x=\"1243\" y=\"379\"/>\n<rect class=\"pl\" x=\"1245\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1268\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1258.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">22</text>\n<use href=\"#r2-rj45-jack\" x=\"1281\" y=\"379\"/>\n<rect class=\"pl\" x=\"1283\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#26312d\"/>\n<rect x=\"1306\" y=\"374\" width=\"4\" height=\"2.5\" rx=\"0.5\" fill=\"#302c22\"/>\n<text x=\"1296.5\" y=\"377\" font-family=\"Arial\" font-size=\"6.2\" fill=\"#aab0b5\" font-weight=\"400\" text-anchor=\"middle\">24</text>\n<g><text x=\"1399\" y=\"346\" font-family=\"Arial, sans-serif\" font-size=\"8\" fill=\"#a1aab2\" text-anchor=\"middle\" font-weight=\"600\">10G SFP+ UPLINK</text><rect x=\"1333\" y=\"356\" width=\"59\" height=\"32\" fill=\"#080a0c\" rx=\"1.7\" stroke=\"#555e66\" stroke-width=\"0.8\"/><rect x=\"1335\" y=\"358\" width=\"55\" height=\"28\" fill=\"url(#r2-rail)\" rx=\"1\" stroke=\"#090b0d\" stroke-width=\"0.7\"/><rect x=\"1338\" y=\"361\" width=\"49\" height=\"22\" fill=\"#020304\" rx=\"1\" stroke=\"#6c7278\" stroke-width=\"0.8\"/><path d=\"M1338 361H1387L1382 365H1343Z\" stroke=\"#252b30\" stroke-width=\"0.5\" fill=\"#383f45\"/><path d=\"M1338 382H1387L1383 379H1342Z\" stroke=\"#2e353c\" stroke-width=\"0.6\" fill=\"#282e33\"/><rect x=\"1341\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1348\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1355\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1362\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1369\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1376\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1343\" y=\"368\" width=\"39\" height=\"7\" fill=\"#15191d\" rx=\"0.6\" stroke=\"#0b0d10\" stroke-width=\"0.6\"/><rect x=\"1336\" y=\"391\" width=\"5\" height=\"3\" fill=\"#193b30\" rx=\"0.5\" stroke=\"#36423d\" stroke-width=\"0.5\"/><text x=\"1362.5\" y=\"397\" font-family=\"Arial, sans-serif\" font-size=\"8\" fill=\"#a1aab2\" text-anchor=\"middle\" font-weight=\"600\">25</text><rect x=\"1403\" y=\"356\" width=\"59\" height=\"32\" fill=\"#080a0c\" rx=\"1.7\" stroke=\"#555e66\" stroke-width=\"0.8\"/><rect x=\"1405\" y=\"358\" width=\"55\" height=\"28\" fill=\"url(#r2-rail)\" rx=\"1\" stroke=\"#090b0d\" stroke-width=\"0.7\"/><rect x=\"1408\" y=\"361\" width=\"49\" height=\"22\" fill=\"#020304\" rx=\"1\" stroke=\"#6c7278\" stroke-width=\"0.8\"/><path d=\"M1408 361H1457L1452 365H1413Z\" stroke=\"#252b30\" stroke-width=\"0.5\" fill=\"#383f45\"/><path d=\"M1408 382H1457L1453 379H1412Z\" stroke=\"#2e353c\" stroke-width=\"0.6\" fill=\"#282e33\"/><rect x=\"1411\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1418\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1425\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1432\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1439\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1446\" y=\"362\" width=\"3\" height=\"2\" fill=\"#777e84\" rx=\"0.3\"/><rect x=\"1413\" y=\"368\" width=\"39\" height=\"7\" fill=\"#15191d\" rx=\"0.6\" stroke=\"#0b0d10\" stroke-width=\"0.6\"/><rect x=\"1406\" y=\"391\" width=\"5\" height=\"3\" fill=\"#193b30\" rx=\"0.5\" stroke=\"#36423d\" stroke-width=\"0.5\"/><text x=\"1432.5\" y=\"397\" font-family=\"Arial, sans-serif\" font-size=\"8\" fill=\"#a1aab2\" text-anchor=\"middle\" font-weight=\"600\">26</text></g>"};
+</script>
 <script>
 (() => {
   'use strict';
@@ -1021,7 +1207,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     return [u, tray];
   }
 
-  const sw = el('div', 'unit switch'); sw.dataset.n = 1; sw.setAttribute('aria-hidden', 'true');
+  const sw = el('div', 'unit switch'); sw.dataset.n = 2; sw.setAttribute('aria-hidden', 'true');
   const slcd = el('span', 'lcd slcd'); const mbs = (v) => v.toFixed(1).padStart(4, ' ') + 'MB/s';
   const sl = ['1000M FDX', 'LNK 00/16', 'UP ' + mbs(0), 'DN ' + mbs(0)].map((t) => el('span', null, t)); slcd.append(...sl);
   const sys = el('span', 'sys'); sys.append(el('i'), el('i'), el('i'), el('small', null, 'PWR'), el('small', null, 'SYS'), el('small', null, 'FAN'));
@@ -1038,8 +1224,75 @@ html.boot.lift .mxw canvas { opacity: 1; }
     sl[2].textContent = 'UP ' + mbs(upM); sl[3].textContent = 'DN ' + mbs(dnM);
   }, 1800);
   sw.append(ear(), slcd, sys, con, ports, sfps, ear());
-  const topBrush = brush();
-  units.append(head, sw, topBrush, plate('Online servers', '0 of ' + SITES.length, null, 'live'));
+  // ---- the GHZ-01 block, drawn exactly as in the rack redesign: the metered PDU, the brush its cords run through,
+  // the network monitor beside the 24-port switch, and the brush that gathers the patch cables ----
+  const SN = 'http://www.w3.org/2000/svg';
+  while (ports.children.length > 12) ports.lastElementChild.remove();
+  const r2 = el('div', 'unit r2'); r2.dataset.n = 5; r2.setAttribute('aria-hidden', 'true');
+  const r2s = document.createElementNS(SN, 'svg'); r2s.setAttribute('preserveAspectRatio', 'none');
+  r2s.innerHTML = R2.pdu + '<g class="pb"></g><g class="sub">' + R2.sub + '</g><g class="nb"></g>';
+  r2.append(r2s);
+  const lbs = [...r2s.querySelectorAll('.lb')], pls = [...r2s.querySelectorAll('.pl')];
+  const cntT = r2s.querySelector('.r2cnt'), detT = r2s.querySelector('.r2det'), ampT = r2s.querySelector('.r2amp');
+  // the drawing's outer rails are 20 wide; here they take the ears' width, so the rail columns run straight down the rack
+  r2s.querySelectorAll('rect, use, path').forEach((e) => { for (const a of ['x', 'width', 'd']) if (e.hasAttribute(a)) e.dataset['o' + a] = e.getAttribute(a); });
+  const R2G = { s: 0, rw: 20, dPB: 0, dNB: 0 };
+  const r2Brush = (y, h, two) => {
+    const L = 409 - R2G.rw, R = 1489 + R2G.rw, scr = (x) => `<use href="#r2-screw" x="${x}" y="${y + 10}"/>` + (two ? `<use href="#r2-screw" x="${x}" y="${y + h - 10}"/>` : '');
+    return `<rect x="${L}" y="${y}" width="${R - L}" height="${h}" rx="2" fill="url(#r2-face)" stroke="#0b0d10" stroke-width="1"/>`
+      + `<path d="M${L + 1} ${y + 1}L${R - 1} ${y + 1}" fill="none" stroke="#41484f" stroke-width="0.8"/><path d="M${L + 1} ${y + h - 1}L${R - 1} ${y + h - 1}" fill="none" stroke="#030405" stroke-width="1.5"/>`
+      + `<rect x="${L}" y="${y}" width="${R2G.rw}" height="${h}" fill="url(#r2-rail)"/><rect x="1489" y="${y}" width="${R2G.rw}" height="${h}" fill="url(#r2-rail)"/>`
+      + scr(409 - R2G.rw / 2) + scr(1489 + R2G.rw / 2)
+      + `<rect x="417" y="${y + 7}" width="1062" height="${h - 13}" rx="2" fill="url(#r2-brush)" stroke="#07090b" stroke-width="1"/>`;
+  };
+  // scale the drawing to the unit's width; the two brushes take whatever height is left over to the next whole rack unit
+  function r2Size(W, e) { R2G.s = (W - 2 * e) / 1080; R2G.rw = e / R2G.s; return Math.max(1, Math.ceil((235 * R2G.s + 2) / uPx() - .01)); }
+  function r2Layout() {
+    const { s, rw } = R2G, Hu = r2.clientHeight / s, extra = Math.max(0, Hu - 235);
+    R2G.dPB = extra * .4; R2G.dNB = extra - R2G.dPB;
+    r2s.setAttribute('viewBox', `${409 - rw} 237 ${1080 + 2 * rw} ${Hu}`);
+    r2s.querySelectorAll('[data-ox], [data-od]').forEach((q) => {
+      if (q.dataset.od) { q.setAttribute('d', q.dataset.od.replace(/^M390(?=[ ,])/, 'M' + (410 - rw)).replace(/^M1508\.5(?=[ ,])/, 'M' + (1488.5 + rw)).replace(/([LH])1508(?=[ ,]|$)/, '$1' + (1488 + rw))); return; }
+      const x = +q.dataset.ox;
+      if (q.tagName === 'use') { if (x === 399) q.setAttribute('x', 409 - rw / 2); else if (x === 1499) q.setAttribute('x', 1489 + rw / 2); return; }
+      if (q.dataset.owidth == null) return;
+      const xr = x + +q.dataset.owidth, nx = x === 389 ? 409 - rw : x, nr = xr === 1509 ? 1489 + rw : xr;
+      q.setAttribute('x', nx); q.setAttribute('width', nr - nx);
+    });
+    r2s.querySelector('.pb').innerHTML = r2Brush(292, 40 + R2G.dPB, false);
+    r2s.querySelector('.sub').setAttribute('transform', `translate(0 ${R2G.dPB})`);
+    r2s.querySelector('.nb').innerHTML = r2Brush(418 + R2G.dPB, 54 + R2G.dNB, true);
+  }
+  // the monitor reads the switch: linked count, a lamp per linked port, and the hovered server's port (otherwise it steps
+  // through the linked ones); each patched port's link light follows its server
+  {
+    const pno = (i) => 2 * (i + 1);
+    let cyc = 0, tick = 0;
+    const unitName = (i) => { const u = units.querySelectorAll('.srv, .nas')[i]; return !u ? '' : u.classList.contains('nas') ? 'Unraid plugins' : (u.querySelector('.nm')?.textContent || ''); };
+    const paint = (step) => {
+      const kids = [...ports.children], up = kids.map((q, i) => q.classList.contains('lit') ? i : -1).filter((i) => i >= 0);
+      const hotI = kids.findIndex((q) => q.classList.contains('hot'));
+      cntT.textContent = up.length + ' / 24';
+      lbs.forEach((c, i) => c.setAttribute('fill', i < up.length ? '#62dca2' : '#101c26'));
+      pls.forEach((c, i) => c.setAttribute('fill', up.includes(i) ? '#65dfa3' : '#26312d'));
+      if (step && ++tick % 3 === 0) cyc++;
+      const shown = hotI >= 0 && up.includes(hotI) ? hotI : up.length ? up[cyc % up.length] : -1;
+      detT.textContent = shown < 0 ? 'NO LINKS YET' : 'PORT ' + pno(shown) + '   ' + unitName(shown).toUpperCase();
+    };
+    setInterval(() => { if (!document.hidden) paint(true); }, 1000); setTimeout(() => paint(true), 50);
+    units.addEventListener('pointerover', () => setTimeout(() => paint(false), 0));
+    units.addEventListener('pointerleave', () => setTimeout(() => paint(false), 0));
+    // the ammeter follows what is running: 2.4 A with everything up, a little more for the one under the pointer
+    let a = 2.4;
+    const draw = () => {
+      const lit = units.querySelectorAll('.srv.lit, .nas.lit').length, hot = units.querySelector('.srv.hot, .nas.hot') ? .4 : 0;
+      const all = units.querySelectorAll('.srv, .nas').length || 1;
+      a = Math.max(.3, Math.min(14.9, a + (.3 + 2.1 * lit / all + hot - a) * .35 + (Math.random() - .5) * .04));
+      ampT.textContent = a.toFixed(1);
+    };
+    setInterval(() => { if (!document.hidden) draw(); }, 1000);
+  }
+  units.append(head, r2, plate('Online servers', '0 of ' + SITES.length, null, 'live'));
   LIVE.forEach((p) => units.append(...server(p)));
   GAMES.forEach((p) => units.append(...server(p)));
   // the Unraid mark, one rect per bar so each can turn over on its own
@@ -1339,6 +1592,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
   function snapRack() {
     const ub = uPx(); units.style.setProperty('--ub', ub + 'px');
+    r2.dataset.n = r2Size(r2.getBoundingClientRect().width, units.querySelector('.unit:not(.r2) > .ear').getBoundingClientRect().width);
     units.querySelectorAll('.srv').forEach((d) => d.style.removeProperty('--fw'));
     // stacked faces: four square fans across the bottom, at most 5rem each, the vent takes what is left
     units.querySelectorAll('.srv .fans').forEach((f) => { const cs = getComputedStyle(f), g = parseFloat(cs.columnGap) || 0;
@@ -1348,6 +1602,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
       const k = Math.ceil((d.getBoundingClientRect().height + 2) / ub - 0.01);
       d.style.height = (k * ub - 2) + 'px';
     });
+    r2Layout();
     if (units.clientWidth > 760) {
       const srvs = [...units.querySelectorAll('.srv')], k = Math.max(...srvs.map((d) => Math.round((parseFloat(d.style.height) + 2) / ub)));
       srvs.forEach((d) => { d.style.height = (k * ub - 2) + 'px'; });
@@ -1404,111 +1659,96 @@ html.boot.lift .mxw canvas { opacity: 1; }
   let hotId = null;
   const sway = [], spans = [];
   function cables() {
-    const B = bayEl.getBoundingClientRect(); if (!B.width) return;
+    const B = bayEl.getBoundingClientRect(); if (!B.width || !R2G.s) return;
     cab.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`); cab.textContent = ''; spans.length = 0;
-    const M = mgrEl.getBoundingClientRect(), br = topBrush.getBoundingClientRect();
+    const M = mgrEl.getBoundingClientRect(), K = r2.getBoundingClientRect();
     const srvs = [...units.querySelectorAll('.srv, .nas')], n = srvs.length; setLnk();
     const rail = [...document.querySelectorAll('#post-r .u')].map((e) => { e.classList.remove('cov'); return [e, e.getBoundingClientRect()]; });
-    const J = units.querySelector('.rjp').getBoundingClientRect(), cw = Math.max(4.5, Math.min(9.5, (J.width - 6) * .4)); cab.style.setProperty('--cw', cw + 'px');
-    const lane = Math.min(cw * .9, (M.width - 10) / n), gap = Math.min(cw * .8, (br.height - 8) / n), r = Math.max(7, cw * 1.6);
-    const runs = [];
+    const fs = parseFloat(getComputedStyle(document.documentElement).fontSize), ub = uPx();
+    // the drawing's coordinates on the bay: x across the unit, y down it, with the brushes stretched to whole rack units
+    const { s, rw, dPB, dNB } = R2G, sc = Math.max(s, .5);
+    const X = (x) => K.left - B.left + (x - (409 - rw)) * s;
+    const Y = (y) => K.top - B.top + (y - 237 + (y > 292 ? dPB : 0) + (y > 418 ? dNB : 0)) * s;
+    const P = (x, y) => X(x).toFixed(2) + ' ' + Y(y).toFixed(2);
+    const cw = 6.4 * sc; cab.style.setProperty('--cw', cw + 'px');
+    const lane = Math.min(9.4 * sc, (M.width - 10) / Math.max(1, n)), lx = (k) => M.left - B.left + 5 + lane * (k + .5);
+    const mk = (g, tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
+    // three strokes per cable, as in the drawing: a dark edge, the jacket, and a soft highlight up and to the left
+    const strokes = (g, d, w, cls) => cls.map(([c, f]) => mk(g, 'path', { d, class: c, 'stroke-width': w * f }));
+    const hl = (g) => g.querySelectorAll('.nh, .ph').forEach((q) => q.setAttribute('transform', `translate(${-.6 * sc} ${-1.1 * sc})`));
+    const plug = (g, id, x, y, k, style) => { const u = mk(g, 'use', { href: '#r2-' + id, transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k})` }); if (style) u.setAttribute('style', style); return u; };
+    const JX = (j) => j < 6 ? 855 + 38 * j : 1091 + 38 * (j - 6);   // bottom-row jacks: ports 2, 4, 6 ... 24
+    const COL = [['#3f6284', '#9cb9d4'], ['#427d87', '#a0d3d5'], ['#394e6d', '#9eb1ce'], ['#555781', '#b5b4db'], ['#658095', '#bdcfdf'], ['#456e8d', '#a0c4e0'], ['#606a70', '#c2c9cc']];
+    const y0s = [], jks = [];
     srvs.forEach((u, k) => {
-      const P = ports.children[k].getBoundingClientRect(), N = u.querySelector('.rjp').getBoundingClientRect();
-      // seen head-on (as in a photo of a patched rack), the plug's clear body and gold contacts show above a rubber
-      // boot a little wider than the jack itself, the latch guard bulges out at the bottom, and the strain relief
-      // hangs straight down out of the boot's centre
-      const rf = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      // mw caps the boot at the port pitch on the switch, where neighbouring boots sit shoulder to shoulder
-      const bootAt = (q, mw) => {
-        const ox = q.left - B.left + .1875 * rf, ow = q.width - .375 * rf, oy = q.top - B.top + q.height * .27, oh = q.bottom - B.top - .125 * rf - oy;
-        const w = Math.min(q.width + 3, mw), y = oy + oh * .3, h = q.bottom - B.top + 1 - y, x = q.left - B.left + (q.width - w) / 2;
-        return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, ox, ow, oy, oh };
-      };
-      const pp = ports.children[1].getBoundingClientRect().left - ports.children[0].getBoundingClientRect().left;
-      if (pp <= 0 || P.height < 8 || N.height < 8) return;   // mid power-on the jacks are still collapsed; draw once they land
-      const pb = bootAt(P, pp - .5), nb = bootAt(N, Infinity);
-      const tail = (q) => { const top = q.y + q.h - 2, sh = cw * .42, T0 = Math.min(q.w - 3, cw * 1.9); return { top, tip: top + (q.T || cw * 1.5), sh, W0: q.w - 3, T0, T1: cw * 1.38 }; };
-      const px = pb.cx, py = pb.cy;
-      const hy = br.top - B.top + 6 + (n - 1 - k) * gap;           // run inside the horizontal manager
-      const lx = M.left - B.left + 5 + lane * (k + .5);             // lane in the vertical manager
-      const ny = nb.cy, nx = nb.cx;
-      // from the manager to the NIC the cable hangs free: it leaves its lane heading down, sags below the jack and
-      // rises into the plug from underneath, so the boot sits square in the port with its strain relief pointing down.
-      // sh is the slack (the hang at rest); the scroll physics adds to it and redraws only this span
+      if (k >= 12) return;
+      const N = u.querySelector('.rjp').getBoundingClientRect(); if (N.height < 8) return;   // mid power-on the jacks are still collapsed
+      const px = JX(k) + 15.5, b = 3.2 * k, yb = 460.2 - b, l = lx(k), xt = l - 23 * sc;
+      // off the plug, down and sagging into the brush, along it through both ties, then a loose turn down into its lane
+      const d = `M${P(px, 391.5)} C${P(px, 480.2 - b)} ${P(px + 72, 477.2 - b)} ${P(1354, yb)} C${P(1410, yb - 2)} ${P(1480, yb)} ${xt.toFixed(2)} ${Y(yb).toFixed(2)}`
+        + ` Q${l.toFixed(2)} ${Y(yb).toFixed(2)} ${l.toFixed(2)} ${(Y(yb) + 25 * sc).toFixed(2)}`;
+      // at the server the same plug sits in the NIC's first jack; the cable hangs free from its lane into the boot from below
+      // head-on, a plugged jack shows only the boot filling its opening; the cable leaves the boot's centre toward us and drops
+      const kN = N.width / 31, nTop = N.top - B.top + (N.height - 24 * kN) / 2, nx = N.left - B.left + 15.5 * kN, y0 = N.top - B.top + N.height / 2, yE = nTop + 12.5 * kN, yT = yE + 9 * kN;
       const J2 = u.querySelectorAll('.rjp')[1]?.getBoundingClientRect();
-      // on a NIC the tail sizes itself to the room above the next port, so the cord clears it at rest
-      if (J2) nb.T = Math.max(cw * .9, Math.min(cw * 1.5, J2.top - B.top - tail(nb).top - cw * .5 - 7));
-      const yE = tail(nb).top + cw * .55, yT = tail(nb).tip + 1.2, yd = Math.max(N.bottom - B.top + 4, yT + cw * 1.6), y0 = ny;
-      // at rest the hang stops 2px short of the port below; a swing may pass in front of it, as a real cable would
-      const clr = (h) => { let m = 99; if (J2) for (let i = 0; i <= 48; i++) { const t = i / 48, x = ((1 - t) ** 3 + 3 * (1 - t) ** 2 * t) * lx + 3 * (1 - t) * t * t * nx + t ** 3 * nx + B.left, y = (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * (y0 + h) + 3 * (1 - t) * t * t * (yT + h * .45) + t ** 3 * yT + B.top; if (x > J2.left && x < J2.right) m = Math.min(m, J2.top - y - cw / 2); } return m; };
+      const yd = Math.max(N.bottom - B.top + 4, yT + cw * 1.6);
+      const clr = (h) => { let m = 99; if (J2) for (let i = 0; i <= 48; i++) { const t = i / 48, x = ((1 - t) ** 3 + 3 * (1 - t) ** 2 * t) * l + 3 * (1 - t) * t * t * nx + t ** 3 * nx + B.left, y = (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * (y0 + h) + 3 * (1 - t) * t * t * (yT + h * .45) + t ** 3 * yT + B.top; if (x > J2.left && x < J2.right) m = Math.min(m, J2.top - y - cw / 2); } return m; };
       let sh = (yd - (y0 + yT) / 2) / .75; while (sh > cw * .5 && clr(sh) < 2) sh *= .92;
       rail.forEach(([e, q]) => { if (Math.abs(q.top + q.height / 2 - (N.top + N.height / 2)) < 9) e.classList.add('cov'); });
-      // bends: a straight drop off the port and one turn into the run, concentric turns where the bundle goes down the manager (outer cables bend wider)
-      const r1 = Math.max(2, Math.min(cw, hy - tail(pb).tip - cw * .3)), rk = r + k * Math.min(gap, lane), qx = px;
-      const d = `M${px},${tail(pb).top + cw * .55} V${hy - r1} Q${qx},${hy} ${qx + r1},${hy} H${lx - rk} Q${lx},${hy} ${lx},${hy + rk} V${y0}`;
-      const span = (e) => `${d} C${lx},${y0 + sh + e} ${nx},${yT + (sh + e) * .45} ${nx},${yT} V${yE}`, e0 = (sway[k] || { y: 0 }).y;
-      runs.push({ y: hy, x0: qx + r1, x1: lx - rk });
-      const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid;
-      const tone = [['#fff', 0], ['#3fb6b0', 34], ['#000', 24], ['#7d6ee0', 32], ['#fff', 26], ['#5fa8d8', 40], ['#c9a04a', 30]][k % 7]; g.style.setProperty('--tc', tone[0]); g.style.setProperty('--tp', tone[1] + '%'); if (u.dataset.pid === hotId) g.classList.add('hot');
-      const mk = (tag, cls, at) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); for (const k in at) e.setAttribute(k, at[k]); g.append(e); return e; };
-      for (const q of [pb, nb]) {
-        mk('rect', 'pbody', { x: q.ox + .5, y: q.oy, width: q.ow - 1, height: q.oh * .74, rx: 1 });
-        mk('path', 'ptop', { d: `M${q.ox + 1},${q.oy + .5}H${q.ox + q.ow - 1}` });
-        mk('path', 'pcon', { d: `M${q.ox + q.ow * .26},${q.oy + 1.5}H${q.ox + q.ow * .74}` });
-        const bx = { x: q.x, y: q.y, width: q.w, height: q.h, rx: Math.min(3.2, q.h * .3) };
-        mk('rect', 'boot', bx); mk('rect', 'mold', bx);
-        mk('path', 'bhl', { d: `M${q.x + 3},${q.y + 1.3}H${q.x + q.w - 3}` });
-      }
-      const lines = ['o', 'c', 'u', 's', 'h'].map((c) => { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', span(e0)); q.setAttribute('class', c); g.append(q); return q; });
+      const span = (e) => `${d} V${y0} C${l},${y0 + sh + e} ${nx},${yT + (sh + e) * .45} ${nx},${yT} V${yE}`, e0 = (sway[k] || { y: 0 }).y;
+      y0s[k] = y0;
+      const g = document.createElementNS(NS, 'g'); g.dataset.pid = u.dataset.pid; g.setAttribute('class', 'net' + (u.dataset.pid === hotId ? ' hot' : ''));
+      const [c0, c1] = COL[k % COL.length]; g.style.setProperty('--base', c0); g.style.setProperty('--hl0', c1);
+      const lines = strokes(g, span(e0), 1, [['no', 9.4 * sc], ['nc', 6.4 * sc], ['nh', 1.792 * sc]]); hl(g);
       spans[k] = { sh, set: (e) => { const v = span(e); lines.forEach((q) => q.setAttribute('d', v)); } };
-      // the boot's strain relief at both ends: a shoulder narrows from the boot to the tail, the tail tapers to
-      // just over the cord and hangs straight down, notches are cut into both sides, the cord leaves the tip on-axis
-      for (const [x, q] of [[px, pb], [nx, nb]]) {
-        const { top, tip, sh: s1, W0, T0, T1 } = tail(q), w = (y) => y < top + s1 ? W0 + (T0 - W0) * (y - top) / s1 : T0 + (T1 - T0) * (y - top - s1) / (tip - top - s1);
-        const d = `M${x - W0 / 2},${top}L${x - T0 / 2},${top + s1}L${x - T1 / 2},${tip}Q${x},${tip + 2.2} ${x + T1 / 2},${tip}L${x + T0 / 2},${top + s1}L${x + W0 / 2},${top}Z`;
-        mk('path', 'slv', { d }); mk('path', 'mold', { d });
-        let n = '', l = '';
-        for (let y = top + s1 + 2.2; y < tip - 2; y += 2.9) {
-          const h = w(y) / 2, dp = h * .42;
-          for (const g of [-1, 1]) {
-            n += `M${x + g * h},${y - .6}L${x + g * (h - dp)},${y - .36}V${y + .36}L${x + g * h},${y + .6}Z`;
-            l += `M${x + g * (h - .3)},${y + 1.05}H${x + g * (h - dp)}`;
-          }
-        }
-        mk('path', 'notch', { d: n }); mk('path', 'nhl', { d: l });
-      }
-      cab.append(g);
+      // the boots never fade with the cables; they share the cable's colour, hover included
+      const pg = document.createElementNS(NS, 'g'); pg.dataset.pid = g.dataset.pid; pg.setAttribute('class', g.getAttribute('class') + ' jk'); pg.setAttribute('style', g.getAttribute('style'));
+      plug(pg, 'rj45-in', X(JX(k)), Y(379), s, 'color:var(--cc)');
+      plug(pg, 'rj45-in', N.left - B.left, nTop, kN, 'color:var(--cc)');
+      cab.append(g); jks.push(pg);
     });
+    // power: one cord per unit from outlets 1 to 8, down into the brush, through its two ties and into the side manager,
+    // where it runs down beneath that unit's patch cable. Drawn first, so it lies under the patch cables
+    const OX = [584.5, 696.5, 808.5, 920.5, 1032.5, 1144.5, 1256.5, 1355];
+    const layer = document.createElementNS(NS, 'g'); layer.setAttribute('class', 'pwrs');
+    let m = 0;
+    OX.forEach((ox, i) => {
+      if (i >= n || y0s[i] == null) return; m++;
+      const x = ox + 19.5, yk = 326.2 - 2.7 * i, l = lx(i);
+      // the plug's ribbed strain relief, tapering from the head's lower edge to the cord, which leaves its tip
+      const cx = X(x), yb = Y(245) + 26.3 * s - 2, qw = 27.3 * s, qh = 23.4 * s, cwP = 5.7 * sc;
+      const sl = Math.max(cwP * 1.3, qh * .55), w0 = Math.max(cwP * 1.35, qw * .5) / 2, w1 = Math.min(w0 - .5, 8.7 * sc / 2);
+      const d = `M${cx.toFixed(2)} ${(yb + sl * .6).toFixed(2)} C${P(x, yk + 15)} ${P(x + 95, yk + 15)} ${P(1395, yk)} L${(l - 6 * sc).toFixed(2)} ${Y(yk).toFixed(2)} Q${l.toFixed(2)} ${Y(yk).toFixed(2)} ${l.toFixed(2)} ${(Y(yk) + 16 * sc).toFixed(2)} V${y0s[i]}`;
+      const g = mk(layer, 'g', { class: 'pwr' });
+      strokes(g, d, 1, [['po', 8.7 * sc], ['pc', 5.7 * sc], ['ph', 1.596 * sc]]); hl(g);
+      mk(g, 'path', { class: 'pslv', d: `M${cx - w0},${yb}L${cx - w1},${yb + sl}Q${cx},${yb + sl + 1.5} ${cx + w1},${yb + sl}L${cx + w0},${yb}Z` });
+      let rd = '', hd = ''; for (let yy = yb + 2.4; yy < yb + sl - 1.2; yy += 2.8) { const hw = (w0 + (w1 - w0) * (yy - yb) / sl) * .78; rd += `M${cx - hw},${yy}H${cx + hw}`; hd += `M${cx - hw},${yy + 1}H${cx + hw}`; }
+      mk(g, 'path', { class: 'prib', d: rd }); mk(g, 'path', { class: 'prhl', d: hd });
+    });
+    // the plugs go in first, so each cord and its relief lie over the head's lower edge
+    const heads = document.createElementNS(NS, 'g'); heads.setAttribute('class', 'jk'); OX.slice(0, m).forEach((ox) => plug(heads, 'pplug', X(ox), Y(245), s)); layer.prepend(heads);
+    cab.insertBefore(layer, cab.firstChild);
+    const tie = (x, y, h, cls) => mk(cab, 'rect', { x: X(x), y: Y(y), width: 5 * s, height: h * s, rx: s, class: cls });
+    if (m) { layer.after(tie(1417, 305, 25, 'ztie p'), tie(1487, 305, 25, 'ztie p')); }
     // finger clips: a strap across the bundle at every manager finger it passes, so the run is held, not floating
-    const fs = parseFloat(getComputedStyle(document.documentElement).fontSize), ub = uPx();
-    const yTop = br.bottom - B.top, yEnd = Math.max(...srvs.map((u) => u.querySelector('.rjp').getBoundingClientRect().top)) - B.top - 6;
+    // (beside the switch only the power cords are in the manager, so the strap there spans just their lanes)
+    const yTop = K.bottom - B.top, yEnd = Math.max(...srvs.map((u) => u.querySelector('.rjp').getBoundingClientRect().top)) - B.top - 6;
     for (let y = M.top - B.top + 2.1875 * fs + ub; y < yEnd; y += 2 * ub) {
-      if (y < yTop) continue;
-      const h = 4, c = document.createElementNS(NS, 'rect'), l = document.createElementNS(NS, 'path');
-      for (const [k, v] of Object.entries({ x: M.left - B.left + 5 + lane * .5 - cw / 2 - 2, y: y + 1, width: lane * (n - 1) + cw + 4, height: h, rx: 1.5 })) c.setAttribute(k, v);
-      c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${M.left - B.left + 5 + lane * .5 - cw / 2 - 1},${y + 1.5}H${M.left - B.left + 5 + lane * (n - .5) + cw / 2 + 1}`);
+      const w = y >= yTop ? n : y >= Y(332) && y + 6 < Y(418) ? m : 0; if (!w) continue;
+      const h = 4, c = document.createElementNS(NS, 'rect'), l = document.createElementNS(NS, 'path'), x0 = lx(0);
+      for (const [k, v] of Object.entries({ x: x0 - cw / 2 - 2, y: y + 1, width: lane * (w - 1) + cw + 4, height: h, rx: 1.5 })) c.setAttribute(k, v);
+      c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${x0 - cw / 2 - 1},${y + 1.5}H${x0 + lane * (w - 1) + cw / 2 + 1}`);
       cab.append(c, l);
     }
-    // the same straps across the horizontal run in the brush, once every cable has joined it
-    if (runs.length) {
-      const xa = Math.max(...runs.map((q) => q.x0)) + 10, xb = Math.min(...runs.map((q) => q.x1)) - 6;
-      const y0 = Math.min(...runs.map((q) => q.y)) - cw / 2 - 2, y1 = Math.max(...runs.map((q) => q.y)) + cw / 2 + 2;
-      for (let x = xa; x < xb; x += 2 * ub) {
-        const c = document.createElementNS(NS, 'rect'), l = document.createElementNS(NS, 'path');
-        for (const [k, v] of Object.entries({ x: x - 2, y: y0, width: 4, height: y1 - y0, rx: 1.5 })) c.setAttribute(k, v);
-        c.setAttribute('class', 'clip'); l.setAttribute('class', 'cliph'); l.setAttribute('d', `M${x - 1.5},${y0 + 1}V${y1 - 1}`);
-        cab.append(c, l);
-      }
-    }
-    // the bundle's shadow on the brush it lies across
-    const ps = [...ports.children].slice(0, n).map((e) => e.getBoundingClientRect()), bsh = document.createElementNS(NS, 'rect'); bsh.setAttribute('class', 'bsh');
-    for (const [k, v] of Object.entries({ x: Math.min(...ps.map((q) => q.left)) - B.left, y: br.top - B.top + 6 + 1, width: M.right - Math.min(...ps.map((q) => q.left)), height: (n - 1) * gap + 6, rx: 3 })) bsh.setAttribute(k, v);
-    cab.insertBefore(bsh, cab.firstChild);
+    // the two zip ties on the patch bundle
+    if (y0s.length) { tie(1391, 438, 27, 'ztie'); tie(1464, 438, 27, 'ztie'); }
+    // the boots sit under the cables, which leave them toward the viewer
+    const firstNet = cab.querySelector('g.net'); jks.forEach((j) => cab.insertBefore(j, firstNet));
   }
   function setHot(id) {
     if (id === hotId) return; hotId = id;
     cab.querySelectorAll('g').forEach((g) => g.classList.toggle('hot', g.dataset.pid === id));
-    const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.clip'); if (hg && ov) cab.insertBefore(hg, ov);
+    const hg = cab.querySelector('g.hot'), ov = cab.querySelector('.clip:not(.pclip)'); if (hg && ov) cab.insertBefore(hg, ov);
     const k = [...units.querySelectorAll('.srv, .nas')].findIndex((u) => u.dataset.pid === id);
     [...ports.children].forEach((q, i) => q.classList.toggle('hot', i === k));
     units.querySelectorAll('.srv, .nas').forEach((u) => u.classList.toggle('hot', u.dataset.pid === id));
