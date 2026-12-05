@@ -340,12 +340,12 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .fan { flex: none; width: 3rem; height: 3rem; position: relative; border-radius: .375rem; overflow: hidden;
   background: radial-gradient(circle at 13% 13%, var(--meshhole) 1.5px, transparent 2px), radial-gradient(circle at 87% 13%, var(--meshhole) 1.5px, transparent 2px),
     radial-gradient(circle at 13% 87%, var(--meshhole) 1.5px, transparent 2px), radial-gradient(circle at 87% 87%, var(--meshhole) 1.5px, transparent 2px), var(--bay);
-  box-shadow: 0 -1px 0 rgba(0,0,0,.32), 0 1px 0 rgba(255,255,255,.055); }
-/* each fan sits in a recessed well: the rim throws a shadow in from the top edge, over the rotor too, and the lower lip catches the light */
+  box-shadow: 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.45); }
+/* each fan sits in a recessed well with the display's edge: a dark ring inside, the lip's light below the box, never inside it */
 .fan::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 0 0 1px var(--bayline), inset 0 .25rem .5rem -.0625rem rgba(0,0,0,.62), inset 0 0 .3125rem rgba(0,0,0,.42), inset 0 -1px 0 rgba(255,255,255,.05); }
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.85), inset 0 .25rem .5rem -.0625rem rgba(0,0,0,.62), inset 0 0 .3125rem rgba(0,0,0,.42); }
 [data-theme=light] .fan { box-shadow: 0 -1px 0 rgba(20,30,45,.14), 0 1px 0 rgba(255,255,255,.75); }
-[data-theme=light] .fan::after { box-shadow: inset 0 0 0 1px var(--bayline), inset 0 .25rem .5rem -.0625rem rgba(20,30,45,.34), inset 0 0 .25rem rgba(20,30,45,.2), inset 0 -1px 0 rgba(255,255,255,.45); }
+[data-theme=light] .fan::after { box-shadow: inset 0 0 0 1px var(--bayline), inset 0 .25rem .5rem -.0625rem rgba(20,30,45,.34), inset 0 0 .25rem rgba(20,30,45,.2); }
 .fan svg { position: absolute; inset: .125rem; width: calc(100% - .25rem); height: calc(100% - .25rem); }
 .fan .rot { border-radius: 50%; clip-path: circle(50%); background: radial-gradient(circle, #0d1117 0 55%, #030406 100%); box-shadow: inset 0 1px 3px rgba(0,0,0,.8); }
 .fan .rot path { fill: var(--blade); stroke: rgba(255,255,255,.12); stroke-width: .4; }
