@@ -307,6 +307,9 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* VT323 digits are 7 font pixels tall (.56em) standing on the baseline; the icons are 7-pixel bitmaps on that same grid, so their top and bottom rows are the digits' */
 .upane .fig svg { height: .56em; width: auto; flex: none; fill: currentColor; shape-rendering: crispEdges; filter: drop-shadow(0 0 .3125rem rgba(82,142,220,.45)); }
 .bezel .strip .upane > b { white-space: normal; }
+/* the GitHub outlines are lines, not bitmaps: drawn smooth, a hair wider than a pixel icon so their line reads */
+.upane .fig svg.ghi { height: .56em; shape-rendering: geometricPrecision; }
+svg.ghi { overflow: visible; }
 .upane.swap { animation: ublink .28s steps(2) 1; }
 @keyframes ublink { 0% { opacity: .2; } 100% { opacity: 1; } }
 .bezel .strip .uanim { flex: none; display: grid; justify-items: end; gap: .25rem; }
@@ -390,7 +393,7 @@ svg.cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .srv .lcd .nm .nmi { min-width: 0; }
 /* the repo's figures follow the name in its own face: each icon is drawn on Doto's dot grid (.1em pitch, 7 dots tall, standing on the baseline), then its count */
 .srv .lcd .nm .ghf { white-space: nowrap; color: inherit; text-decoration: none; border-radius: 2px; }
-.srv .lcd .nm .ghf svg { height: .7em; margin-right: .1em; fill: currentColor; overflow: visible; filter: drop-shadow(0 0 .1875rem rgba(82,142,220,.6)); }
+.srv .lcd .nm .ghf svg { height: .7em; width: auto; margin-right: .1em; fill: currentColor; overflow: visible; filter: drop-shadow(0 0 .1875rem rgba(82,142,220,.6)); }
 .srv .lcd .nm .ghf:hover, .srv .lcd .nm .ghf:focus-visible { color: #cfe2ff; }
 .lkeys { top: .625rem; right: .625rem; }
 /* fan bank: two over two on the right, together as tall as the screen beside them */
@@ -520,6 +523,11 @@ a.sled:hover .la { animation-duration: .35s; }
 .sled.blank .tag { flex: none; font-size: .8125rem; font-weight: 600; color: var(--ink2); }
 .star { display: inline-flex; align-items: center; gap: .3125rem; font-size: .875rem; line-height: 1; font-weight: 650; color: var(--fg2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .star svg { width: 1.25em; height: 1.25em; flex: none; fill: #f5b82e; display: block; transform: translateY(-.07em); }
+/* a card's GitHub figures in one row: the outline icons stand as tall as the digits beside them */
+/* each figure takes the same slot, so a narrow card wraps them into an even two by two and a wide one keeps a single row */
+.ghrow { display: flex; flex-wrap: wrap; gap: .3125rem .625rem; }
+.ghrow > .star { min-width: 2.625rem; }
+.star svg.ghi { width: auto; height: 1em; transform: none; }
 
 /* ---------- responsive: container queries follow the rack's own width ---------- */
 @container (min-width: 0px) {
@@ -852,7 +860,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
 <script>
 (() => {
   'use strict';
-  const K = { sound: 'ghz3-sound', visit: 'ghz3-visit', theme: 'ghz3-theme', open: 'ghz3-open', repos: 'ghz3-repos2', boot: 'ghz3-boot' };
+  const K = { sound: 'ghz3-sound', visit: 'ghz3-visit', theme: 'ghz3-theme', open: 'ghz3-open', repos: 'ghz3-repos3', boot: 'ghz3-boot' };
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -868,34 +876,34 @@ html.boot.lift .mxw canvas { opacity: 1; }
       hi: ['Imports an EPB, OPB or AF 1206 PDF you already have, so nothing gets retyped', 'Reads a CDB, SURF and past reports to pull medal history and the Oak Leaf Cluster count for a citation', 'AI Copy builds a GenAI.mil prompt for each field with names, units and numbers swapped for placeholders', 'Every file is parsed in the browser; nothing is uploaded'],
       stack: { Frontend: ['React', 'TypeScript', 'Tailwind'], Backend: ['Python', 'FastAPI'] },
       arch: ['React app in the browser', 'PDF import and fill, done locally', 'FastAPI service', 'Signed memo export'] },
-    { id: 'gw', n: 'Ghostwriter', host: 'github.com/ghzgod/ghostwriter', u: 'https://github.com/ghzgod/ghostwriter/releases', img: 'assets/shot_ghostwriter.webp', th: 'assets/thumb_ghostwriter.webp', repo: 'https://github.com/ghzgod/ghostwriter', s: 1, go: 'Download Ghostwriter',
+    { id: 'gw', n: 'Ghostwriter', host: 'github.com/ghzgod/ghostwriter', u: 'https://github.com/ghzgod/ghostwriter/releases', img: 'assets/shot_ghostwriter.webp', th: 'assets/thumb_ghostwriter.webp', repo: 'https://github.com/ghzgod/ghostwriter', star: 1, fork: 1, go: 'Download Ghostwriter',
       d: 'Feature-rich speech-to-text for Mac, Windows and Linux that types into any app.',
       hi: ['Speech recognition runs on your computer, with no account and nothing sent anywhere', 'The Ghost Bar shows your words as you speak, and the text is typed when you let go of the key', 'Ghost Edit drops the ums and repeats, adds question marks and writes numbers as digits', 'A dictionary teaches it your names and terms once'],
       stack: { Frontend: ['React', 'TypeScript', 'Tailwind'], Backend: ['Rust', 'Tauri'], Speech: ['Whisper', 'Parakeet'] },
       arch: ['Global shortcut and microphone', 'Voice activity detection skips silence', 'Local speech model', 'Ghost Edit, then paste into the app in focus'] },
-    { id: 'vi', n: 'The Value Investor', host: 'ghzgod.github.io/value_investing', u: 'https://ghzgod.github.io/value_investing/', img: 'assets/shot_value.webp', th: 'assets/thumb_value.webp', repo: 'https://github.com/ghzgod/value_investing', s: 0, go: 'Open The Value Investor',
+    { id: 'vi', n: 'The Value Investor', host: 'ghzgod.github.io/value_investing', u: 'https://ghzgod.github.io/value_investing/', img: 'assets/shot_value.webp', th: 'assets/thumb_value.webp', repo: 'https://github.com/ghzgod/value_investing', star: 0, fork: 0, go: 'Open The Value Investor',
       d: 'Benjamin Graham intrinsic-value screener with live market data.',
       hi: ['Scans the S&P 500 for names trading below intrinsic value', 'Backtests the Graham method', 'Runs entirely on GitHub Pages'],
       stack: { Frontend: ['JavaScript', 'HTML', 'CSS'] },
       arch: ['S&P 500 dataset', 'Live quotes', 'Graham valuation', 'Screener'] },
-    { id: 'st', n: 'Stonks', host: 'ghzgod.github.io/stonks', u: 'https://ghzgod.github.io/stonks/', img: 'assets/shot_stonks.webp', th: 'assets/thumb_stonks.webp', repo: 'https://github.com/ghzgod/stonks', s: 0, go: 'Open Stonks',
+    { id: 'st', n: 'Stonks', host: 'ghzgod.github.io/stonks', u: 'https://ghzgod.github.io/stonks/', img: 'assets/shot_stonks.webp', th: 'assets/thumb_stonks.webp', repo: 'https://github.com/ghzgod/stonks', star: 0, fork: 0, go: 'Open Stonks',
       d: 'Stock gains and capital-gains tax what-if calculator.',
       hi: ['Short-term and long-term tax side by side', 'Projected value and after-tax proceeds per holding', 'One HTML file, no build step'],
       stack: { Frontend: ['JavaScript', 'HTML', 'CSS'] },
       arch: ['Your holdings', 'Tax brackets', 'Projection'] },
-    { id: 'tf', n: 'Theta Farm', host: 'ghzgod.github.io/theta-farm', u: 'https://ghzgod.github.io/theta-farm/', img: 'assets/shot_thetafarm.webp', th: 'assets/thumb_thetafarm.webp', repo: 'https://github.com/ghzgod/theta-farm', s: 0, go: 'Open Theta Farm',
+    { id: 'tf', n: 'Theta Farm', host: 'ghzgod.github.io/theta-farm', u: 'https://ghzgod.github.io/theta-farm/', img: 'assets/shot_thetafarm.webp', th: 'assets/thumb_thetafarm.webp', repo: 'https://github.com/ghzgod/theta-farm', star: 0, fork: 0, go: 'Open Theta Farm',
       d: 'Practice selling covered calls and cash-secured puts on real option chains.',
       hi: ['Delayed option chains for 35 stocks and ETFs, refreshed every 30 minutes while the market is open', 'Shows what you collect, the chance of assignment, the break-even and the payoff at expiration', 'Saves scenarios and shares any setup as a link'],
       stack: { Frontend: ['JavaScript', 'HTML', 'CSS'], Data: ['Python'] },
       arch: ['Delayed option chains', 'Scheduled fetch every 30 minutes', 'One JSON file per ticker', 'Payoff simulator'] },
   ];
   const GAMES = [
-    { id: 'ed', n: 'Emberdeep', host: 'ghzgod.github.io/emberdeep', u: 'https://ghzgod.github.io/emberdeep/', img: 'assets/shot_emberdeep.webp', th: 'assets/thumb_emberdeep.webp', repo: 'https://github.com/ghzgod/emberdeep', s: 3, go: 'Play Emberdeep',
+    { id: 'ed', n: 'Emberdeep', host: 'ghzgod.github.io/emberdeep', u: 'https://ghzgod.github.io/emberdeep/', img: 'assets/shot_emberdeep.webp', th: 'assets/thumb_emberdeep.webp', repo: 'https://github.com/ghzgod/emberdeep', star: 3, fork: 0, go: 'Play Emberdeep',
       d: '3D dungeon crawler in the browser with 4-player online co-op.',
       hi: ['Up to 4 players, connected peer to peer over WebRTC', 'Bosses that learn how you play, with TensorFlow.js', 'Character voices generated in a web worker'],
       stack: { Engine: ['three.js'], Network: ['WebRTC'], Learning: ['TensorFlow.js'] },
       arch: ['three.js renderer', 'WebRTC mesh, up to 4 players', 'TensorFlow.js boss model', 'Voice worker'] },
-    { id: 'ga', n: 'Gargantua', host: 'ghzgod.github.io/gargantua', u: 'https://ghzgod.github.io/gargantua/', img: 'assets/shot_gargantua.webp', th: 'assets/thumb_gargantua.webp', repo: 'https://github.com/ghzgod/gargantua', s: 1, go: 'Play Gargantua',
+    { id: 'ga', n: 'Gargantua', host: 'ghzgod.github.io/gargantua', u: 'https://ghzgod.github.io/gargantua/', img: 'assets/shot_gargantua.webp', th: 'assets/thumb_gargantua.webp', repo: 'https://github.com/ghzgod/gargantua', star: 1, fork: 1, go: 'Play Gargantua',
       d: 'Fly a ship around a spinning black hole in the browser, on desktop or phone.',
       hi: ['The sky is traced along curved light paths every frame, so the disk bends around the hole', 'Time dilation comes from your orbit, so ship time and Earth time drift apart', 'Dock with a spinning ring station, walk its decks and land on three planets'],
       stack: { Engine: ['three.js'], Shaders: ['GLSL'] },
@@ -903,10 +911,10 @@ html.boot.lift .mxw canvas { opacity: 1; }
   ];
   const REPO = 'https://github.com/ghzgod/';
   const SRC = [
-    { icon: 'assets/pl_modern_appstore.png', name: 'unraid-modern-appstore', n: 'Modern App Store', d: 'A modern front end for Community Applications.', s: 4, dl: 487, lang: 'JavaScript', app: true },
-    { icon: 'assets/pl_docker_speedup.png', name: 'unraid-docker-page-speedup', n: 'Docker Page Speedup', d: 'A faster Docker page with less CPU and GPU load.', s: 3, dl: 528, lang: 'Shell', app: true },
-    { icon: 'assets/pl_signal.png', name: 'unraid-signal-notification-agent', n: 'Signal Notification Agent', d: 'Use Signal as a notification tool for Unraid alerts.', s: 2, lang: 'PHP', app: true },
-    { icon: null, name: 'unraid-docker-filter', n: 'Docker Filter', d: 'Instant search box for the Docker page.', s: 1, lang: 'JavaScript', app: true },
+    { icon: 'assets/pl_modern_appstore.png', name: 'unraid-modern-appstore', n: 'Modern App Store', d: 'A modern front end for Community Applications.', star: 4, fork: 2, dl: 487, lang: 'JavaScript', app: true },
+    { icon: 'assets/pl_docker_speedup.png', name: 'unraid-docker-page-speedup', n: 'Docker Page Speedup', d: 'A faster Docker page with less CPU and GPU load.', star: 3, fork: 2, dl: 528, lang: 'Shell', app: true },
+    { icon: 'assets/pl_signal.png', name: 'unraid-signal-notification-agent', n: 'Signal Notification Agent', d: 'Use Signal as a notification tool for Unraid alerts.', star: 2, fork: 1, lang: 'PHP', app: true },
+    { icon: null, name: 'unraid-docker-filter', n: 'Docker Filter', d: 'Instant search box for the Docker page.', star: 1, fork: 0, lang: 'JavaScript', app: true },
   ];
   /* Merged pull requests into projects I do not own, checked with gh on 2026-12-03 */
   const UPSTREAM = [
@@ -919,30 +927,43 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const SITES = LIVE.concat(GAMES);
   const byId = Object.fromEntries(SITES.map((p) => [p.id, p]));
   const fmtK = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 1 : 1).replace(/\.0$/, '') + 'k' : String(n);
-  const STAR = '<path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.48 1.08 6.33L12 17.3l-5.68 2.99 1.08-6.33-4.6-4.48 6.36-.92z"/>';
-  function starEl(n, label) { const sp = el('span', 'star'); sp.title = label || (n + (n === 1 ? ' star' : ' stars') + ' on GitHub'); sp.append(svg(STAR), document.createTextNode(fmtK(n))); return sp; }
+  /* GitHub's four figures as outlines, 7 units tall (the digits' cap height), one line weight. The star is a regular pentagram:
+     every edge sits the same distance from the center, so the outline is the star less the same star scaled in by the line */
+  const GL = .45, GH = (() => {
+    const T = Math.PI, R = 7 / (1 + Math.cos(T / 5)), r = R * Math.sin(T / 10) / Math.sin(7 * T / 10), w = 2 * R * Math.sin(2 * T / 5);
+    const h = R * r * Math.sin(T / 5) / Math.hypot(r * Math.sin(T / 5), R - r * Math.cos(T / 5));
+    const pts = (k) => Array.from({ length: 10 }, (_, i) => { const a = -T / 2 + i * T / 5, q = (i % 2 ? r : R) * k; return (w / 2 + q * Math.cos(a)).toFixed(3) + ' ' + (R + q * Math.sin(a)).toFixed(3); }).join('L');
+    const line = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${GL}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const ring = (x, y, q) => `<circle cx="${x}" cy="${y}" r="${q}" fill="none" stroke="currentColor" stroke-width="${GL}"/>`;
+    return {
+      star: [w, `<path fill-rule="evenodd" d="M${pts(1)}Z M${pts(1 - GL / h)}Z"/>`],
+      fork: [6, ring(1.1, 1.1, .85) + ring(4.9, 1.1, .85) + ring(3, 5.9, .85) + line('M1.1 1.95V2.7Q1.1 3.5 1.9 3.5H4.1Q4.9 3.5 4.9 2.7V1.95M3 3.5V5.05')],
+      issue: [7, ring(3.5, 3.5, 3.5 - GL / 2) + '<circle cx="3.5" cy="3.5" r=".8" fill="currentColor"/>'],
+      pr: [6.4, ring(1.1, 1.1, .85) + ring(1.1, 5.9, .85) + ring(5.3, 5.9, .85) + line('M1.1 1.95V5.05M5.3 5.05V2.6Q5.3 1.6 4.3 1.6H3M3.9 .7L3 1.6L3.9 2.5')],
+    };
+  })();
+  const ghIcon = (k) => { const [w, d] = GH[k], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 ${w.toFixed(3)} 7`); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ghi'); s.style.aspectRatio = w.toFixed(3) + ' / 7'; s.innerHTML = d; return s; };
+  /* what each figure says on hover, and where it leads on GitHub */
+  const GHW = { star: ['star', 'stars', '/stargazers'], fork: ['fork', 'forks', '/forks'], issue: ['open issue', 'open issues', '/issues'], pr: ['open pull request', 'open pull requests', '/pulls'] };
+  const ghWord = (k, n) => n + ' ' + GHW[k][n === 1 ? 0 : 1];
+  function starEl(n, label) { const sp = el('span', 'star'); sp.title = label || (n + (n === 1 ? ' star' : ' stars') + ' on GitHub'); sp.append(ghIcon('star'), document.createTextNode(fmtK(n))); return sp; }
   const DL = '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>';
   /* icons for the dot-matrix screens, drawn on VT323's own pixel grid: 7 rows, the height of its digits */
   const PX = {
     plug: ['.X.X.', '.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..', '..X..'],
     dl: ['...X...', '...X...', '.X.X.X.', '..XXX..', '...X...', 'X.....X', 'XXXXXXX'],
-    star: ['...X...', '..XXX..', 'XXXXXXX', '.XXXXX.', '..XXX..', '.XX.XX.', 'XX...XX'],
     site: ['..XXX..', '.X.X.X.', 'XXXXXXX', 'X..X..X', 'XXXXXXX', '.X.X.X.', '..XXX..'],
-    issue: ['..XXX..', '.X...X.', 'X.....X', 'X..X..X', 'X.....X', '.X...X.', '..XXX..'],
-    pr: ['X...X', 'X...X', 'X..X.', 'X.X..', 'XX...', 'X....', 'X....'],
     game: ['.XXXXXXX.', 'XX.XXX.XX', 'X...XXXXX', 'XX.XXXX.X', 'XXXXXXXXX', 'XXX...XXX', 'XX.....XX'],
   };
   const pxIcon = (rows) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), w = rows[0].length; s.setAttribute('viewBox', `0 0 ${w} ${rows.length}`); s.setAttribute('aria-hidden', 'true'); s.style.aspectRatio = w + ' / ' + rows.length;
     s.innerHTML = '<path d="' + rows.map((r, y) => [...r].map((c, x) => c === 'X' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('') + '"/>'; return s; };
-  /* the same bitmaps drawn the way Doto draws its letters: one square dot per cell, .82 of the pitch, centered */
-  const dotIcon = (rows) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), w = rows[0].length; s.setAttribute('viewBox', `0 0 ${w} ${rows.length}`); s.setAttribute('aria-hidden', 'true'); s.style.width = w / 10 + 'em';
-    s.innerHTML = rows.map((r, y) => [...r].map((c, x) => c === 'X' ? `<rect x="${x + .09}" y="${y + .09}" width=".82" height=".82"/>` : '').join('')).join(''); return s; };
-  /* a site's repo after its name: stars always, open issues and pull requests when there are any; each opens that list on GitHub */
+  /* a site's repo after its name: stars, forks, open issues and open pull requests, each opening that list on GitHub; n/a for a private source */
+  const GHK = ['star', 'fork', 'issue', 'pr'], ghVal = (p, k) => p[k] || 0;
   function repoFigs(p) {
-    if (!p.gh) return;
-    const f = (n, icon, one, many, path) => { const a = el('a', 'ghf'), w = n === 1 ? one : many; a.href = p.repo + path; a.title = n + ' ' + w; a.append(dotIcon(icon), fmtK(n), el('span', 'sr', ' ' + w)); return [' ', a]; };
-    p.gh.replaceChildren(...f(p.s || 0, PX.star, 'star on GitHub', 'stars on GitHub', '/stargazers'),
-      ...(p.is ? f(p.is, PX.issue, 'open issue', 'open issues', '/issues') : []), ...(p.pr ? f(p.pr, PX.pr, 'open pull request', 'open pull requests', '/pulls') : []));
+    if (!p.figs) return;
+    if (!p.repo) { const na = el('span', 'ghf', 'n/a'); na.title = 'Private source, so there are no public GitHub figures'; p.figs.replaceChildren(' ', na); return; }
+    p.figs.replaceChildren(...GHK.flatMap((k) => { const n = ghVal(p, k), a = el('a', 'ghf'); a.href = p.repo + GHW[k][2]; a.title = ghWord(k, n);
+      a.append(ghIcon(k), fmtK(n), el('span', 'sr', ' ' + GHW[k][n === 1 ? 0 : 1])); return [' ', a]; }));
   }
   /* ---------- the plugins screen: the summary, or the sled under the pointer, beside a dot-matrix disk platter ---------- */
   function nasScreen(cage, pane, cv, cap) {
@@ -951,13 +972,11 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const fig = (n, icon, word) => { const f = el('span', 'fig'); f.title = word; f.append(pxIcon(icon), document.createTextNode(n), el('span', 'sr', ' ' + word)); return f; };
     const row = (...fs) => { const r = el('span', 'figs'); r.append(...fs.filter(Boolean)); return r; };
     const dlFig = (n) => fig(k2(n), PX.dl, n.toLocaleString() + ' downloads through Unraid Community Applications');
-    const starFig = (n) => fig(n, PX.star, n + (n === 1 ? ' star' : ' stars') + ' on GitHub');
-    const issueFig = (n) => n > 0 && fig(n, PX.issue, n + (n === 1 ? ' open issue' : ' open issues'));
-    const prFig = (n) => n > 0 && fig(n, PX.pr, n + (n === 1 ? ' open pull request' : ' open pull requests'));
-    const figs = (p) => row(p.dl && dlFig(p.dl), starFig(p.s), issueFig(p.is), prFig(p.pr));
+    const ghFig = (k, n) => { const f = el('span', 'fig'); f.title = ghWord(k, n); f.append(ghIcon(k), document.createTextNode(n), el('span', 'sr', ' ' + GHW[k][n === 1 ? 0 : 1])); return f; };
+    const figs = (p) => row(p.dl && dlFig(p.dl), ...GHK.map((k) => ghFig(k, ghVal(p, k))));
     const show = () => {
-      const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), stars = SRC.reduce((a, q) => a + q.s, 0), plugins = SRC.filter((q) => q.app).length, sum = (k) => SRC.reduce((a, q) => a + (q[k] || 0), 0);
-      pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), p ? figs(p) : row(fig(plugins, PX.plug, plugins + ' plugins'), dlFig(dl), starFig(stars), issueFig(sum('is')), prFig(sum('pr'))));
+      const p = st.i == null ? null : SRC[st.i], dl = SRC.reduce((a, q) => a + (q.dl || 0), 0), plugins = SRC.filter((q) => q.app).length;
+      pane.replaceChildren(el('b', null, p ? p.n : 'My Unraid Plugins'), p ? figs(p) : row(fig(plugins, PX.plug, plugins + ' plugins'), dlFig(dl), ...GHK.map((k) => ghFig(k, SRC.reduce((a, q) => a + ghVal(q, k), 0)))));
       pane.classList.remove('swap'); void pane.offsetWidth; pane.classList.add('swap');
     };
     const pick = (e) => { const a = e.target.closest('a.sled'), i = a ? [...cage.children].indexOf(a) : null; if (i !== st.i) { st.i = i; show(); } };
@@ -1003,7 +1022,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
   }
 
   function plugMeta(p, m) {
-    m.textContent = ''; m.append(starEl(p.s));
+    const gh = el('span', 'ghrow'); gh.append(...GHK.map((k) => { const n = ghVal(p, k), f = el('span', 'star ' + k); f.title = ghWord(k, n) + (k === 'star' || k === 'fork' ? ' on GitHub' : ''); f.append(ghIcon(k), document.createTextNode(fmtK(n)), el('span', 'sr', ' ' + GHW[k][n === 1 ? 0 : 1])); return f; }));
+    m.textContent = ''; m.append(gh);
     if (p.dl) { const dl = el('span', 'dl'); dl.title = 'Downloads through Unraid Community Applications'; dl.append(svg(DL), document.createTextNode(p.dl.toLocaleString()), el('span', 'w', ' downloads')); m.append(dl); }
   }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -1034,7 +1054,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     [[PX.site, LIVE.length, 'live sites'], [PX.game, GAMES.length, GAMES.length === 1 ? 'game' : 'games'], [PX.plug, SRC.filter((p) => p.app).length, 'Unraid plugins']].forEach(([ic, n, w]) => {
       const e = el('span', 'pfig'); e.title = n + ' ' + w; e.append(pxIcon(ic), String(n), el('span', 'sr', ' ' + w)); f.append(e); });
     statW('sm', 'Shipped', String(apps), null, pkg, f); }
-  const stIco = svg(STAR); stIco.setAttribute('class', 'star'); statW('sm', 'GitHub Stars', '13', 'spec-stars', stIco, 'Across my own repos');
+  const stIco = ghIcon('star'); stIco.classList.add('star'); statW('sm', 'GitHub Stars', '13', 'spec-stars', stIco, 'Across my own repos');
   // cumulative line: it ends at the total printed beside it
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const cpts = [{ x: CONTRIBUTIONS.since, v: 0, l: 'Start of ' + CONTRIBUTIONS.since }]; let cum = 0;
@@ -1130,7 +1150,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
   const repoName = (p) => p.repo ? p.repo.split('/').pop().toLowerCase() : null;
   const tracked = (n) => SITES.some((p) => repoName(p) === n) || SRC.some((q) => q.name.toLowerCase() === n);
   // GitHub's open issue count includes pull requests; prs is the pull request part (null when that lookup failed, so neither is shown)
-  const takeRepo = (p, r) => { p.s = r.stargazers_count; p.pr = r.prs || 0; p.is = r.prs == null ? 0 : (r.open || 0) - r.prs; };
+  const takeRepo = (p, r) => { p.star = r.stargazers_count; p.fork = r.forks_count; p.pr = r.prs || 0; p.issue = r.prs == null ? 0 : (r.open || 0) - r.prs; };
   let nasShow = null;
   function applyRepos(list) {
     const own = list.filter((r) => !r.fork);
@@ -1147,7 +1167,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     fetch('https://api.github.com/users/ghzgod/repos?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
       .then((r) => r.ok ? r.json() : Promise.reject(r.status))
       .then((list) => {
-        const slim = list.map((r) => ({ name: r.name, fork: r.fork, stargazers_count: r.stargazers_count, open: r.open_issues_count, prs: 0 }));
+        const slim = list.map((r) => ({ name: r.name, fork: r.fork, stargazers_count: r.stargazers_count, forks_count: r.forks_count, open: r.open_issues_count, prs: 0 }));
         // the pulls list is only asked for a shown repo that has something open
         return Promise.all(slim.filter((r) => r.open && tracked(r.name.toLowerCase())).map((r) =>
           fetch('https://api.github.com/repos/ghzgod/' + r.name + '/pulls?state=open&per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
@@ -1277,7 +1297,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const lcd = el('span', 'lcd'); const st = statusEl(p.id); st.classList.add('sr');
     const built = Object.values(p.stack).map((v) => v[0]);
     const nm = el('span', 'nm'), nmi = el('span', 'nmi', p.n); nm.append(nmi);
-    if (p.repo) { p.gh = el('span', 'ghs'); nmi.append(p.gh); repoFigs(p); }
+    p.figs = el('span', 'ghs'); nmi.append(p.figs); repoFigs(p);
     lcd.append(nm, el('span', 'ds', p.d), el('span', 'stk', 'Built with ' + built.join(', ')), st);
     const fans = deco('fans'); fans.append(fan(), fan(), fan(), fan(), el('span', 'mesh'));
     const hit = el('button', 'okey hit'); hit.type = 'button'; hit.title = 'Show details'; hit.setAttribute('aria-label', 'Show ' + p.n + ' details'); hit.setAttribute('aria-expanded', 'false'); hit.setAttribute('aria-controls', 'tray-' + p.id);
