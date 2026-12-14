@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ghzgod</title>
-<meta name="description" content="CyberWatch, FlyWriteWin, Ghostwriter, The Value Investor, Stonks, Theta Farm, Emberdeep and Gargantua, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification Agent and Docker Filter.">
+<meta name="description" content="CyberWatch, FlyWriteWin, Ghostwriter, Highbarr, The Value Investor, Stonks, Theta Farm, Emberdeep and Gargantua, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification Agent and Docker Filter.">
 <meta property="og:title" content="ghzgod">
-<meta property="og:description" content="CyberWatch, FlyWriteWin, Ghostwriter, The Value Investor, Stonks, Theta Farm, Emberdeep and Gargantua, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification Agent and Docker Filter.">
+<meta property="og:description" content="CyberWatch, FlyWriteWin, Ghostwriter, Highbarr, The Value Investor, Stonks, Theta Farm, Emberdeep and Gargantua, plus Unraid plugins: Modern App Store, Docker Page Speedup, Signal Notification Agent and Docker Filter.">
 <meta property="og:url" content="https://ghzgod.github.io/">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/avatar.png">
@@ -881,6 +881,11 @@ html.boot.lift .mxw canvas { opacity: 1; }
       hi: ['Speech recognition runs on your computer, with no account and nothing sent anywhere', 'The Ghost Bar shows your words as you speak, and the text is typed when you let go of the key', 'Ghost Edit drops the ums and repeats, adds question marks and writes numbers as digits', 'A dictionary teaches it your names and terms once'],
       stack: { Frontend: ['React', 'TypeScript', 'Tailwind'], Backend: ['Rust', 'Tauri'], Speech: ['Whisper', 'Parakeet'] },
       arch: ['Global shortcut and microphone', 'Voice activity detection skips silence', 'Local speech model', 'Ghost Edit, then paste into the app in focus'] },
+    { id: 'hb', n: 'Highbarr', host: 'github.com/ghzgod/highbarr', u: 'https://github.com/ghzgod/highbarr', img: 'assets/shot_highbarr.webp', th: 'assets/thumb_highbarr.webp', repo: 'https://github.com/ghzgod/highbarr', star: 1, fork: 0, go: 'Open Highbarr on GitHub',
+      d: 'Filters Radarr and Sonarr import lists by movie and TV ratings.',
+      hi: ['Combines ratings from IMDb, TMDb, Rotten Tomatoes and Metacritic', 'Lets you set a minimum score and vote count for each list', 'Shows which titles would pass and why before you turn on filtering'],
+      stack: { Frontend: ['JavaScript', 'HTML', 'CSS'], Backend: ['Python', 'FastAPI', 'SQLite'] },
+      arch: ['Radarr or Sonarr import list', 'Weighted ratings and vote counts', 'Your rating profile', 'Filtered feed for Radarr or Sonarr'] },
     { id: 'vi', n: 'The Value Investor', host: 'ghzgod.github.io/value_investing', u: 'https://ghzgod.github.io/value_investing/', img: 'assets/shot_value.webp', th: 'assets/thumb_value.webp', repo: 'https://github.com/ghzgod/value_investing', star: 0, fork: 0, go: 'Open The Value Investor',
       d: 'Benjamin Graham intrinsic-value screener with live market data.',
       hi: ['Scans the S&P 500 for names trading below intrinsic value', 'Backtests the Graham method', 'Runs entirely on GitHub Pages'],
@@ -944,7 +949,8 @@ html.boot.lift .mxw canvas { opacity: 1; }
   })();
   const ghIcon = (k) => { const [w, d] = GH[k], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 ${w.toFixed(3)} 7`); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ghi'); s.style.aspectRatio = w.toFixed(3) + ' / 7'; s.innerHTML = d; return s; };
   /* what each figure says on hover, and where it leads on GitHub */
-  const GHW = { star: ['star', 'stars', '/stargazers'], fork: ['fork', 'forks', '/forks'], issue: ['open issue', 'open issues', '/issues'], pr: ['open pull request', 'open pull requests', '/pulls'] };
+  // GitHub counts forks with no pushes, but hides them in its default active-only list.
+  const GHW = { star: ['star', 'stars', '/stargazers'], fork: ['fork', 'forks', '/forks?include=active%2Cinactive%2Carchived&period=5y'], issue: ['open issue', 'open issues', '/issues'], pr: ['open pull request', 'open pull requests', '/pulls'] };
   const ghWord = (k, n) => n + ' ' + GHW[k][n === 1 ? 0 : 1];
   function starEl(n, label) { const sp = el('span', 'star'); sp.title = label || (n + (n === 1 ? ' star' : ' stars') + ' on GitHub'); sp.append(ghIcon('star'), document.createTextNode(fmtK(n))); return sp; }
   const DL = '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>';
@@ -1051,10 +1057,10 @@ html.boot.lift .mxw canvas { opacity: 1; }
     tick(); setInterval(tick, 30000); b.append(t, ic); document.querySelector('.tscreen').prepend(b); }
   const pkg = svg('<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>'); pkg.setAttribute('class', 'ol');
   { const f = el('span', 'pfigs');
-    [[PX.site, LIVE.length, 'live sites'], [PX.game, GAMES.length, GAMES.length === 1 ? 'game' : 'games'], [PX.plug, SRC.filter((p) => p.app).length, 'Unraid plugins']].forEach(([ic, n, w]) => {
+    [[PX.site, LIVE.length, 'apps and sites'], [PX.game, GAMES.length, GAMES.length === 1 ? 'game' : 'games'], [PX.plug, SRC.filter((p) => p.app).length, 'Unraid plugins']].forEach(([ic, n, w]) => {
       const e = el('span', 'pfig'); e.title = n + ' ' + w; e.append(pxIcon(ic), String(n), el('span', 'sr', ' ' + w)); f.append(e); });
     statW('sm', 'Shipped', String(apps), null, pkg, f); }
-  const stIco = ghIcon('star'); stIco.classList.add('star'); statW('sm', 'GitHub Stars', '13', 'spec-stars', stIco, 'Across my own repos');
+  const stIco = ghIcon('star'); stIco.classList.add('star'); statW('sm', 'GitHub Stars', '17', 'spec-stars', stIco, 'Across my own repos');
   // cumulative line: it ends at the total printed beside it
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const cpts = [{ x: CONTRIBUTIONS.since, v: 0, l: 'Start of ' + CONTRIBUTIONS.since }]; let cum = 0;
@@ -1307,7 +1313,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     const keys = el('span', 'okeys lkeys'); keys.append(hit, visit); lcd.append(keys);
     u.append(ear(), deco('handle'), sc, lcd, fans, nicPanel(), deco('handle'), ear());
 
-    const tray = el('div', 'tray'); tray.id = 'tray-' + p.id; tray.dataset.pid = p.id; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', p.n + ' details');
+    const tray = el('div', 'tray'); tray.inert = true; tray.id = 'tray-' + p.id; tray.dataset.pid = p.id; tray.setAttribute('role', 'region'); tray.setAttribute('aria-label', p.n + ' details');
     const tin = el('div', 'tray-in'); const body = el('div', 'tray-body');
     // drawer header: the server's name and address on the same LCD face as the plate, and a key that slides it shut
     const head = el('div', 'thead'), hs = el('div', 'lcd strip'); const href = new URL(p.u);
@@ -1453,7 +1459,7 @@ html.boot.lift .mxw canvas { opacity: 1; }
     units.querySelectorAll('.srv').forEach((u) => { const o = u.dataset.pid === id; u.classList.toggle('open', o); u.querySelector('.hit').setAttribute('aria-expanded', String(o)); const h = u.querySelector('.hit'); if ((h.dataset.o === '1') !== o) { h.dataset.o = o ? '1' : ''; h.replaceChildren(dotSvg(o ? DOT.close : DOT.info)); } h.title = o ? 'Hide details' : 'Show details'; h.setAttribute('aria-label', (o ? 'Hide ' : 'Show ') + SITES.find((p) => p.id === u.dataset.pid).n + ' details'); });
     units.querySelectorAll('.tray').forEach((t) => {
       if (!animate) t.style.transition = 'none';
-      sizeTray(t); t.classList.toggle('open', t.dataset.pid === id);
+      sizeTray(t); t.inert = t.dataset.pid !== id; t.classList.toggle('open', !t.inert);
       if (t.dataset.pid === id) { const si = t.querySelector('img[data-src]'); if (si) { si.src = si.dataset.src; si.removeAttribute('data-src'); } }
       if (!animate) { void t.offsetHeight; t.style.transition = ''; }
     });
